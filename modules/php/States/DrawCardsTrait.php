@@ -21,6 +21,7 @@ trait DrawCardsTrait
 
   public function draw($selected)
   {
+    self::checkAction('actDraw');
     Players::getActive()->useAbility(['selected' => $selected]);
     Stack::finishState();
   }

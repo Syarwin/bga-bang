@@ -57,6 +57,8 @@ class action_bang extends APP_GameAction
   {
     self::setAjaxMode();
     $cards = explode(';', self::getArg('cards', AT_numberlist, false));
+    // Checked here, not in game->actReact(), because stReact also calls it server-side to auto-pass
+    $this->game->checkAction('actReact');
     $this->game->actReact($cards);
     self::ajaxResponse();
   }
@@ -64,6 +66,7 @@ class action_bang extends APP_GameAction
   public function actPass()
   {
     self::setAjaxMode();
+    $this->game->checkAction('actPass');
     $this->game->actReact(null);
     self::ajaxResponse();
   }

@@ -37,6 +37,13 @@ trait SelectCardTrait
 
   public function actSelect($ids)
   {
+    self::checkAction('actSelect');
+    $selectionIds = Cards::getSelection()->getIds();
+    foreach ($ids as $id) {
+      if (!in_array((int) $id, $selectionIds)) {
+        throw new \BgaVisibleSystemException('You cannot select this card!');
+      }
+    }
     $stackCtx = Stack::getCtx();
     $playerId = $stackCtx['pId'];
     if ($stackCtx['toResolveFlipped'] ?? false) {

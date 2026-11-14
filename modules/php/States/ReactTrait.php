@@ -74,6 +74,7 @@ trait ReactTrait
 
   public function useAbility($args)
   {
+    self::checkAction('actUseAbility');
     Players::getCurrent()->useAbility($args);
     Stack::finishState();
   }

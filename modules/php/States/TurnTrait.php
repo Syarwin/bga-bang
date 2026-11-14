@@ -100,6 +100,7 @@ trait TurnTrait
    ****************************************/
   public function actEndTurn()
   {
+    self::checkAction('actEndTurn');
     if (Globals::getIsMustPlayCard()) {
       throw new \BgaUserException(bang::get()->totranslate('You must play the highlighted card before ending your turn'));
     }
@@ -129,6 +130,7 @@ trait TurnTrait
 
   public function actCancelEndTurn()
   {
+    self::checkAction('actCancelEndTurn');
     Stack::suspendCtx();
     Stack::insertOnTop(Stack::newAtom(ST_PLAY_CARD, [
       'pId' => Players::getActiveId(),
@@ -139,6 +141,7 @@ trait TurnTrait
 
   public function actDiscardExcess($cardIds)
   {
+    self::checkAction('actDiscardExcess');
     $player = Players::getActive();
     $destination = Rules::getDrawOrDiscardCardsLocation(LOCATION_DISCARD);
     if ($destination === LOCATION_DECK) {

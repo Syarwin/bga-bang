@@ -59,6 +59,7 @@ trait ChooseCharacterTrait
    */
   public function actChooseCharacter($characterId)
   {
+    self::checkAction('actChooseCharacter');
     $currentPlayer = Players::getCurrent();
     $currentPlayer->swapCharactersIfNeeded($characterId);
     $this->gamestate->setPlayerNonMultiactive($currentPlayer->getId(), ST_CHARACTER_SETUP);
