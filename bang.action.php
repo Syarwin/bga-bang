@@ -71,10 +71,12 @@ class action_bang extends APP_GameAction
     self::ajaxResponse();
   }
 
-  public function actCancelPreselection()
+  public function actPassEndRussianRoulette()
   {
     self::setAjaxMode();
-    $this->game->actCancelPreSelection();
+    // Checked here, not in game->actPassEndRussianRoulette(), because stReact also calls it server-side to auto-pass
+    $this->game->checkAction('actPassEndRussianRoulette');
+    $this->game->actPassEndRussianRoulette();
     self::ajaxResponse();
   }
 

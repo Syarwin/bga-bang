@@ -1,8 +1,6 @@
 define(['dojo', 'dojo/_base/declare'], (dojo, declare) => {
   return declare('bang.reactTrait', null, {
-    constructor() {
-      this._notifications.push(['preselection', 10]);
-    },
+    constructor() {},
 
     /*
      * React state : active player can play cards from his hand in reaction
@@ -12,29 +10,10 @@ define(['dojo', 'dojo/_base/declare'], (dojo, declare) => {
       this._selectedCards = [];
       if (args._private !== undefined) {
         this.makeCardSelectable(args._private.cards, 'selectReact');
-
-        if (args._private.selection) this.preSelectCards(args._private.selection);
       }
       this.gamedatas.gamestate.descriptionmyturn = args.msgActive;
       this.gamedatas.gamestate.description = args.msgInactive;
       this.updatePageTitle();
-    },
-
-    preSelectCards(cards) {
-      dojo.query('.bang-card.preselected').removeClass('preselected');
-      cards.forEach((cardId) => dojo.addClass('bang-card-' + cardId, 'preselected'));
-      if (cards.length > 0) {
-        this.addSecondaryActionButton('buttonCancelPreselection', _('Cancel pre-selection'), () =>
-          this.takeAction('actCancelPreSelection'),
-        );
-      } else if ($('buttonCancelPreselection')) {
-        dojo.destroy('buttonCancelPreselection');
-      }
-    },
-
-    notif_preselection(n) {
-      debug('Changing pre-selected cards', n);
-      this.preSelectCards(n.args.cards);
     },
 
     onClickCardSelectReact(card) {
