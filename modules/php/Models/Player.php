@@ -863,7 +863,8 @@ class Player extends \BANG\Helpers\DB_Manager
       foreach ($ids as $id) {
         $reactionCard = Cards::get($id);
         $attackingCard->react($reactionCard, $this);
-        if ($this->getId() === Rules::getCurrentPlayerId()) {
+        // A General Store pick is gained, not played, so Law Of The West doesn't restrict it
+        if ($this->getId() === Rules::getCurrentPlayerId() && $attackingCard->getType() !== CARD_GENERAL_STORE) {
           Game::get()->checkForMustPlayCard($reactionCard, $this);
         }
         $this->onChangeHand();
