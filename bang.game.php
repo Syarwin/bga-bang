@@ -210,11 +210,6 @@ class bang extends Table
 
   function updateDBTableCustom()
   {
-    $newSchema = self::DbQuery('SHOW COLUMNS FROM `rules` LIKE \'phase_one_event_draw\'')->num_rows === 1;
-    if (!$newSchema) {
-      $sql = "ALTER TABLE `rules` ADD `phase_one_event_draw` int(1) NOT NULL DEFAULT 0;";
-      self::applyDbUpgradeToAllDB($sql);
-    }
   }
 
   /////////////////////////////////////////////////////////////
