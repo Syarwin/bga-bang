@@ -172,6 +172,12 @@ class bang extends Table
    */
   public function zombieTurn($state, $activePlayer)
   {
+    // Character choice happens before the first turn sets up the Stack, so eliminating here would crash
+    // with "Stack engine is empty". The zombie simply keeps its default character (the first one dealt).
+    if ($state['name'] === 'chooseCharacter') {
+      $this->gamestate->setPlayerNonMultiactive($activePlayer, ST_CHARACTER_SETUP);
+      return;
+    }
     $player = Players::get($activePlayer);
     if (!$player->isEliminated()) {
       $atom = Stack::newAtom(ST_ELIMINATE, [
