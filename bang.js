@@ -94,7 +94,15 @@ define([
         this.default_viewport = 'width=840';
 
         this._settingsConfig = {
-          magasin: { type: 'pref', prefId: 108 },
+          magasin: {
+            type: 'pref',
+            prefId: 108,
+            name: _('Get General Store cards automatically'),
+            values: {
+              1: _('Get card automatically if possible'),
+              0: _('Always choose cards manually'),
+            },
+          },
           handPosition: {
             default: 0,
             name: _('Hand position'),
@@ -456,7 +464,7 @@ define([
       onPreferenceChange(pref, newValue) {
         const OPTION_GENERAL_STORE_LAST_CARD = 108;
         pref = parseInt(pref);
-        if (pref === OPTION_GENERAL_STORE_LAST_CARD) {
+        if (pref === OPTION_GENERAL_STORE_LAST_CARD && !this.isReadOnly()) {
           data = { pref: pref, lock: false, value: newValue, player: this.player_id, silent: false };
           this.takeAction('actChangePref', data, false, false);
         }
@@ -464,8 +472,9 @@ define([
 
       checkPreferencesConsistency(backPrefs) {
         Object.keys(backPrefs).forEach((pref) => {
-          if (this.prefs[pref].value != backPrefs[pref]) {
-            data = { pref: pref, lock: false, value: this.prefs[pref].value, player: this.player_id, silent: true };
+          const value = this.getPreference(parseInt(pref));
+          if (value !== null && value !== undefined && value != backPrefs[pref]) {
+            data = { pref: pref, lock: false, value: value, player: this.player_id, silent: true };
             this.takeAction('actChangePref', data, false, false);
           }
         });

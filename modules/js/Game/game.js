@@ -208,80 +208,30 @@ define(['dojo', 'dojo/_base/declare', 'ebg/core/gamegui'], (dojo, declare) => {
       dojo.empty('customActions');
     },
 
-    initPreferencesObserver() {
-      dojo.query('.preference_control, preference_fontrol').on('change', (e) => {
-        var match = e.target.id.match(/^preference_[fc]ontrol_(\d+)$/);
-        if (!match) {
-          return;
-        }
-        var pref = match[1];
-        var newValue = e.target.value;
-        this.prefs[pref].value = newValue;
-        if (this.prefs[pref].attribute) {
-          $('ebd-body').setAttribute('data-' + this.prefs[pref].attribute, newValue);
-        }
-
-        $('preference_control_' + pref).value = newValue;
-        if ($('preference_fontrol_' + pref)) {
-          $('preference_fontrol_' + pref).value = newValue;
-        }
-        // Server only knows game-specific prefs, so sending them is up to onPreferenceChange
-        this.onPreferenceChange(pref, newValue);
-      });
-    },
-
-    onPreferenceChange(pref, newValue) {},
-
-    // Init preferences will setup local preference and put the corresponding data-attribute on overall-content div if needed
     initPreferences() {
-      // Attach data attribute on overall-content div
-      Object.keys(this.prefs).forEach((prefId) => {
-        let pref = this.prefs[prefId];
-        if (pref.attribute) {
-          $('ebd-body').setAttribute('data-' + pref.attribute, pref.value);
-        }
-      });
-
-      if (!this.isReadOnly() && this.gamedatas.localPrefs) {
-        // Create local prefs
-        Object.keys(this.gamedatas.localPrefs).forEach((prefId) => {
-          let pref = this.gamedatas.localPrefs[prefId];
-          pref.id = prefId;
-          let selectedValue = this.gamedatas.prefs.find((pref2) => pref2.pref_id == pref.id).pref_value;
-          pref.value = selectedValue;
-          this.prefs[prefId] = pref;
-          this.place('tplPreferenceSelect', pref, 'local-prefs-container');
-        });
-      }
-
-      this.initPreferencesObserver();
+      // Last known value of each user preference, so a change is handled only once even if both
+      // our own settings select and BGA's onChange report it
+      this._prefValues = {};
+      this.bga.userPreferences.onChange = (prefId, value) => this.handlePreferenceChange(prefId, value);
       this.setupSettings();
     },
 
-    tplPreferenceSelect(pref) {
-      let values = Object.keys(pref.values)
-        .map(
-          (val) =>
-            `<option value='${val}' ${pref.value == val ? 'selected="selected"' : ''}>${_(
-              pref.values[val].name,
-            )}</option>`,
-        )
-        .join('');
+    getPreference(prefId) {
+      return this.bga.userPreferences.get(prefId);
+    },
 
-      return `
-        <div class="preference_choice">
-          <div class="row-data row-data-large">
-            <div class="row-label">${_(pref.name)}</div>
-            <div class="row-value">
-              <select id="preference_control_${
-                pref.id
-              }" class="preference_control game_local_preference_control" style="display: block;">
-                ${values}
-              </select>
-            </div>
-          </div>
-        </div>
-      `;
+    handlePreferenceChange(prefId, value) {
+      prefId = parseInt(prefId);
+      value = parseInt(value);
+      if (this._prefValues[prefId] === value) {
+        return;
+      }
+      this._prefValues[prefId] = value;
+      // Keep our copy of the pref in the settings panel in sync with BGA's menu
+      if ($('setting-pref-' + prefId)) {
+        $('setting-pref-' + prefId).value = value;
+      }
+      this.onPreferenceChange(prefId, value);
     },
 
     onPreferenceChange(pref, newValue) {},
@@ -298,8 +248,16 @@ define(['dojo', 'dojo/_base/declare', 'ebg/core/gamegui'], (dojo, declare) => {
       Object.keys(this._settingsConfig).forEach((settingName) => {
         let config = this._settingsConfig[settingName];
         if (config.type == 'pref') {
-          // Pref type => just move the user pref around
-          dojo.place($('preference_control_' + config.prefId).parentNode.parentNode, container);
+          // Pref type => own select mirroring a BGA user preference, read/written through the userPreferences API
+          const prefId = config.prefId;
+          const value = parseInt(this.getPreference(prefId));
+          this._prefValues[prefId] = value;
+          this.place('tplSettingSelect', { ...config, id: 'pref-' + prefId, value: value }, container);
+          $('setting-pref-' + prefId).addEventListener('change', (e) => {
+            const newValue = parseInt(e.target.value);
+            this.bga.userPreferences.set(prefId, newValue);
+            this.handlePreferenceChange(prefId, newValue);
+          });
           return;
         }
 
@@ -358,10 +316,11 @@ define(['dojo', 'dojo/_base/declare', 'ebg/core/gamegui'], (dojo, declare) => {
     },
 
     tplSettingSelect(setting) {
+      const selected = setting.value ?? this.settings[setting.id];
       let values = Object.keys(setting.values)
         .map(
           (val) =>
-            `<option value='${val}' ${this.settings[setting.id] == val ? 'selected="selected"' : ''}>${_(
+            `<option value='${val}' ${selected == val ? 'selected="selected"' : ''}>${_(
               setting.values[val],
             )}</option>`,
         )
@@ -374,7 +333,7 @@ define(['dojo', 'dojo/_base/declare', 'ebg/core/gamegui'], (dojo, declare) => {
             <div class="row-value">
               <select id="setting-${
                 setting.id
-              }" class="preference_control game_local_preference_control" style="display: block;">
+              }" class="bang-setting-select" style="display: block;">
                 ${values}
               </select>
             </div>
