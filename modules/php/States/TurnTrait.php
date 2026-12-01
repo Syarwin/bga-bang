@@ -24,9 +24,11 @@ trait TurnTrait
 
     if ($activeEvent && $activeEvent->nextPlayerCounterClockwise()) {
       $pId = Players::getPreviousId($activePlayer, true);
-    } else if (Globals::getVendettaWasUsed()) {
+    } else if (Globals::getVendettaWasUsed() && !$activePlayer->isEliminated()) {
       $pId = $activePlayer->getId();
     } else {
+      // Player could be eliminated during their Vendetta extra turn, so the flag was never reset by the event
+      Globals::setVendettaWasUsed(false);
       $pId = Players::getNextId($activePlayer, true);
     }
     $this->gamestate->changeActivePlayer($pId);
@@ -39,6 +41,11 @@ trait TurnTrait
 
     if(Players::get($pId)->isZombie()){
       Players::get($pId)->eliminate();
+      if (Players::isEndOfGame()) {
+        // eliminate() has already called setWinners() which left only ST_GAME_END in the Stack after current ctx
+        Stack::finishState();
+        return;
+      }
       $this->stNextPlayer();
       return;
     }

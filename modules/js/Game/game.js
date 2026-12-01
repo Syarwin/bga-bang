@@ -225,8 +225,7 @@ define(['dojo', 'dojo/_base/declare', 'ebg/core/gamegui'], (dojo, declare) => {
         if ($('preference_fontrol_' + pref)) {
           $('preference_fontrol_' + pref).value = newValue;
         }
-        data = { pref: pref, lock: false, value: newValue, player: this.player_id };
-        this.takeAction('actChangePref', data, false, false);
+        // Server only knows game-specific prefs, so sending them is up to onPreferenceChange
         this.onPreferenceChange(pref, newValue);
       });
     },

@@ -4,6 +4,7 @@ use BANG\Managers\Players;
 use BANG\Managers\Cards;
 use BANG\Core\Notifications;
 use BANG\Managers\Rules;
+use bang;
 
 /*
  * BrownCard: class to handle brown card
@@ -122,6 +123,9 @@ class BrownCard extends AbstractCard
 
         // Drawing/discarding from someone's hand/inplay
         $victim = Players::get($args['player']);
+        if ($args['type'] == 'player' && $victim->countHand() == 0) {
+          throw new \BgaUserException(bang::get()->totranslate('This player has no cards in hand, please choose another target'));
+        }
         $card = $args['type'] == 'player' ? $victim->getRandomCardInHand() : Cards::get($args['arg']);
         // TODO: Support Panic yourself more elegantly
         if ($this->effect['type'] == DRAW) {

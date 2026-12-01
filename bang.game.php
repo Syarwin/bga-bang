@@ -178,6 +178,13 @@ class bang extends Table
       $this->gamestate->setPlayerNonMultiactive($activePlayer, ST_CHARACTER_SETUP);
       return;
     }
+    // Sheriff who killed a Deputy must discard everything first; eliminating right here breaks the framework
+    // ("Can't manage zombie player in this game state"). Discard as on timeout, the next state will eliminate them.
+    if ($state['name'] === 'vicePenalty') {
+      Players::get($activePlayer)->discardAllCards();
+      Stack::finishState();
+      return;
+    }
     $player = Players::get($activePlayer);
     if (!$player->isEliminated()) {
       $atom = Stack::newAtom(ST_ELIMINATE, [
