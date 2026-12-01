@@ -40,7 +40,11 @@ trait PlayCardTrait
       return $card['id'];
     }, $this->argPlayCards()['_private']['active']['cards']);
     if (!in_array($cardId, $cardIds)) {
-      throw new \BgaVisibleSystemException('You cannot play this card!');
+      // TODO: remove the diagnostic part once the cause of these errors is known
+      $location = self::getUniqueValueFromDB("SELECT `card_location` FROM `card` WHERE `card_id` = " . (int) $cardId);
+      throw new \BgaVisibleSystemException(
+        "You cannot play this card! (card {$cardId} is in '{$location}', active player " . Players::getActiveId() . ')'
+      );
     }
     if ($args['secondCardId'] && !Rules::isBangCouldBePlayedWithAnotherBang()) {
       throw new \BgaVisibleSystemException('Two cards have been selected but Sniper is not active, please report a bug');
