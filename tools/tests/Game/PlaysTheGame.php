@@ -375,6 +375,19 @@ trait PlaysTheGame
         $this->assertStringContainsString($text, implode("\n", $lines));
     }
 
+    /** @param class-string<\Throwable> $exception */
+    protected function assertRefused(callable $action, string $exception = \BgaSystemException::class): void
+    {
+        try {
+            $action();
+        } catch (\Throwable $e) {
+            $this->assertInstanceOf($exception, $e);
+
+            return;
+        }
+        $this->fail('The action was accepted');
+    }
+
     /** @param array{log: string, args: array} $notification */
     private static function logLine(array $notification): string
     {

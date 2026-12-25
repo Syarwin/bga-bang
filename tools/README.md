@@ -85,6 +85,8 @@ What the rules do show (Black Jack, Law Of The West) is listed in `isShownByTheR
 
 `RegressionTest` has one test for each bug players reported. A fix adds its own there, with the report's number.
 
+`OfferedChoiceTest` sends each action every choice the client can make, and choices it never offered (`assertRefused()`).
+
 `GamedatasShapeTest` compares the keys and types of `getAllDatas()` with `tests/Game/Snapshots/*.json`, because pages opened
 before a deploy still read them. After a change on purpose, review the diff of:
 

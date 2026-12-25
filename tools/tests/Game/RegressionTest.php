@@ -156,17 +156,4 @@ final class RegressionTest extends TestCase
             Players::DB()->update(['player_eliminated' => 1, 'player_unconscious' => DEAD_GHOST, 'player_hp' => 0], $this->playerId($seat));
         });
     }
-
-    /** @param class-string<\Throwable> $exception */
-    private function assertRefused(callable $action, string $exception = \BgaSystemException::class): void
-    {
-        try {
-            $action();
-        } catch (\Throwable $e) {
-            $this->assertInstanceOf($exception, $e);
-
-            return;
-        }
-        $this->fail('The action was accepted');
-    }
 }

@@ -212,6 +212,25 @@ class Game extends Table
   }
 
   /**
+   * Validates a choice sent by a client: all distinct, all among the options it was offered, as many as allowed
+   * @param array<int|string> $chosen
+   * @param array<int|string> $offered
+   */
+  public function checkOffered(array $chosen, array $offered, int $min = 1, ?int $max = 1): void
+  {
+    $chosen = array_map('strval', $chosen);
+    $count = count($chosen);
+    if (
+      $count < $min ||
+      (!is_null($max) && $count > $max) ||
+      count(array_unique($chosen)) !== $count ||
+      !empty(array_diff($chosen, array_map('strval', $offered)))
+    ) {
+      throw new \Bga\GameFramework\VisibleSystemException('You cannot make this choice!');
+    }
+  }
+
+  /**
    * Validates card ids sent by a client: at least one, all distinct, all owned by the player. Keeps their order
    * @param array $ids
    * @param Player $player

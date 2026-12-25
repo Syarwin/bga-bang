@@ -62,7 +62,27 @@ trait ReactTrait
 
   public function actReact(string $cards = ''): void
   {
-    $this->doReact($this->parseIds($cards));
+    $ids = $this->parseIds($cards);
+    $this->checkReaction($ids);
+    $this->doReact($ids);
+  }
+
+  /**
+   * @param int[] $ids
+   */
+  private function checkReaction(array $ids): void
+  {
+    if ($this->isReactBeerState()) {
+      $args = $this->argReactBeer();
+      $beerIds = array_map(fn($card) => $card->getId(), $args['_private']['active']['cards']);
+      $this->checkOffered($ids, $beerIds, 1, $args['n']);
+      return;
+    }
+
+    $amounts = array_column($this->argReact()['_private']['active']['cards'] ?? [], 'amount', 'id');
+    $chosenAmounts = array_values(array_intersect_key($amounts, array_flip($ids)));
+    // The client lets a Barrel (amount 1) go along with a Missed! when two are needed
+    $this->checkOffered($ids, array_keys($amounts), 1, max([1, ...$chosenAmounts]));
   }
 
   private function isReactBeerState(): bool
@@ -74,9 +94,6 @@ trait ReactTrait
   {
     $atom = Stack::top();
     $player = Players::get($atom['pId']);
-    if (!is_null($ids)) {
-      $ids = $this->ownCardIds($ids, $player, true);
-    }
     if ($this->isReactBeerState()) {
       $this->doReactBeer($ids);
     } else {
