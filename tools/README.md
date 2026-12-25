@@ -66,7 +66,7 @@ An action without a method of its own goes through `actAs($seat, 'actFoo', [...]
 
 `tests/Game/PlaysWholeGames.php` adds `playToTheEnd()`: everybody rests, i.e. does the least the game lets them, until the game
 is over. In the base game that is never, so there `isShooting: true` makes them play their BANG! cards too. `rest()` is one such
-move. A new state where a player acts needs a line there. `RestingGameTest` does it for 4-7 players with every choice of events.
+move. With `isFighting: true` they play every card they can and react with what they have. A new state where a player acts needs a line there. `RestingGameTest` does it for 4-7 players with every choice of events.
 
 ## Checks after every request
 
@@ -78,6 +78,12 @@ move. A new state where a player acts needs a line there. `RestingGameTest` does
   less than BGA's 128 KB. A new type goes in its `GAME_TYPES`.
 
 A test that breaks the table on purpose sets `$this->h->afterRequest = null`.
+
+`HiddenInformationTest` also hangs `Checks/Secrets` on its games: no request and no page tells a player a card, a role or a
+character they may not know. A number under a key it doesn't know fails too: add the key to `CARD_IDS` or to `OTHER_NUMBERS`.
+What the rules do show (Black Jack, Law Of The West) is listed in `isShownByTheRules()`.
+
+`RegressionTest` has one test for each bug players reported. A fix adds its own there, with the report's number.
 
 `GamedatasShapeTest` compares the keys and types of `getAllDatas()` with `tests/Game/Snapshots/*.json`, because pages opened
 before a deploy still read them. After a change on purpose, review the diff of:

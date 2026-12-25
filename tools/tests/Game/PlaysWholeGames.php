@@ -8,33 +8,36 @@ use BgaTools\Harness\Harness;
 
 /**
  * Plays a table on by itself. Every player rests: does the least the game lets them, always the same way, from what
- * the state offers them. With `$isShooting` they also play each BANG! they can, at the first player in range.
+ * the state offers them. With `$isShooting` they also play each BANG! they can, at the first player in range. With
+ * `$isFighting` they play every card they can, at the first target, and react to what is played at them.
  */
 trait PlaysWholeGames
 {
     use PlaysTheGame;
 
     /** @return int the number of moves it took */
-    protected function playToTheEnd(bool $isShooting = false, int $maxMoves = 2000): int
+    protected function playToTheEnd(bool $isShooting = false, bool $isFighting = false, int $maxMoves = 2000): int
     {
         for ($moves = 0; $moves < $maxMoves; $moves++) {
             if ($this->h->stateId() === ST_GAME_END) {
                 return $moves;
             }
-            $this->rest($isShooting);
+            $this->rest($isShooting, $isFighting);
         }
         $this->fail("The game is still in {$this->state()} after {$maxMoves} moves");
     }
 
-    protected function rest(bool $isShooting = false): void
+    protected function rest(bool $isShooting = false, bool $isFighting = false): void
     {
         $seat = $this->activeSeat();
         $args = $this->argsOf($seat);
         $offered = $args['_private'] ?? [];
         match ($state = $this->state()) {
-            'playCard' => $this->playOrEndTurn($seat, $offered['cards'], $isShooting),
-            'react', 'reactBeer', 'bloodBrothers', 'ranch' => $this->pass($seat),
-            'drawCard' => $this->actAs($seat, 'actDraw', ['selected' => (string) array_slice($offered['options'], -1)[0]]),
+            'playCard' => $this->playOrEndTurn($seat, $offered['cards'], $isShooting, $isFighting),
+            'react' => $isFighting ? $this->reactOrPass($seat, $offered['cards'], $offered['cards'][0]['amount'] ?? 0) : $this->pass($seat),
+            'reactBeer' => $isFighting ? $this->reactOrPass($seat, $offered['cards'], $args['n']) : $this->pass($seat),
+            'bloodBrothers', 'ranch' => $this->pass($seat),
+            'drawCard' => $this->actAs($seat, 'actDraw', ['selected' => (string) array_slice($offered['options'], $isFighting ? 0 : -1)[0]]),
             'selectCard' => $this->select($seat, ...self::firstIds($args['cards'] ?: $offered['cards'], $args['amountToPick'])),
             'discardExcess' => $this->discardExcess($seat, ...self::firstIds($offered, $args['amount'])),
             'preEliminate' => $this->actAs($seat, 'actDefautDiscardExcess'),
@@ -62,17 +65,40 @@ trait PlaysWholeGames
     }
 
     /** @param list<array{id: int, options: array}> $cards */
-    private function playOrEndTurn(int $seat, array $cards, bool $isShooting): void
+    private function playOrEndTurn(int $seat, array $cards, bool $isShooting, bool $isFighting): void
     {
+        // What Law Of The West asks for goes first
+        usort($cards, fn(array $a, array $b) => ($b['mustPlay'] ?? false) <=> ($a['mustPlay'] ?? false));
         foreach ($cards as $card) {
             $isShot = $isShooting && ($card['type'] ?? null) === CARD_BANG && $card['options']['targets'] !== [];
-            if ($isShot || ($card['mustPlay'] ?? false)) {
+            if ($isShot || ($isFighting && $this->hasTarget($seat, $card)) || ($card['mustPlay'] ?? false)) {
                 $this->playAtTheFirstTarget($seat, $card);
 
                 return;
             }
         }
         $this->endTurn($seat);
+    }
+
+    /** @param list<array{id: int}> $cards */
+    private function reactOrPass(int $seat, array $cards, int $amount): void
+    {
+        $ids = self::firstIds($cards, $amount);
+        $ids === [] ? $this->pass($seat) : $this->react($seat, ...$ids);
+    }
+
+    /** @param array{id: int, options: array} $card */
+    private function hasTarget(int $seat, array $card): bool
+    {
+        $types = $card['options']['target_types'] ?? [];
+        if (in_array(TARGET_NONE, $types, true)) {
+            return true;
+        }
+        $others = array_diff(array_map($this->seatOf(...), $card['options']['targets'] ?? []), [$seat]);
+
+        return in_array(TARGET_PLAYER, $types, true)
+            ? $others !== []
+            : array_any($others, fn(int $target) => $this->hand($target) !== [] || $this->cardsInPlay($target) !== []);
     }
 
     /** @param array{id: int, options: array} $card */
