@@ -66,7 +66,7 @@ class Stack
       var_dump($atom);
     }
     if ($atom == false) {
-      throw new \feException('Stack engine is empty !');
+      throw new \Bga\GameFramework\VisibleSystemException('Stack engine is empty !');
     }
 
     Stack::setCtx($atom);
@@ -115,7 +115,7 @@ class Stack
     $top = Stack::top();
     if (!isset($top['src']) || !isset($top['src']['id'])) {
       if ($raiseException) {
-        throw new \feException('No card resolution in progress');
+        throw new \Bga\GameFramework\VisibleSystemException('No card resolution in progress');
       } else {
         self::insertOnTop($atom);
         return;
@@ -317,7 +317,7 @@ class Stack
       }
     }
     if ($ctxIndex == -1) {
-      throw new \BgaVisibleSystemException('Class Stack: ctxIndex == -1. Please report this to BGA bug tracker');
+      throw new \Bga\GameFramework\VisibleSystemException('Class Stack: ctxIndex == -1. Please report this to BGA bug tracker');
     }
     return $ctxIndex;
   }

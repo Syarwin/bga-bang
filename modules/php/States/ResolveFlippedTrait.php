@@ -32,7 +32,7 @@ trait ResolveFlippedTrait
       $srcCard->resolveFlipped($flippedCards->first(), $player);
     } else {
       // Shouldn't ever happen. There should be just 1 card flipped
-      throw new \BgaVisibleSystemException("There's {$flippedCards->count()} card in LOCATION_FLIPPED");
+      throw new \Bga\GameFramework\VisibleSystemException("There's {$flippedCards->count()} card in LOCATION_FLIPPED");
     }
 
     $flippedCards = Cards::getInLocation(LOCATION_FLIPPED);

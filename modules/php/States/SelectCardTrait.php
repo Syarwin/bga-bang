@@ -39,7 +39,7 @@ trait SelectCardTrait
   {
     $ids = $this->parseIds($cards);
     if (empty($ids) || !empty(array_diff($ids, Cards::getSelection()->getIds()))) {
-      throw new \BgaVisibleSystemException('You cannot select this card!');
+      throw new \Bga\GameFramework\VisibleSystemException('You cannot select this card!');
     }
     $stackCtx = Stack::getCtx();
     $playerId = $stackCtx['pId'];

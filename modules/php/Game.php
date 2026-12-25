@@ -233,7 +233,7 @@ class Game extends Table
       $ownIds = array_merge($ownIds, $player->getCardsInPlay()->getIds());
     }
     if (empty($ids) || count(array_unique($ids)) !== count($ids) || !empty(array_diff($ids, $ownIds))) {
-      throw new \BgaVisibleSystemException('You cannot use these cards!');
+      throw new \Bga\GameFramework\VisibleSystemException('You cannot use these cards!');
     }
     return $ids;
   }
@@ -246,11 +246,5 @@ class Game extends Table
   public static function getCurrentPId()
   {
     return self::get()->getCurrentPlayerId();
-  }
-
-  // Exposing protected method translation
-  public static function totranslate($text)
-  {
-    return self::get()->_($text);
   }
 }

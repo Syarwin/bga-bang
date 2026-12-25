@@ -14,7 +14,7 @@ trait ReactTrait
   public function stReact()
   {
     $player = Players::getActive();
-    $args = $this->gamestate->state()['args'];
+    $args = $this->isReactBeerState() ? $this->argReactBeer() : $this->argReact();
     $options = $args['_private']['active'];
     $noBarrel = empty($options['cards']);
     $noSpecialAbility = !isset($options['character']) || is_null($options['character']);
@@ -65,6 +65,11 @@ trait ReactTrait
     $this->doReact($this->parseIds($cards));
   }
 
+  private function isReactBeerState(): bool
+  {
+    return $this->gamestate->getCurrentMainStateId() === ST_REACT_BEER;
+  }
+
   private function doReact(?array $ids): void
   {
     $atom = Stack::top();
@@ -72,7 +77,7 @@ trait ReactTrait
     if (!is_null($ids)) {
       $ids = $this->ownCardIds($ids, $player, true);
     }
-    if ($this->gamestate->state_id() == ST_REACT_BEER) {
+    if ($this->isReactBeerState()) {
       $this->doReactBeer($ids);
     } else {
       $player->react($ids);
@@ -91,7 +96,7 @@ trait ReactTrait
         $player->useAbility($this->ownCardIds($this->parseIds($cards), $player));
         break;
       default:
-        throw new \BgaVisibleSystemException('You cannot use this ability!');
+        throw new \Bga\GameFramework\VisibleSystemException('You cannot use this ability!');
     }
     Stack::finishState();
   }

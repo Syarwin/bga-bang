@@ -83,7 +83,7 @@ class Rules extends DB_Manager
   public static function getPhaseOneCardsAmount($rule)
   {
     if (!in_array($rule, [RULE_PHASE_ONE_CARDS_DRAW_BEGINNING, RULE_PHASE_ONE_CARDS_DRAW_END])) {
-      throw new \BgaVisibleSystemException("getPhaseOneCardsAmount - Unexpected rule: $rule");
+      throw new \Bga\GameFramework\VisibleSystemException("getPhaseOneCardsAmount - Unexpected rule: $rule");
     }
     return (int) self::getRule($rule);
   }

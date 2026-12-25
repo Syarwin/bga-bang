@@ -112,12 +112,12 @@ class Players extends \Bga\Games\Bang\Helpers\DB_Manager
       if ($charChosen) {
         Cards::deal($pId, $bullets);
       }
-      Game::get()->initStat('player', 'role', $role, $pId);
       $i++;
     }
     $query->values($values);
     self::getGame()->reattributeColorsBasedOnPreferences($players, $gameInfos['player_colors']);
     self::getGame()->reloadPlayersBasicInfos();
+    self::getGame()->bga->playerStats->init('role', 0);
 
     // BangDebug: on game start Sheriff would be the second player
     // $sheriff = Players::getPreviousId(Players::get($sheriff));
@@ -391,13 +391,11 @@ class Players extends \Bga\Games\Bang\Helpers\DB_Manager
    ***********************/
   public static function setWinners($winningRoles)
   {
-    self::DB()
-      ->update(['player_score' => 1])
-      ->whereIn('player_role', $winningRoles)
-      ->run();
-    self::DB()
-      ->update(['player_score' => 0])
-      ->whereNotIn('player_role', $winningRoles)
-      ->run();
+    $bga = self::getGame()->bga;
+    foreach (self::getAll() as $player) {
+      $bga->playerScore->set($player->getId(), in_array($player->getRole(), $winningRoles) ? 1 : 0, null);
+      // The role is secret, so it goes into the statistics only now
+      $bga->playerStats->set('role', $player->getRole(), $player->getId());
+    }
   }
 }

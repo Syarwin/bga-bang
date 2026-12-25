@@ -1,6 +1,5 @@
 <?php
 namespace Bga\Games\Bang\Helpers;
-use Bga\Games\Bang\Game;
 
 abstract class Utils
 {
@@ -16,9 +15,9 @@ abstract class Utils
   public static function die($args = null)
   {
     if (is_null($args)) {
-      throw new \BgaVisibleSystemException(implode('<br>', self::$logmsg));
+      throw new \Bga\GameFramework\VisibleSystemException(implode('<br>', self::$logmsg));
     }
-    throw new \BgaVisibleSystemException(json_encode($args));
+    throw new \Bga\GameFramework\VisibleSystemException(json_encode($args));
   }
 
   public static $logmsg = [];
@@ -26,11 +25,6 @@ abstract class Utils
   public static function log($msg)
   {
     self::$logmsg[] = $msg;
-  }
-
-  public static function getStateName()
-  {
-    return Game::get()->gamestate->state()['name'];
   }
 
   public static function getCopyValue($copy)

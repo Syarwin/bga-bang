@@ -108,7 +108,7 @@ trait TurnTrait
   public function actEndTurn(): void
   {
     if (Globals::getIsMustPlayCard()) {
-      throw new \BgaUserException(Game::get()->totranslate('You must play the highlighted card before ending your turn'));
+      throw new \Bga\GameFramework\UserException(clienttranslate('You must play the highlighted card before ending your turn'));
     }
     Stack::unsuspendNext(ST_PLAY_CARD);
     Stack::finishState();

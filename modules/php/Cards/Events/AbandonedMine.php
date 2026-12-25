@@ -26,7 +26,7 @@ class AbandonedMine extends AbstractEventCard
       case LOCATION_DISCARD:
         return LOCATION_DECK;
       default:
-        throw new \BgaVisibleSystemException('Unexpected location to draw from: ' . $requestedLocation);
+        throw new \Bga\GameFramework\VisibleSystemException('Unexpected location to draw from: ' . $requestedLocation);
     }
   }
 }

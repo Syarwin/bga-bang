@@ -92,7 +92,7 @@ class EventCards extends \Bga\Games\Bang\Helpers\Pieces
   public static function getCardByType($cardType, $data = null)
   {
     if (!isset(self::$classes[$cardType])) {
-      throw new \BgaVisibleSystemException("getCardByType: Unknown card $cardType");
+      throw new \Bga\GameFramework\VisibleSystemException("getCardByType: Unknown card $cardType");
     }
     $name = 'Bga\Games\Bang\Cards\Events\\' . self::$classes[$cardType];
     return new $name($data);
@@ -185,7 +185,7 @@ class EventCards extends \Bga\Games\Bang\Helpers\Pieces
           FISTFUL_OF_CARDS => CARD_FISTFUL_OF_CARDS,
         ][$currentExpansion];
       default:
-        throw new \BgaVisibleSystemException('$currentEventExpansions does not intersect with $eventExpansions, please report as a bug');
+        throw new \Bga\GameFramework\VisibleSystemException('$currentEventExpansions does not intersect with $eventExpansions, please report as a bug');
     }
   }
 

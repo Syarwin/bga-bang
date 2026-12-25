@@ -17,14 +17,14 @@ class Notifications
   protected static function notifyAll($name, $msg, $data)
   {
     self::updateArgs($data);
-      Game::get()->notifyAllPlayers($name, $msg, $data);
+    Game::get()->bga->notify->all($name, $msg, $data);
   }
 
   protected static function notify($pId, $name, $msg, $data)
   {
     self::updateArgs($data);
     $pId = is_int($pId) ? $pId : $pId->getId();
-      Game::get()->notifyPlayer($pId, $name, $msg, $data);
+    Game::get()->bga->notify->player($pId, $name, $msg, $data);
   }
 
   /**

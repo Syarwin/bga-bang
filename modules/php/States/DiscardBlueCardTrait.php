@@ -37,7 +37,7 @@ trait DiscardBlueCardTrait
       return $blueCard->getId();
     }, $this->argChooseAndDiscardBlueCard()['_private']['active']['cards']);
     if (!in_array($card, $cardIds)) {
-      throw new \BgaVisibleSystemException('You cannot discard this card!');
+      throw new \Bga\GameFramework\VisibleSystemException('You cannot discard this card!');
     }
 
     Players::getActive()->discardCard(Cards::get($card));

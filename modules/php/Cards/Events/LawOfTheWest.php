@@ -57,7 +57,7 @@ class LawOfTheWest extends AbstractEventCard
       } else if (count($ctx['cardsDrawnIds']) === 2) {
         Globals::setMustPlayCardId($ctx['cardsDrawnIds'][1]);
       } else {
-        throw new \BgaVisibleSystemException('Incorrect amount of cards drawn before Law Of The West: ' . count($ctx['cardsDrawnIds']));
+        throw new \Bga\GameFramework\VisibleSystemException('Incorrect amount of cards drawn before Law Of The West: ' . count($ctx['cardsDrawnIds']));
       }
     } else {
       Globals::setMustPlayCardId($this->drawACardPublicly($player));

@@ -88,7 +88,7 @@ class Cards extends \Bga\Games\Bang\Helpers\Pieces
   public static function getCardByType($cardType, $data = null)
   {
     if (!isset(self::$classes[$cardType])) {
-      throw new \BgaVisibleSystemException("getCardByType: Unknown card $cardType");
+      throw new \Bga\GameFramework\VisibleSystemException("getCardByType: Unknown card $cardType");
     }
     $name = 'Bga\Games\Bang\Cards\\' . self::$classes[$cardType];
     return new $name($data);

@@ -29,7 +29,7 @@ class Beer extends \Bga\Games\Bang\Models\BrownCard
   public function play($player, $args)
   {
     if (!Rules::isBeerAvailable()) {
-      throw new \BgaVisibleSystemException('Error: Beer was playable but not available at the same time. Please report this to BGA bug tracker');
+      throw new \Bga\GameFramework\VisibleSystemException('Error: Beer was playable but not available at the same time. Please report this to BGA bug tracker');
     }
     if (count(Players::getLivingPlayers()) <= 2) {
       Cards::discard($this);

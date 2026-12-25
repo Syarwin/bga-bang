@@ -27,7 +27,6 @@ class Player extends \Bga\Games\Bang\Helpers\DB_Manager
   protected $hp;
   protected $zombie = false;
   protected $role;
-  protected $score;
   protected $generalStore;
 
   // --character properties
@@ -55,7 +54,6 @@ class Player extends \Bga\Games\Bang\Helpers\DB_Manager
       $this->zombie = $row['player_zombie'] == 1;
       $this->role = (int)$row['player_role'];
       $this->bullets = $this->characterChosen ? (int)$row['player_bullets'] : null;
-      $this->score = (int)$row['player_score'];
       $this->generalStore = (int)$row['player_autopick_general_store'];
       $this->character = (int)$row['player_character'];
       $this->altCharacter = (int) $row['player_alt_character'];
@@ -226,7 +224,7 @@ class Player extends \Bga\Games\Bang\Helpers\DB_Manager
       'color' => $this->color,
       'characterId' => $current || $this->isCharacterChosen() ? $this->character : null,
       'character' => $this->character_name,
-      'score' => $this->score,
+      'score' => Game::get()->bga->playerScore->get($this->id),
       'powers' => $this->text,
       'hp' => $this->hp,
       'bullets' => $this->bullets,
@@ -482,7 +480,7 @@ class Player extends \Bga\Games\Bang\Helpers\DB_Manager
     $cards = self::getHand()->toArray();
     if (empty($cards)) {
       if ($raiseException) {
-        throw new \BgaVisibleSystemException('Cannot draw a card in an empty hand');
+        throw new \Bga\GameFramework\VisibleSystemException('Cannot draw a card in an empty hand');
       } else {
         return null;
       }
@@ -1019,7 +1017,7 @@ class Player extends \Bga\Games\Bang\Helpers\DB_Manager
   public function swapCharactersIfNeeded($chosenCharacterId)
   {
     if (!in_array($chosenCharacterId, [$this->character, $this->altCharacter])) {
-      throw new \BgaVisibleSystemException("Character id {$chosenCharacterId} is not in the list of possible characters to choose. Please report a bug.");
+      throw new \Bga\GameFramework\VisibleSystemException("Character id {$chosenCharacterId} is not in the list of possible characters to choose. Please report a bug.");
     }
 
     if ($this->altCharacter === $chosenCharacterId) {

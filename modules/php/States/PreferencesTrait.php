@@ -21,7 +21,7 @@ trait PreferencesTrait
         }
         break;
       default:
-        throw new \BgaVisibleSystemException(
+        throw new \Bga\GameFramework\VisibleSystemException(
           "Class PreferencesTrait: unexpected preference '$pref' with value '$value'"
         );
     }

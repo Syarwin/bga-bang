@@ -6,7 +6,6 @@ use Bga\Games\Bang\Managers\Players;
 use Bga\Games\Bang\Managers\Cards;
 use Bga\Games\Bang\Core\Stack;
 use Bga\Games\Bang\Managers\Rules;
-use Bga\Games\Bang\Game;
 use Bga\Games\Bang\Models\AbstractCard;
 use Bga\Games\Bang\Models\Player;
 
@@ -54,10 +53,10 @@ trait PlayCardTrait
       return $card['id'];
     }, $this->argPlayCards()['_private']['active']['cards']);
     if (!in_array($cardId, $cardIds)) {
-      throw new \BgaVisibleSystemException('You cannot play this card!');
+      throw new \Bga\GameFramework\VisibleSystemException('You cannot play this card!');
     }
     if ($args['secondCardId'] && !Rules::isBangCouldBePlayedWithAnotherBang()) {
-      throw new \BgaVisibleSystemException('Two cards have been selected but Sniper is not active, please report a bug');
+      throw new \Bga\GameFramework\VisibleSystemException('Two cards have been selected but Sniper is not active, please report a bug');
     }
 
     $player = Players::getActive();
@@ -91,8 +90,8 @@ trait PlayCardTrait
           }
         }
         if ($cardType === $mustPlayCardType) {
-          throw new \BgaUserException(
-            Game::get()->totranslate(
+          throw new \Bga\GameFramework\UserException(
+            clienttranslate(
               'You must play the highlighted card first because of the Law Of The West event'
             )
           );

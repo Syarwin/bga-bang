@@ -158,7 +158,7 @@ class QueryBuilder
     $this->assembleQueryClauses();
 
     if ($debug) {
-      throw new \feException($this->sql);
+      throw new \Bga\GameFramework\VisibleSystemException($this->sql);
     }
     $res = Game::get()->getObjectListFromDB($this->sql);
     $oRes = [];
@@ -194,7 +194,7 @@ class QueryBuilder
   public function func($func, $field = null)
   {
     if (!in_array($func, ['COUNT', 'MAX', 'MIN'])) {
-      throw new \BgaVisibleSystemException('QueryBuilder: func is called with unknown function');
+      throw new \Bga\GameFramework\VisibleSystemException('QueryBuilder: func is called with unknown function');
     }
 
     $field = is_null($field) ? '*' : "`$field`";
