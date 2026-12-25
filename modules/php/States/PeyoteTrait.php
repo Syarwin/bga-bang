@@ -17,20 +17,15 @@ trait PeyoteTrait
     ];
   }
 
-  /**
-   * @param boolean $guessedRed
-   * @return void
-   */
-  public function actPeyoteGuess($guessedRed)
+  public function actPeyoteGuess(bool $isRed): void
   {
-    $this->checkAction('actPeyoteGuess');
     $flipped = Cards::drawForLocation(LOCATION_FLIPPED, 1)->first();
     $src = EventCards::getActive();
     $player = Players::getCurrent();
     Notifications::flipCard($player, $flipped, $src);
     Cards::discard($flipped);
     $actualRed = in_array($flipped->getSuit(), ['H', 'D']);
-    if ($actualRed === $guessedRed) {
+    if ($actualRed === $isRed) {
       $cards = Cards::dealFromDiscard($player->getId(), 1);
       Notifications::drawCardFromDiscard($player, $cards, true);
     } else {

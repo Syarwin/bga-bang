@@ -1,14 +1,16 @@
 <?php
 namespace Bga\Games\Bang\States;
+use Bga\GameFramework\Actions\CheckAction;
 use Bga\Games\Bang\Managers\Players;
 use Bga\Games\Bang\Core\Notifications;
 
 trait PreferencesTrait
 {
   /*
-   * changePreference: changes some preferences for specific player
+   * actChangePref: changes some preferences for specific player
    */
-  public function changePreference($pref, $value, $silent)
+  #[CheckAction(false)]
+  public function actChangePref(int $pref, int $value, bool $silent = false): void
   {
     $player = Players::getCurrent();
     switch ($pref) {

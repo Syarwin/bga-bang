@@ -45,13 +45,8 @@ trait BloodBrothersTrait
     }
   }
 
-  /**
-   * @param int|null $playerId
-   * @return void
-   */
-  public function actReactBloodBrothers($playerId = null)
+  public function actReactBloodBrothers(?int $playerId = null): void
   {
-    $this->checkAction('actReactBloodBrothers');
     if ($playerId) {
       Players::getActive()->loseLife();
       Players::get($playerId)->gainLife();

@@ -31,20 +31,16 @@ trait DiscardBlueCardTrait
     Stack::finishState();
   }
 
-  public function actDiscardBlue($cardId)
+  public function actDiscardBlue(int $card): void
   {
-    $this->checkAction('actDiscardBlue');
-
-    $cardIds = array_map(function ($card) {
-      return $card->getId();
+    $cardIds = array_map(function ($blueCard) {
+      return $blueCard->getId();
     }, $this->argChooseAndDiscardBlueCard()['_private']['active']['cards']);
-    if (!in_array($cardId, $cardIds)) {
+    if (!in_array($card, $cardIds)) {
       throw new \BgaVisibleSystemException('You cannot discard this card!');
     }
 
-    $card = Cards::get($cardId);
-    $player = Players::getActive();
-    $player->discardCard($card);
+    Players::getActive()->discardCard(Cards::get($card));
 
     Stack::finishState();
   }

@@ -55,13 +55,11 @@ trait ChooseCharacterTrait
 
   /**
    * actChooseCharacter: removes multiactive state for a player, sets a character and sends notification about that
-   * @param int $characterId
    */
-  public function actChooseCharacter($characterId)
+  public function actChooseCharacter(int $character): void
   {
-    $this->checkAction('actChooseCharacter');
     $currentPlayer = Players::getCurrent();
-    $currentPlayer->swapCharactersIfNeeded($characterId);
+    $currentPlayer->swapCharactersIfNeeded($character);
     $this->gamestate->setPlayerNonMultiactive($currentPlayer->getId(), ST_CHARACTER_SETUP);
   }
 

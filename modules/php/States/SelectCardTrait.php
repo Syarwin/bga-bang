@@ -35,14 +35,11 @@ trait SelectCardTrait
     return $data;
   }
 
-  public function actSelect($ids)
+  public function actSelect(string $cards = ''): void
   {
-    $this->checkAction('actSelect');
-    $selectionIds = Cards::getSelection()->getIds();
-    foreach ($ids as $id) {
-      if (!in_array((int) $id, $selectionIds)) {
-        throw new \BgaVisibleSystemException('You cannot select this card!');
-      }
+    $ids = $this->parseIds($cards);
+    if (empty($ids) || !empty(array_diff($ids, Cards::getSelection()->getIds()))) {
+      throw new \BgaVisibleSystemException('You cannot select this card!');
     }
     $stackCtx = Stack::getCtx();
     $playerId = $stackCtx['pId'];

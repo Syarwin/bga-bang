@@ -17,24 +17,18 @@ trait RanchTrait
     ];
   }
 
-  /**
-   * @param int[] $cardIds
-   * @return void
-   */
-  public function actDiscardCardsRanch($cardIds)
+  public function actDiscardCardsRanch(string $cardIds = ''): void
   {
-    $this->checkAction('actDiscardCardsRanch');
     $currentPlayer = Players::getCurrent();
-    $cardIds = $this->ownCardIds($cardIds, $currentPlayer);
-    Cards::discardMany($cardIds);
-    Notifications::discardedCards($currentPlayer, $cardIds);
-    $currentPlayer->drawCards(count($cardIds));
+    $ids = $this->ownCardIds($this->parseIds($cardIds), $currentPlayer);
+    Cards::discardMany($ids);
+    Notifications::discardedCards($currentPlayer, $ids);
+    $currentPlayer->drawCards(count($ids));
     Stack::finishState();
   }
 
-  public function actIgnoreRanch()
+  public function actIgnoreRanch(): void
   {
-    $this->checkAction('actIgnoreRanch');
     Stack::finishState();
   }
 

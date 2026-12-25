@@ -15,17 +15,15 @@ trait HardLiquorTrait
     ];
   }
 
-  public function actHardLiquorGainHP()
+  public function actHardLiquorGainHP(): void
   {
-    $this->checkAction('actHardLiquorGainHP');
     Players::getActive()->gainLife();
     Rules::amendRules([RULE_PHASE_ONE_CARDS_DRAW_BEGINNING => 0]);
     Stack::finishState();
   }
 
-  public function actDeclineHardLiquor()
+  public function actDeclineHardLiquor(): void
   {
-    $this->checkAction('actDeclineHardLiquor');
     Rules::amendRules(Players::getActive()->getPhaseOneRules(2));
     Stack::finishState();
   }

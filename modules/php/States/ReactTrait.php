@@ -22,9 +22,9 @@ trait ReactTrait
     // Auto pass
     if ($noBarrel && $noSpecialAbility && $noCardsInHand) {
       if (isset($args['type']) && $args['type'] === REACT_TYPE_RUSSIAN_ROULETTE) {
-        $this->actPassEndRussianRoulette();
+        $this->doEndRussianRoulette();
       } else {
-        $this->actPass();
+        $this->doReact(null);
       }
       return;
     }
@@ -36,13 +36,13 @@ trait ReactTrait
       Rules::getCurrentPlayerId() === $player->getId() &&
       $args['src']['type'] === CARD_DUEL) {
       Notifications::tell('${player_name} automatically loses in a Duel because of The Sermon event card rules', ['player' => $player]);
-      $this->actPass();
+      $this->doReact(null);
     }
   }
 
-  private function actPass()
+  public function actPass(): void
   {
-    $this->actReact(null);
+    $this->doReact(null);
   }
 
   public function argReact()
@@ -60,7 +60,12 @@ trait ReactTrait
     }
   }
 
-  function actReact($ids)
+  public function actReact(string $cards = ''): void
+  {
+    $this->doReact($this->parseIds($cards));
+  }
+
+  private function doReact(?array $ids): void
   {
     $atom = Stack::top();
     $player = Players::get($atom['pId']);
@@ -68,23 +73,22 @@ trait ReactTrait
       $ids = $this->ownCardIds($ids, $player, true);
     }
     if ($this->gamestate->state_id() == ST_REACT_BEER) {
-      $this->actReactBeer($ids);
+      $this->doReactBeer($ids);
     } else {
       $player->react($ids);
     }
     Stack::finishState();
   }
 
-  public function useAbility($args)
+  public function actUseAbility(string $cards = ''): void
   {
-    $this->checkAction('actUseAbility');
     $player = Players::getCurrent();
     switch ($player->getCharacter()) {
       case JOURDONNAIS:
         $player->useAbility();
         break;
       case SID_KETCHUM:
-        $player->useAbility($this->ownCardIds($args, $player));
+        $player->useAbility($this->ownCardIds($this->parseIds($cards), $player));
         break;
       default:
         throw new \BgaVisibleSystemException('You cannot use this ability!');
@@ -92,7 +96,12 @@ trait ReactTrait
     Stack::finishState();
   }
 
-  public function actPassEndRussianRoulette()
+  public function actPassEndRussianRoulette(): void
+  {
+    $this->doEndRussianRoulette();
+  }
+
+  private function doEndRussianRoulette(): void
   {
     $player = Players::getActive();
     $player->loseLife(2);

@@ -1,5 +1,6 @@
 <?php
 namespace Bga\Games\Bang\States;
+use Bga\GameFramework\Actions\CheckAction;
 use Bga\Games\Bang\Core\Globals;
 use Bga\Games\Bang\Core\Notifications;
 use Bga\Games\Bang\Core\Stack;
@@ -64,7 +65,9 @@ trait EventTrait
     Stack::finishState();
   }
 
-  public function actAgreedToDisclaimer() {
+  #[CheckAction(false)]
+  public function actAgreedToDisclaimer(): void
+  {
     Players::getCurrent()->agreeToDisclaimer();
   }
 }

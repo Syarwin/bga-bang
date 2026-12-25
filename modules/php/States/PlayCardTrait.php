@@ -33,9 +33,23 @@ trait PlayCardTrait
     }
   }
 
-  public function actPlayCard($cardId, $args)
+  public function actPlayCard(
+    int $id,
+    ?int $player = null,
+    ?string $optionType = null,
+    ?int $optionArg = null,
+    ?int $secondCardId = null
+  ): void {
+    $this->playCardAction($id, [
+      'type' => $optionType,
+      'player' => $player,
+      'arg' => $optionArg,
+      'secondCardId' => $secondCardId,
+    ]);
+  }
+
+  private function playCardAction(int $cardId, array $args): void
   {
-    $this->checkAction('actPlayCard');
     $cardIds = array_map(function ($card) {
       return $card['id'];
     }, $this->argPlayCards()['_private']['active']['cards']);

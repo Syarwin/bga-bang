@@ -26,7 +26,7 @@ trait EndOfLifeTrait
     ];
   }
 
-  public function actReactBeer($ids)
+  private function doReactBeer(?array $ids): void
   {
     // Play the beer cards picked by player
     $player = Players::getActive();
@@ -52,19 +52,17 @@ trait EndOfLifeTrait
     ];
   }
 
-  public function actDiscardEliminate($cardIds)
+  public function actDiscardEliminate(string $cards = ''): void
   {
-    $this->checkAction('actDiscardEliminate');
     $player = Players::getActive();
-    $cardIds = $this->ownCardIds($cardIds, $player, true);
+    $cardIds = $this->ownCardIds($this->parseIds($cards), $player, true);
     Cards::discardMany($cardIds);
     Notifications::discardedCards($player, $cardIds);
     $this->gamestate->jumpToState(ST_ELIMINATE);
   }
 
-  public function actDefautDiscardExcess()
+  public function actDefautDiscardExcess(): void
   {
-    $this->checkAction('actDefautDiscardExcess');
     $this->gamestate->jumpToState(ST_ELIMINATE);
   }
 
@@ -102,20 +100,18 @@ trait EndOfLifeTrait
     }
   }
 
-  public function actDiscardVicePenalty($cardIds)
+  public function actDiscardVicePenalty(string $cards = ''): void
   {
-    $this->checkAction('actDiscardVicePenalty');
     $player = Players::getActive();
-    $cardIds = $this->ownCardIds($cardIds, $player, true);
+    $cardIds = $this->ownCardIds($this->parseIds($cards), $player, true);
     Cards::discardMany($cardIds);
     Notifications::discardedCards($player, $cardIds);
     $player->onChangeHand();
     Stack::finishState();
   }
 
-  public function actDefautDiscardVicePenalty()
+  public function actDefautDiscardVicePenalty(): void
   {
-    $this->checkAction('actDefautDiscardVicePenalty');
     $player = Players::getActive();
     $player->discardAllCards();
     Stack::finishState();

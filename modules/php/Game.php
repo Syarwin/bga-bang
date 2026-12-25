@@ -211,6 +211,14 @@ class Game extends Table
   }
 
   /**
+   * @return int[]
+   */
+  private function parseIds(string $ids): array
+  {
+    return array_map('intval', array_values(array_filter(explode(';', $ids), fn($id) => $id !== '')));
+  }
+
+  /**
    * Validates card ids sent by a client: at least one, all distinct, all owned by the player. Keeps their order
    * @param array $ids
    * @param Player $player

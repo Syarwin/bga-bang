@@ -1,5 +1,6 @@
 <?php
 namespace Bga\Games\Bang\States;
+use Bga\GameFramework\Actions\Types\StringParam;
 use Bga\Games\Bang\Managers\Players;
 use Bga\Games\Bang\Core\Stack;
 
@@ -19,9 +20,8 @@ trait DrawCardsTrait
     ];
   }
 
-  public function draw($selected)
+  public function actDraw(#[StringParam(alphanum: true)] string $selected): void
   {
-    $this->checkAction('actDraw');
     Players::getActive()->useAbility(['selected' => $selected]);
     Stack::finishState();
   }
