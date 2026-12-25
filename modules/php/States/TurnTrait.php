@@ -147,7 +147,9 @@ trait TurnTrait
   public function actDiscardExcess(string $cards = ''): void
   {
     $player = Players::getActive();
-    $cardIds = $this->ownCardIds($this->parseIds($cards), $player);
+    $cardIds = $this->parseIds($cards);
+    $args = $this->argDiscardExcess();
+    $this->checkOffered($cardIds, $this->idsOf($args['_private']['active']), $args['amount'], $args['amount']);
     $destination = Rules::getDrawOrDiscardCardsLocation(LOCATION_DISCARD);
     if ($destination === LOCATION_DECK) {
       Cards::putManyOnDeck($cardIds);

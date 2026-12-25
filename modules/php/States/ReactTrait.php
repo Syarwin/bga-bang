@@ -129,6 +129,7 @@ trait ReactTrait
 
   public function actPassEndRussianRoulette(): void
   {
+    $this->checkOffered([REACT_TYPE_RUSSIAN_ROULETTE], [$this->argReact()['type'] ?? '']);
     $this->doEndRussianRoulette();
   }
 

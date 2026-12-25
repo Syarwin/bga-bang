@@ -52,10 +52,20 @@ trait EndOfLifeTrait
     ];
   }
 
+  /**
+   * @param int[] $ids in the order chosen by the player
+   */
+  private function checkDiscardsEverything(array $ids): void
+  {
+    $args = $this->argDiscardEliminate();
+    $this->checkOffered($ids, $this->idsOf($args['_private']['active']), $args['amount'], $args['amount']);
+  }
+
   public function actDiscardEliminate(string $cards = ''): void
   {
     $player = Players::getActive();
-    $cardIds = $this->ownCardIds($this->parseIds($cards), $player, true);
+    $cardIds = $this->parseIds($cards);
+    $this->checkDiscardsEverything($cardIds);
     Cards::discardMany($cardIds);
     Notifications::discardedCards($player, $cardIds);
     $this->gamestate->jumpToState(ST_ELIMINATE);
@@ -103,7 +113,8 @@ trait EndOfLifeTrait
   public function actDiscardVicePenalty(string $cards = ''): void
   {
     $player = Players::getActive();
-    $cardIds = $this->ownCardIds($this->parseIds($cards), $player, true);
+    $cardIds = $this->parseIds($cards);
+    $this->checkDiscardsEverything($cardIds);
     Cards::discardMany($cardIds);
     Notifications::discardedCards($player, $cardIds);
     $player->onChangeHand();

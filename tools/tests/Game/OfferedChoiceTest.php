@@ -718,7 +718,7 @@ final class OfferedChoiceTest extends TestCase
     {
         $this->newGame(characters: [1 => $character]);
         if ($character === KIT_CARLSON) {
-            $selection = $this->h->read(fn() => array_values(Cards::getSelection()->getIds()));
+            $selection = $this->selection();
             $this->select(1, $selection[0], $selection[1]);
         }
         $this->assertState('playCard', seat: 1);
@@ -730,6 +730,203 @@ final class OfferedChoiceTest extends TestCase
     public static function charactersWithoutAnAbilityToUse(): array
     {
         return ['Kit Carlson' => [KIT_CARLSON], 'Willy the Kid' => [WILLY_THE_KID]];
+    }
+
+    // ── actSelect ────────────────────────────────────────────────────────────
+
+    public function testOneCardIsPickedFromTheGeneralStore(): void
+    {
+        $this->myTurn();
+        [$store] = $this->give(1, CARD_GENERAL_STORE, CARD_BEER);
+        $cards = $this->stackDeck([CARD_BANG, CARD_MISSED, CARD_JAIL, CARD_DUEL]);
+        [$foreign] = $this->give(2, CARD_SALOON);
+        $this->play(1, $store);
+
+        $this->assertSelectRefused(1, [[], [$cards[0], $cards[1]], [$cards[0], $cards[0]], [$foreign]]);
+        $this->select(1, $cards[0]);
+
+        $this->assertHand(1, CARD_BEER, CARD_BANG);
+    }
+
+    public function testKitCarlsonPicksExactlyTwoOfHisThreeCards(): void
+    {
+        $this->newGame(characters: [1 => KIT_CARLSON]);
+        $this->assertState('selectCard', seat: 1);
+        $cards = $this->selection();
+
+        $this->assertSelectRefused(1, [[$cards[0]], $cards, [$cards[0], $cards[0]]]);
+        $this->select(1, $cards[2], $cards[0]);
+
+        $this->assertState('playCard', seat: 1);
+        $this->assertContains($cards[0], $this->hand(1));
+        $this->assertContains($cards[2], $this->hand(1));
+        $this->assertNotContains($cards[1], $this->hand(1));
+    }
+
+    public function testLuckyDukePicksOneOfHisTwoCards(): void
+    {
+        $this->attack(CARD_BANG, target: LUCKY_DUKE);
+        [$barrel] = $this->inPlay(2, CARD_BARREL);
+        $this->give(2, CARD_BEER);
+        $cards = $this->stackDeck(['2S', 'QH']);
+        $this->react(2, $barrel);
+        $this->assertState('selectCard', seat: 2);
+
+        $this->assertSelectRefused(2, [[], $cards, [$barrel]]);
+        $this->select(2, $cards[1]);
+
+        $this->assertState('playCard', seat: 1);
+    }
+
+    // ── actDiscardExcess ─────────────────────────────────────────────────────
+
+    public function testExactlyTheExcessIsDiscarded(): void
+    {
+        $this->myTurn();
+        $this->hp(1, 2);
+        [$first, $second, $third] = $this->give(1, CARD_MISSED, CARD_BANG, CARD_BEER, CARD_SALOON);
+        [$inPlay] = $this->inPlay(1, CARD_SCOPE);
+        [$foreign] = $this->give(2, CARD_MISSED);
+        $this->endTurn(1);
+        $this->assertState('discardExcess', seat: 1);
+
+        foreach ([[], [$first], [$first, $first], [$first, $second, $third], [$first, $inPlay], [$first, $foreign]] as $ids) {
+            $this->assertRefusedUntouched(fn() => $this->discardExcess(1, ...$ids));
+        }
+        $this->discardExcess(1, $third, $first);
+
+        $this->assertHand(1, CARD_BANG, CARD_SALOON);
+    }
+
+    // ── actDiscardEliminate and actDiscardVicePenalty ────────────────────────
+
+    #[DataProvider('ordersOfTheLastDiscard')]
+    public function testADyingPlayerDiscardsEverythingInFrontOfPedroRamirez(bool $isOwnOrder): void
+    {
+        $this->newGame(characters: [2 => VULTURE_SAM, 3 => PEDRO_RAMIREZ]);
+        $this->emptyHand(1);
+        $this->emptyHand(2);
+        [$bang] = $this->give(1, CARD_BANG, CARD_SALOON);
+        [$missed, $duel] = $this->give(2, CARD_MISSED, CARD_DUEL);
+        [$scope] = $this->inPlay(2, CARD_SCOPE);
+        $this->hp(2, 1);
+        $this->play(1, $bang, target: 2);
+        $this->pass(2);
+        if ($this->state() === 'reactBeer') {
+            $this->pass(2);
+        }
+        $this->assertState('preEliminate', seat: 2);
+        [$foreign] = $this->give(3, CARD_BANG);
+
+        foreach ([[], [$missed, $duel], [$missed, $duel, $duel], [$missed, $duel, $foreign]] as $ids) {
+            $this->assertRefusedUntouched(fn() => $this->actAs(2, 'actDiscardEliminate', ['cards' => implode(';', $ids)]));
+        }
+        if ($isOwnOrder) {
+            $this->actAs(2, 'actDiscardEliminate', ['cards' => "$scope;$duel;$missed"]);
+        } else {
+            $this->actAs(2, 'actDefautDiscardExcess');
+        }
+
+        $this->assertNotSame('preEliminate', $this->state());
+    }
+
+    #[DataProvider('ordersOfTheLastDiscard')]
+    public function testTheSheriffWhoKilledADeputyDiscardsEverything(bool $isOwnOrder): void
+    {
+        $this->newGame(5, roles: [2 => DEPUTY]);
+        $this->emptyHand(1);
+        $this->emptyHand(2);
+        [$bang, $beer] = $this->give(1, CARD_BANG, CARD_BEER);
+        [$barrel] = $this->inPlay(1, CARD_BARREL);
+        $this->hp(2, 1);
+        $this->play(1, $bang, target: 2);
+        $this->assertState('vicePenalty', seat: 1);
+        [$foreign] = $this->give(3, CARD_BANG);
+
+        foreach ([[], [$beer], [$beer, $beer], [$beer, $foreign]] as $ids) {
+            $this->assertRefusedUntouched(fn() => $this->actAs(1, 'actDiscardVicePenalty', ['cards' => implode(';', $ids)]));
+        }
+        if ($isOwnOrder) {
+            $this->actAs(1, 'actDiscardVicePenalty', ['cards' => "$barrel;$beer"]);
+        } else {
+            $this->actAs(1, 'actDefautDiscardVicePenalty');
+        }
+
+        $this->assertHand(1);
+        $this->assertSame([], $this->cardsInPlay(1));
+    }
+
+    public static function ordersOfTheLastDiscard(): array
+    {
+        return ['their own order' => [true], 'the default order' => [false]];
+    }
+
+    // ── actDiscardCardsRanch ─────────────────────────────────────────────────
+
+    #[DataProvider('amountsDiscardedForTheRanch')]
+    public function testTheRanchSwapsCards(int $amount): void
+    {
+        $this->ranch();
+        $hand = $this->hand(2);
+
+        $this->actAs(2, 'actDiscardCardsRanch', ['cardIds' => implode(';', array_slice($hand, 0, $amount))]);
+
+        $this->assertState('playCard', seat: 2);
+        $this->assertCount(count($hand), $this->hand(2));
+        $this->assertCount(count($hand) - $amount, array_intersect($hand, $this->hand(2)));
+    }
+
+    public static function amountsDiscardedForTheRanch(): array
+    {
+        return ['none' => [0], 'one' => [1], 'the whole hand' => [4]];
+    }
+
+    public function testTheRanchTakesOnlyTheirOwnHandCardsOnceEach(): void
+    {
+        $this->ranch();
+        [$first] = $this->hand(2);
+        [$inPlay] = $this->inPlay(2, CARD_SCOPE);
+        [$foreign] = $this->give(3, CARD_BANG);
+
+        foreach ([[$first, $first], [$inPlay], [$first, $foreign]] as $ids) {
+            $this->assertRefusedUntouched(fn() => $this->actAs(2, 'actDiscardCardsRanch', ['cardIds' => implode(';', $ids)]));
+        }
+    }
+
+    // ── actReactBloodBrothers ────────────────────────────────────────────────
+
+    public function testALifePointGoesOnlyToAWoundedPlayer(): void
+    {
+        $this->bloodBrothers();
+
+        foreach ([0, $this->playerId(2), $this->playerId(4), 9999] as $playerId) {
+            $this->assertRefusedUntouched(fn() => $this->actAs(2, 'actReactBloodBrothers', ['playerId' => $playerId]));
+        }
+        $this->actAs(2, 'actReactBloodBrothers', ['playerId' => $this->playerId(3)]);
+
+        $this->assertHp(2, 3);
+        $this->assertHp(3, 3);
+        $this->assertState('playCard', seat: 2);
+    }
+
+    public function testBloodBrothersCanBeSkipped(): void
+    {
+        $this->bloodBrothers();
+
+        $this->pass(2);
+
+        $this->assertHp(2, 4);
+        $this->assertState('playCard', seat: 2);
+    }
+
+    // ── actPassEndRussianRoulette ────────────────────────────────────────────
+
+    public function testOnlyTheRussianRouletteIsPassedAsOne(): void
+    {
+        $this->attack(CARD_BANG);
+        $this->give(2, CARD_MISSED);
+
+        $this->assertRefusedUntouched(fn() => $this->actAs(2, 'actPassEndRussianRoulette'));
     }
 
     // ── actDraw ──────────────────────────────────────────────────────────────
@@ -832,6 +1029,53 @@ final class OfferedChoiceTest extends TestCase
         $this->emptyHand(1);
         $this->endTurn(1);
         $this->assertState('drawCard', seat: 2);
+    }
+
+    /** Seat 2 has drawn for their turn, and the Ranch is open. */
+    private function ranch(): void
+    {
+        $this->myTurn(event: CARD_RANCH);
+        $this->give(2, CARD_MISSED, CARD_BEER);
+        $this->endTurn(1);
+        $this->assertState('ranch', seat: 2);
+    }
+
+    /** Seat 2 starts their turn with 4 life points; seat 3 is the only other wounded player. */
+    private function bloodBrothers(): void
+    {
+        $this->myTurn(event: CARD_BLOOD_BROTHERS);
+        $this->hp(3, 2);
+        $this->endTurn(1);
+        $this->assertState('bloodBrothers', seat: 2);
+        $this->assertHp(2, 4);
+    }
+
+    /** @return list<int> */
+    private function selection(): array
+    {
+        return $this->h->read(fn() => array_values(Cards::getSelection()->getIds()));
+    }
+
+    /** @param list<list<int>> $choices */
+    private function assertSelectRefused(int $seat, array $choices): void
+    {
+        foreach ($choices as $ids) {
+            $this->assertRefusedUntouched(fn() => $this->select($seat, ...$ids));
+        }
+    }
+
+    private function assertRefusedUntouched(callable $action): void
+    {
+        $table = fn(): array => [
+            $this->state(),
+            $this->selection(),
+            array_map($this->hand(...), range(1, 4)),
+            array_map($this->cardsInPlay(...), range(1, 4)),
+            array_map(fn(int $seat) => $this->player($seat, fn($player) => $player->getHp()), range(1, 4)),
+        ];
+        $before = $table();
+        $this->assertRefused($action, VisibleSystemException::class);
+        $this->assertSame($before, $table());
     }
 
     private function assertDrawRefused(int $seat, int|string $selected): void

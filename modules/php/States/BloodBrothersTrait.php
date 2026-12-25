@@ -47,7 +47,9 @@ trait BloodBrothersTrait
 
   public function actReactBloodBrothers(?int $playerId = null): void
   {
-    if ($playerId) {
+    $chosen = $playerId === null ? [] : [$playerId];
+    $this->checkOffered($chosen, $this->argBloodBrothers()['_private']['active']['players'], 0);
+    if ($playerId !== null) {
       Players::getActive()->loseLife();
       Players::get($playerId)->gainLife();
     }

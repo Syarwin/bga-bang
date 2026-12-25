@@ -38,11 +38,12 @@ trait SelectCardTrait
   public function actSelect(string $cards = ''): void
   {
     $ids = $this->parseIds($cards);
-    if (empty($ids) || !empty(array_diff($ids, Cards::getSelection()->getIds()))) {
-      throw new \Bga\GameFramework\VisibleSystemException('You cannot select this card!');
-    }
     $stackCtx = Stack::getCtx();
     $playerId = $stackCtx['pId'];
+    $args = $this->argSelect();
+    $offered = $args['_private'][$playerId]['cards'] ?? $args['cards'] ?? [];
+    $amount = $args['amountToPick'] ?? 1;
+    $this->checkOffered($ids, $this->idsOf($offered), $amount, $amount);
     if ($stackCtx['toResolveFlipped'] ?? false) {
       Cards::move($ids, LOCATION_FLIPPED);
       $unselectedCards = Cards::getInLocation(LOCATION_SELECTION);

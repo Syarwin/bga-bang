@@ -20,7 +20,9 @@ trait RanchTrait
   public function actDiscardCardsRanch(string $cardIds = ''): void
   {
     $currentPlayer = Players::getCurrent();
-    $ids = $this->ownCardIds($this->parseIds($cardIds), $currentPlayer);
+    $ids = $this->parseIds($cardIds);
+    $handIds = $this->idsOf($this->argRanch()['_private']['active']['cards']);
+    $this->checkOffered($ids, $handIds, 0, count($handIds));
     Cards::discardMany($ids);
     Notifications::discardedCards($currentPlayer, $ids);
     $currentPlayer->drawCards(count($ids));

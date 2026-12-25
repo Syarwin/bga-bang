@@ -27,7 +27,7 @@ use Bga\Games\Bang\Managers\Cards;
 use Bga\Games\Bang\Managers\EventCards;
 use Bga\Games\Bang\Core\Stack;
 use Bga\Games\Bang\Managers\Rules;
-use Bga\Games\Bang\Models\Player;
+use Bga\Games\Bang\Models\AbstractCard;
 
 require_once __DIR__ . '/constants.inc.php';
 
@@ -212,6 +212,15 @@ class Game extends Table
   }
 
   /**
+   * @param AbstractCard[] $cards
+   * @return int[]
+   */
+  private function idsOf(array $cards): array
+  {
+    return array_values(array_map(fn($card) => $card->getId(), $cards));
+  }
+
+  /**
    * Validates a choice sent by a client: all distinct, all among the options it was offered, as many as allowed
    * @param array<int|string> $chosen
    * @param array<int|string> $offered
@@ -228,26 +237,6 @@ class Game extends Table
     ) {
       throw new \Bga\GameFramework\VisibleSystemException('You cannot make this choice!');
     }
-  }
-
-  /**
-   * Validates card ids sent by a client: at least one, all distinct, all owned by the player. Keeps their order
-   * @param array $ids
-   * @param Player $player
-   * @param bool $includeInPlay
-   * @return int[]
-   */
-  private function ownCardIds($ids, Player $player, $includeInPlay = false)
-  {
-    $ids = array_map('intval', $ids);
-    $ownIds = $player->getHand()->getIds();
-    if ($includeInPlay) {
-      $ownIds = array_merge($ownIds, $player->getCardsInPlay()->getIds());
-    }
-    if (empty($ids) || count(array_unique($ids)) !== count($ids) || !empty(array_diff($ids, $ownIds))) {
-      throw new \Bga\GameFramework\VisibleSystemException('You cannot use these cards!');
-    }
-    return $ids;
   }
 
   /////////////////////////////////////////////////////////////
