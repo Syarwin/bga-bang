@@ -142,6 +142,15 @@ trait PlaysTheGame
         });
     }
 
+    /** Leaves the player out of the game, with no card and without anything an elimination sets off. */
+    protected function eliminate(int $seat): void
+    {
+        $this->emptyHand($seat);
+        $this->h->arrange(function () use ($seat): void {
+            Players::DB()->update(['player_eliminated' => 1, 'player_unconscious' => DEAD_GHOST, 'player_hp' => 0], $this->playerId($seat));
+        });
+    }
+
     /**
      * @param list<int|string> $cards the next cards drawn or flipped, first one first
      * @return list<int> their ids

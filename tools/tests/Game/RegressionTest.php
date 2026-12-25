@@ -148,12 +148,4 @@ final class RegressionTest extends TestCase
 
         return $cards;
     }
-
-    private function eliminate(int $seat): void
-    {
-        $this->emptyHand($seat);
-        $this->h->arrange(function () use ($seat): void {
-            Players::DB()->update(['player_eliminated' => 1, 'player_unconscious' => DEAD_GHOST, 'player_hp' => 0], $this->playerId($seat));
-        });
-    }
 }
