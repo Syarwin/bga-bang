@@ -400,7 +400,7 @@ final class OfferedChoiceTest extends TestCase
         $this->assertPlayRefused(fn() => $this->play(1, $catBalou, target: 2), UserException::class);
     }
 
-    /** The client keeps the target of a choice the player has given up, and sends it with the next card. */
+    /** Report 239484: the log named the target of a choice given up, which an open page may still send. */
     #[DataProvider('cardsWithoutATarget')]
     public function testACardWithoutATargetIgnoresOne(int $card): void
     {
@@ -418,6 +418,7 @@ final class OfferedChoiceTest extends TestCase
             'secondCardId' => $second,
         ]);
 
+        $this->assertStringNotContainsString('target', implode("\n", array_column($this->sent, 'log')));
         $this->assertNotContains($id, $this->hand(1));
         $this->assertContains($second, $this->hand(1));
         $this->assertSame([$missed], $this->hand(2));

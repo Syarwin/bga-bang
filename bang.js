@@ -427,15 +427,10 @@ define([
         debug('Clearing everything');
         this._selectableCards = [];
         this._selectablePlayers = [];
-        this._selectedCard = null;
+        this.resetCardChoice();
         this._selectedCards = [];
-        this._selectedPlayer = null;
-        this._selectedOptionType = null;
-        this._selectedOptionArg = null;
         this._isSelectableDeck = false;
         this._isSelectableDiscard = false;
-        this._isToSelectSecondCard = false;
-        this._selectedCardSecond = null;
         dojo.query('.bang-card').removeClass('unselectable selectable selected');
         dojo.query('.bang-player .player-info').removeClass('selectable');
         dojo.removeClass('deck', 'selectable');

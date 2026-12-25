@@ -19,6 +19,10 @@ define(['dojo', 'dojo/_base/declare'], (dojo, declare) => {
      * Triggered whenever a player clicked on a selectable card to play
      */
     onClickCardPlayCard(card) {
+      // A card is already chosen, so this click can only pick the second card to play with it
+      const secondCards = this._selectedCard?.options.with_another_card?.cards ?? [];
+      if (this._selectedCard && !secondCards.some(({ id }) => id === card.id)) return;
+
       dojo.query('#hand .bang-card').removeClass('selectable').removeClass('mustplay').addClass('unselectable');
       dojo.removeClass('bang-card-' + card.id, 'unselectable');
       dojo.addClass('bang-card-' + card.id, 'selected');
@@ -26,6 +30,7 @@ define(['dojo', 'dojo/_base/declare'], (dojo, declare) => {
         dojo.removeClass('bang-card-' + this._selectedCard.id, 'unselectable');
         dojo.addClass('bang-card-' + this._selectedCard.id, 'selected');
       } else {
+        this.resetCardChoice();
         this._selectedCard = card;
       }
 
@@ -98,8 +103,21 @@ define(['dojo', 'dojo/_base/declare'], (dojo, declare) => {
       if (this._selectedCardSecond) {
         data.secondCardId = this._selectedCardSecond.id;
       }
+      const isSent = this.takeAction('actPlayCard', data, true) !== false;
+      this.resetCardChoice();
+      if (isSent) {
+        this._selectableCards = [];
+        this._selectablePlayers = [];
+      }
+    },
+
+    resetCardChoice() {
       this._selectedCard = null;
-      this.takeAction('actPlayCard', data, true);
+      this._selectedCardSecond = null;
+      this._selectedPlayer = null;
+      this._selectedOptionType = null;
+      this._selectedOptionArg = null;
+      this._isToSelectSecondCard = false;
     },
   });
 });
