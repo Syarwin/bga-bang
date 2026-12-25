@@ -44,7 +44,8 @@ class Cards extends \BANG\Helpers\Pieces
       }
     }
 
-    self::create($cards, LOCATION_DECK);
+    // Ids follow the creation order: they must not tell what the card is
+    self::create(Utils::shuffle($cards), LOCATION_DECK);
     self::shuffle(LOCATION_DECK);
   }
 

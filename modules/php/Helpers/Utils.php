@@ -41,4 +41,14 @@ abstract class Utils
   {
     return substr($copy, -1);
   }
+
+  public static function shuffle(array $array): array
+  {
+    $array = array_values($array);
+    for ($i = count($array) - 1; $i > 0; $i--) {
+      $j = bga_rand(0, $i);
+      [$array[$i], $array[$j]] = [$array[$j], $array[$i]];
+    }
+    return $array;
+  }
 }
