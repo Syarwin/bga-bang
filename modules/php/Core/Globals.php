@@ -1,10 +1,10 @@
 <?php
-namespace BANG\Core;
+namespace Bga\Games\Bang\Core;
 
 /*
  * Globals
  */
-class Globals extends \BANG\Helpers\DB_Manager
+class Globals extends \Bga\Games\Bang\Helpers\DB_Manager
 {
   protected static $initialized = false;
   protected static $variables = [

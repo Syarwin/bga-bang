@@ -1,10 +1,10 @@
 <?php
-namespace BANG\Cards;
-use BANG\Core\Notifications;
-use BANG\Managers\Players;
-use BANG\Managers\Cards;
+namespace Bga\Games\Bang\Cards;
+use Bga\Games\Bang\Core\Notifications;
+use Bga\Games\Bang\Managers\Players;
+use Bga\Games\Bang\Managers\Cards;
 
-class GeneralStore extends \BANG\Models\BrownCard
+class GeneralStore extends \Bga\Games\Bang\Models\BrownCard
 {
   public function __construct($id = null, $copy = '')
   {

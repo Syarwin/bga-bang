@@ -1,18 +1,18 @@
 <?php
-namespace BANG\Helpers;
+namespace Bga\Games\Bang\Helpers;
 
-use bang;
+use Bga\Games\Bang\Game;
 
 class GameOptions
 {
   public static function chooseCharactersManually()
   {
-    return (int) bang::get()->getGameStateValue('optionCharacters') === CHARACTERS_CHOOSE;
+    return (int) Game::get()->getGameStateValue('optionCharacters') === CHARACTERS_CHOOSE;
   }
 
   public static function getExpansions()
   {
-    switch ((int) bang::get()->getGameStateValue('optionExpansions')) {
+    switch ((int) Game::get()->getGameStateValue('optionExpansions')) {
       case OPTION_HIGH_NOON_ONLY:
         return [HIGH_NOON];
       case OPTION_FISTFUL_OF_CARDS_ONLY:
@@ -47,7 +47,7 @@ class GameOptions
 
   private static function getOption($optionName)
   {
-    return (int) bang::get()->getGameStateValue($optionName);
+    return (int) Game::get()->getGameStateValue($optionName);
   }
 
   /**

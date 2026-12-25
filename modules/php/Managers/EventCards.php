@@ -1,14 +1,14 @@
 <?php
-namespace BANG\Managers;
+namespace Bga\Games\Bang\Managers;
 
-use BANG\Helpers\GameOptions;
-use BANG\Models\AbstractEventCard;
-use BANG\Models\Player;
+use Bga\Games\Bang\Helpers\GameOptions;
+use Bga\Games\Bang\Models\AbstractEventCard;
+use Bga\Games\Bang\Models\Player;
 
 /*
  * Cards: all utility functions concerning cards are here
  */
-class EventCards extends \BANG\Helpers\Pieces
+class EventCards extends \Bga\Games\Bang\Helpers\Pieces
 {
   protected static $table = 'events';
   protected static $prefix = 'card_';
@@ -94,7 +94,7 @@ class EventCards extends \BANG\Helpers\Pieces
     if (!isset(self::$classes[$cardType])) {
       throw new \BgaVisibleSystemException("getCardByType: Unknown card $cardType");
     }
-    $name = 'BANG\Cards\Events\\' . self::$classes[$cardType];
+    $name = 'Bga\Games\Bang\Cards\Events\\' . self::$classes[$cardType];
     return new $name($data);
   }
 

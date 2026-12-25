@@ -1,14 +1,14 @@
 <?php
-namespace BANG\Characters;
-use BANG\Core\Globals;
-use BANG\Core\Notifications;
-use BANG\Core\Log;
-use BANG\Core\Stack;
-use BANG\Managers\Cards;
-use BANG\Cards\Bang;
-use BANG\Managers\Rules;
+namespace Bga\Games\Bang\Characters;
+use Bga\Games\Bang\Core\Globals;
+use Bga\Games\Bang\Core\Notifications;
+use Bga\Games\Bang\Core\Log;
+use Bga\Games\Bang\Core\Stack;
+use Bga\Games\Bang\Managers\Cards;
+use Bga\Games\Bang\Cards\Bang;
+use Bga\Games\Bang\Managers\Rules;
 
-class CalamityJanet extends \BANG\Models\Player
+class CalamityJanet extends \Bga\Games\Bang\Models\Player
 {
   public function __construct($row = null)
   {

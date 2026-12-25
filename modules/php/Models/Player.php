@@ -1,21 +1,20 @@
 <?php
-namespace BANG\Models;
-use BANG\Core\Game;
-use BANG\Core\Globals;
-use BANG\Helpers\Collection;
-use BANG\Helpers\GameOptions;
-use BANG\Managers\Cards;
-use BANG\Managers\EventCards;
-use BANG\Managers\Players;
-use BANG\Core\Notifications;
-use BANG\Core\Stack;
-use BANG\Managers\Rules;
-use bang;
+namespace Bga\Games\Bang\Models;
+use Bga\Games\Bang\Core\Globals;
+use Bga\Games\Bang\Helpers\Collection;
+use Bga\Games\Bang\Helpers\GameOptions;
+use Bga\Games\Bang\Managers\Cards;
+use Bga\Games\Bang\Managers\EventCards;
+use Bga\Games\Bang\Managers\Players;
+use Bga\Games\Bang\Core\Notifications;
+use Bga\Games\Bang\Core\Stack;
+use Bga\Games\Bang\Managers\Rules;
+use Bga\Games\Bang\Game;
 
 /*
  * Player: all utility functions concerning a player
  */
-class Player extends \BANG\Helpers\DB_Manager
+class Player extends \Bga\Games\Bang\Helpers\DB_Manager
 {
   protected static $table = 'player';
   protected static $primary = 'player_id';
@@ -276,7 +275,7 @@ class Player extends \BANG\Helpers\DB_Manager
     $unconsciousStatus = $eliminate ? ', `player_unconscious` = 1' : '';
     $newHP = $eliminate && $this->hp < 0 ? 0 : $this->hp;
     $newHP = is_null($newHP) ? 0 : $newHP; // Sometimes when $this->hp is null, it was causing an infinite loop
-    bang::get()->DbQuery("UPDATE player SET `player_hp` = {$newHP}{$unconsciousStatus} WHERE `player_id` = {$this->id}");
+    Game::get()->DbQuery("UPDATE player SET `player_hp` = {$newHP}{$unconsciousStatus} WHERE `player_id` = {$this->id}");
   }
 
   /*************************
@@ -936,7 +935,7 @@ class Player extends \BANG\Helpers\DB_Manager
     // 2. GT is now and this is the end of a ghost's turn
     // 3. Player has already had their turn during GT event which means it's over for this player but might be applied for others
     if (!EventCards::isResurrectionPossible($this) || $forceEliminate || $this->livingStatus === LIVING_DEAD) {
-      bang::get()->eliminatePlayer($this->id);
+      Game::get()->eliminatePlayer($this->id);
       $this->eliminated = true;
     } else {
       if (Globals::getEliminatedFirstPId() === 0) {
@@ -948,7 +947,7 @@ class Player extends \BANG\Helpers\DB_Manager
 
     // Check if game should end
     if (Stack::isItLastElimination() && Players::isEndOfGame()) {
-      bang::get()->setWinners();
+      Game::get()->setWinners();
     }
 
     Notifications::playerEliminated($this);

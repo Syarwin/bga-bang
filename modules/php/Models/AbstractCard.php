@@ -1,9 +1,9 @@
 <?php
-namespace BANG\Models;
-use BANG\Core\Stack;
-use BANG\Managers\Cards;
-use BANG\Core\Notifications;
-use BANG\Managers\EventCards;
+namespace Bga\Games\Bang\Models;
+use Bga\Games\Bang\Core\Stack;
+use Bga\Games\Bang\Managers\Cards;
+use Bga\Games\Bang\Core\Notifications;
+use Bga\Games\Bang\Managers\EventCards;
 
 /**
  * AbstractCard: base class to handle actions cards

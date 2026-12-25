@@ -1,5 +1,5 @@
 <?php
-namespace BANG\Models;
+namespace Bga\Games\Bang\Models;
 
 /*
  * WeaponCard:  class to handle blue weapon cards

@@ -1,20 +1,20 @@
 <?php
-namespace BANG\Managers;
-use BANG\Core\Globals;
-use BANG\Helpers\GameOptions;
-use BANG\Models\Player;
-use BANG\Helpers\Collection;
-use bang;
+namespace Bga\Games\Bang\Managers;
+use Bga\Games\Bang\Core\Globals;
+use Bga\Games\Bang\Helpers\GameOptions;
+use Bga\Games\Bang\Models\Player;
+use Bga\Games\Bang\Helpers\Collection;
+use Bga\Games\Bang\Game;
 
 /*
  * Players manager : allows to easily access players ...
  *  a player is an instance of Player class
  */
-class Players extends \BANG\Helpers\DB_Manager
+class Players extends \Bga\Games\Bang\Helpers\DB_Manager
 {
   protected static function getGame()
   {
-    return bang::get();
+    return Game::get();
   }
   protected static $table = 'player';
   protected static $primary = 'player_id';
@@ -112,7 +112,7 @@ class Players extends \BANG\Helpers\DB_Manager
       if ($charChosen) {
         Cards::deal($pId, $bullets);
       }
-      bang::get()->initStat('player', 'role', $role, $pId);
+      Game::get()->initStat('player', 'role', $role, $pId);
       $i++;
     }
     $query->values($values);
@@ -225,7 +225,7 @@ class Players extends \BANG\Helpers\DB_Manager
 
   public static function getCharacter($cId, $row = null)
   {
-    $className = 'BANG\Characters\\' . self::$classes[$cId];
+    $className = 'Bga\Games\Bang\Characters\\' . self::$classes[$cId];
     return new $className($row);
   }
 

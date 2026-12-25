@@ -1,11 +1,11 @@
 <?php
-namespace BANG\Cards;
-use BANG\Managers\Players;
-use BANG\Managers\Cards;
-use BANG\Core\Notifications;
-use BANG\Managers\Rules;
+namespace Bga\Games\Bang\Cards;
+use Bga\Games\Bang\Managers\Players;
+use Bga\Games\Bang\Managers\Cards;
+use Bga\Games\Bang\Core\Notifications;
+use Bga\Games\Bang\Managers\Rules;
 
-class Beer extends \BANG\Models\BrownCard
+class Beer extends \Bga\Games\Bang\Models\BrownCard
 {
   public function __construct($id = null)
   {

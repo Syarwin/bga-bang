@@ -1,8 +1,8 @@
 <?php
-namespace BANG\States;
-use BANG\Core\Notifications;
-use BANG\Managers\Cards;
-use BANG\Managers\Players;
+namespace Bga\Games\Bang\States;
+use Bga\Games\Bang\Core\Notifications;
+use Bga\Games\Bang\Managers\Cards;
+use Bga\Games\Bang\Managers\Players;
 
 trait ChooseCharacterTrait
 {

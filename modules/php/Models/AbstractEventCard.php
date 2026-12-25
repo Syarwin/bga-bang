@@ -1,7 +1,7 @@
 <?php
-namespace BANG\Models;
+namespace Bga\Games\Bang\Models;
 
-use BANG\Managers\Players;
+use Bga\Games\Bang\Managers\Players;
 
 /**
  * EventCard:  class to handle blue cards

@@ -1,7 +1,7 @@
 <?php
-namespace BANG\States;
-use BANG\Core\Stack;
-use BANG\Managers\Players;
+namespace Bga\Games\Bang\States;
+use Bga\Games\Bang\Core\Stack;
+use Bga\Games\Bang\Managers\Players;
 
 trait TriggerAbilityTrait
 {

@@ -1,8 +1,8 @@
 <?php
-namespace BANG\Helpers;
-use bang;
+namespace Bga\Games\Bang\Helpers;
+use Bga\Games\Bang\Game;
 
-class QueryBuilder extends \APP_DbObject
+class QueryBuilder
 {
   private $table,
     $cast,
@@ -41,7 +41,7 @@ class QueryBuilder extends \APP_DbObject
   public function insert($fields = [])
   {
     $this->multipleInsert(array_keys($fields))->values([array_values($fields)]);
-    return bang::get()->DbGetLastId();
+    return Game::get()->DbGetLastId();
   }
 
   /*
@@ -61,14 +61,14 @@ class QueryBuilder extends \APP_DbObject
     foreach ($rows as $row) {
       $values = array_map(function ($value) {
         // Sometimes 'false' is escaped as "" and if there's no default value - MySQL fails
-        $escapedValue = bang::escapeStringForDB((string) $value);
+        $escapedValue = Game::escapeStringForDB((string) $value);
         return empty($escapedValue) ? "0" : $escapedValue;
       }, $row);
       $vals[] = "('" . implode("','", $values) . "')";
     }
     $this->sql .= implode(',', $vals);
-    bang::get()->DbQuery($this->sql);
-    return bang::get()->DbGetLastId();
+    Game::get()->DbQuery($this->sql);
+    return Game::get()->DbGetLastId();
   }
 
   /********************************
@@ -121,8 +121,8 @@ class QueryBuilder extends \APP_DbObject
       $this->computeWhereClause([[$id]]);
     }
     $this->assembleQueryClauses();
-    bang::get()->DbQuery($this->sql);
-    return bang::get()->DbAffectedRow();
+    Game::get()->DbQuery($this->sql);
+    return Game::get()->DbAffectedRow();
   }
 
   /*********************************
@@ -160,7 +160,7 @@ class QueryBuilder extends \APP_DbObject
     if ($debug) {
       throw new \feException($this->sql);
     }
-    $res = bang::get()->getObjectListFromDB($this->sql);
+    $res = Game::get()->getObjectListFromDB($this->sql);
     $oRes = [];
     foreach ($res as $row) {
       $id = $row['result_associative_index'];
@@ -200,7 +200,7 @@ class QueryBuilder extends \APP_DbObject
     $field = is_null($field) ? '*' : "`$field`";
     $this->sql = "SELECT $func($field) FROM `$this->table`";
     $this->assembleQueryClauses();
-    return (int) bang::get()->getUniqueValueFromDB($this->sql);
+    return (int) Game::get()->getUniqueValueFromDB($this->sql);
   }
 
   public function count($field = null)
@@ -233,7 +233,7 @@ class QueryBuilder extends \APP_DbObject
 
   private function protect($arg)
   {
-    return is_string($arg) ? "'" . bang::escapeStringForDB($arg) . "'" : $arg;
+    return is_string($arg) ? "'" . Game::escapeStringForDB($arg) . "'" : $arg;
   }
 
   protected function computeWhereClause($arg)
@@ -362,78 +362,3 @@ class QueryBuilder extends \APP_DbObject
   }
 }
 
-class Collection extends \ArrayObject
-{
-  public function getIds()
-  {
-    return array_keys($this->getArrayCopy());
-  }
-
-  public function empty()
-  {
-    return empty($this->getArrayCopy());
-  }
-
-  public function first()
-  {
-    $arr = $this->toArray();
-    return isset($arr[0]) ? $arr[0] : null;
-  }
-
-  public function last()
-  {
-    $arr = $this->toArray();
-    $amount = count($arr);
-    return $amount > 0 ? $arr[$amount-1] : null;
-  }
-
-  public function toArray()
-  {
-    return array_values($this->getArrayCopy());
-  }
-
-  public function toAssoc()
-  {
-    return $this->getArrayCopy();
-  }
-
-  public function map($func)
-  {
-    return new Collection(array_map($func, $this->toAssoc()));
-  }
-
-  public function merge($arr)
-  {
-    return new Collection($this->toAssoc() + $arr->toAssoc());
-  }
-
-  public function reduce($func, $init)
-  {
-    return array_reduce($this->toArray(), $func, $init);
-  }
-
-  public function filter($func)
-  {
-    return new Collection(array_filter($this->toAssoc(), $func));
-  }
-
-  public function contains($value)
-  {
-    return in_array($value, $this->toArray());
-  }
-
-  public function count(): int
-  {
-    return count($this->getArrayCopy());
-  }
-
-  /**
-   * @return Collection
-   */
-  public function push($element)
-  {
-    $current = $this->toAssoc();
-    $current[$element->getId()] = $element;
-    return new Collection($current);
-  }
-}

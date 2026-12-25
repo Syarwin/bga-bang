@@ -1,9 +1,9 @@
 <?php
-namespace BANG\Cards\Events;
-use BANG\Cards\Bang;
-use BANG\Core\Stack;
-use BANG\Models\AbstractEventCard;
-use BANG\Models\Player;
+namespace Bga\Games\Bang\Cards\Events;
+use Bga\Games\Bang\Cards\Bang;
+use Bga\Games\Bang\Core\Stack;
+use Bga\Games\Bang\Models\AbstractEventCard;
+use Bga\Games\Bang\Models\Player;
 
 class FistfulOfCards extends AbstractEventCard
 {

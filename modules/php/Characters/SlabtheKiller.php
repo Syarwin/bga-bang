@@ -1,8 +1,8 @@
 <?php
-namespace BANG\Characters;
-use BANG\Managers\Rules;
+namespace Bga\Games\Bang\Characters;
+use Bga\Games\Bang\Managers\Rules;
 
-class SlabtheKiller extends \BANG\Models\Player
+class SlabtheKiller extends \Bga\Games\Bang\Models\Player
 {
   public function __construct($row = null)
   {

@@ -1,5 +1,5 @@
 <?php
-namespace BANG\Helpers;
+namespace Bga\Games\Bang\Helpers;
 
 /*
  * This is a generic class to manage game pieces.

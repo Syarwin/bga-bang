@@ -1,9 +1,9 @@
 <?php
-namespace BANG\Characters;
+namespace Bga\Games\Bang\Characters;
 
-use BANG\Managers\Rules;
+use Bga\Games\Bang\Managers\Rules;
 
-class PaulRegret extends \BANG\Models\Player
+class PaulRegret extends \Bga\Games\Bang\Models\Player
 {
   public function __construct($row = null)
   {

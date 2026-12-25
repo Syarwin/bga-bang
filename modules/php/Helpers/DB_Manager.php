@@ -1,7 +1,7 @@
 <?php
-namespace BANG\Helpers;
+namespace Bga\Games\Bang\Helpers;
 
-class DB_Manager extends \APP_DbObject
+class DB_Manager
 {
   protected static $table = null;
   protected static $primary = null;

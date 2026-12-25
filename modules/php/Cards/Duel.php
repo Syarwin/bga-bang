@@ -1,9 +1,9 @@
 <?php
-namespace BANG\Cards;
-use BANG\Managers\Players;
-use BANG\Core\Stack;
+namespace Bga\Games\Bang\Cards;
+use Bga\Games\Bang\Managers\Players;
+use Bga\Games\Bang\Core\Stack;
 
-class Duel extends \BANG\Models\BrownCard
+class Duel extends \Bga\Games\Bang\Models\BrownCard
 {
   public function __construct($id = null, $copy = '')
   {

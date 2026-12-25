@@ -1,8 +1,8 @@
 <?php
-namespace BANG\Core;
-use BANG\Managers\Rules;
-use bang;
-use BANG\Helpers\Utils;
+namespace Bga\Games\Bang\Core;
+use Bga\Games\Bang\Managers\Rules;
+use Bga\Games\Bang\Game;
+use Bga\Games\Bang\Helpers\Utils;
 
 /*
  * Stack: a class that handle resolution stack
@@ -11,7 +11,7 @@ class Stack
 {
   public static function getGame()
   {
-    return bang::get();
+    return Game::get();
   }
 
   public static function setup($flow)

@@ -1,7 +1,7 @@
 <?php
-namespace BANG\Models;
+namespace Bga\Games\Bang\Models;
 
-use BANG\Core\Stack;
+use Bga\Games\Bang\Core\Stack;
 
 /*
  * BangActionCard: class to handle cards which have BANG! symbol thus considered BANG! actions

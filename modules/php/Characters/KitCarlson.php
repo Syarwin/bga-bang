@@ -1,12 +1,12 @@
 <?php
-namespace BANG\Characters;
-use BANG\Core\Notifications;
-use BANG\Core\Stack;
-use BANG\Managers\Cards;
-use BANG\Managers\EventCards;
-use BANG\Managers\Rules;
+namespace Bga\Games\Bang\Characters;
+use Bga\Games\Bang\Core\Notifications;
+use Bga\Games\Bang\Core\Stack;
+use Bga\Games\Bang\Managers\Cards;
+use Bga\Games\Bang\Managers\EventCards;
+use Bga\Games\Bang\Managers\Rules;
 
-class KitCarlson extends \BANG\Models\Player
+class KitCarlson extends \Bga\Games\Bang\Models\Player
 {
   public function __construct($row = null)
   {

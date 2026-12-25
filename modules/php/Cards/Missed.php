@@ -1,7 +1,7 @@
 <?php
-namespace BANG\Cards;
+namespace Bga\Games\Bang\Cards;
 
-class Missed extends \BANG\Models\BrownCard
+class Missed extends \Bga\Games\Bang\Models\BrownCard
 {
   public function __construct($id = null, $copy = '')
   {

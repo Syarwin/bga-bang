@@ -1,12 +1,12 @@
 <?php
-namespace BANG\Managers;
-use BANG\Core\Globals;
-use BANG\Core\Stack;
-use BANG\Helpers\DB_Manager;
-use BANG\Models\AbstractCard;
-use BANG\Models\AbstractEventCard;
-use BANG\Models\Player;
-use bang;
+namespace Bga\Games\Bang\Managers;
+use Bga\Games\Bang\Core\Globals;
+use Bga\Games\Bang\Core\Stack;
+use Bga\Games\Bang\Helpers\DB_Manager;
+use Bga\Games\Bang\Models\AbstractCard;
+use Bga\Games\Bang\Models\AbstractEventCard;
+use Bga\Games\Bang\Models\Player;
+use Bga\Games\Bang\Game;
 
 /*
  * Rules: all turn rules and all changes to them according to player role and event and all other factors

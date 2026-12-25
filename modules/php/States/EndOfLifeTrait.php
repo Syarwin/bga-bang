@@ -1,10 +1,10 @@
 <?php
-namespace BANG\States;
-use BANG\Managers\Cards;
-use BANG\Managers\EventCards;
-use BANG\Managers\Players;
-use BANG\Core\Stack;
-use BANG\Core\Notifications;
+namespace Bga\Games\Bang\States;
+use Bga\Games\Bang\Managers\Cards;
+use Bga\Games\Bang\Managers\EventCards;
+use Bga\Games\Bang\Managers\Players;
+use Bga\Games\Bang\Core\Stack;
+use Bga\Games\Bang\Core\Notifications;
 
 trait EndOfLifeTrait
 {

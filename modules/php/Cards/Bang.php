@@ -1,9 +1,9 @@
 <?php
-namespace BANG\Cards;
-use BANG\Managers\Players;
-use BANG\Managers\Rules;
-use BANG\Models\BangActionCard;
-use BANG\Models\Player;
+namespace Bga\Games\Bang\Cards;
+use Bga\Games\Bang\Managers\Players;
+use Bga\Games\Bang\Managers\Rules;
+use Bga\Games\Bang\Models\BangActionCard;
+use Bga\Games\Bang\Models\Player;
 
 class Bang extends BangActionCard
 {

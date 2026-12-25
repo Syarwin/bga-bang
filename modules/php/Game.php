@@ -8,7 +8,7 @@
  * See http://en.boardgamearena.com/#!doc/Studio for more information.
  * -----
  *
- * Bang.game.php
+ * Game.php
  *
  * This is the main file for your game logic.
  *
@@ -16,53 +16,43 @@
  *
  */
 
-$swdNamespaceAutoload = function ($class) {
-  $classParts = explode('\\', $class);
-  if ($classParts[0] == 'BANG') {
-    array_shift($classParts);
-    $file = dirname(__FILE__) . '/modules/php/' . implode(DIRECTORY_SEPARATOR, $classParts) . '.php';
-    if (file_exists($file)) {
-      require_once $file;
-    } else {
-      var_dump("Impossible to load bang class : $class");
-    }
-  }
-};
-spl_autoload_register($swdNamespaceAutoload, true, true);
+namespace Bga\Games\Bang;
 
 use Bga\GameFramework\Table;
-use BANG\Core\Globals;
-use BANG\Core\Log;
-use BANG\Helpers\GameOptions;
-use BANG\Managers\Players;
-use BANG\Managers\Cards;
-use BANG\Managers\EventCards;
-use BANG\Core\Stack;
-use BANG\Managers\Rules;
-use BANG\Models\Player;
+use Bga\Games\Bang\Core\Globals;
+use Bga\Games\Bang\Core\Log;
+use Bga\Games\Bang\Helpers\GameOptions;
+use Bga\Games\Bang\Managers\Players;
+use Bga\Games\Bang\Managers\Cards;
+use Bga\Games\Bang\Managers\EventCards;
+use Bga\Games\Bang\Core\Stack;
+use Bga\Games\Bang\Managers\Rules;
+use Bga\Games\Bang\Models\Player;
 
-class bang extends Table
+require_once __DIR__ . '/constants.inc.php';
+
+class Game extends Table
 {
-  use BANG\States\TurnTrait;
-  use BANG\States\DrawCardsTrait;
-  use BANG\States\PlayCardTrait;
-  use BANG\States\ReactTrait;
-  use BANG\States\SelectCardTrait;
-  use BANG\States\ResolveFlippedTrait;
-  use BANG\States\EndOfLifeTrait;
-  use BANG\States\EndOfGameTrait;
-  use BANG\States\TriggerAbilityTrait;
-  use BANG\States\PreferencesTrait;
-  use BANG\States\ChooseCharacterTrait;
-  use BANG\States\PhaseOneTrait;
-  use BANG\States\EventTrait;
-  use BANG\States\DiscardBlueCardTrait;
-  use BANG\States\BloodBrothersTrait;
-  use BANG\States\HardLiquorTrait;
-  use BANG\States\RanchTrait;
-  use BANG\States\PeyoteTrait;
-  use BANG\States\EndOfTurnEventEffectsTrait;
-  use BANG\States\BeforePlayCardTrait;
+  use States\TurnTrait;
+  use States\DrawCardsTrait;
+  use States\PlayCardTrait;
+  use States\ReactTrait;
+  use States\SelectCardTrait;
+  use States\ResolveFlippedTrait;
+  use States\EndOfLifeTrait;
+  use States\EndOfGameTrait;
+  use States\TriggerAbilityTrait;
+  use States\PreferencesTrait;
+  use States\ChooseCharacterTrait;
+  use States\PhaseOneTrait;
+  use States\EventTrait;
+  use States\DiscardBlueCardTrait;
+  use States\BloodBrothersTrait;
+  use States\HardLiquorTrait;
+  use States\RanchTrait;
+  use States\PeyoteTrait;
+  use States\EndOfTurnEventEffectsTrait;
+  use States\BeforePlayCardTrait;
 
   public static $instance = null;
   public function __construct()
@@ -78,14 +68,9 @@ class bang extends Table
       'optionHighNoonAndFistful' => OPTION_HIGH_NOON_AND_FOC_EXPANSION,
     ]);
   }
-  public static function get()
+  public static function get(): Game
   {
     return self::$instance;
-  }
-
-  protected function getGameName()
-  {
-    return 'bang';
   }
 
   /*
@@ -117,7 +102,7 @@ class bang extends Table
    *  Gather all information about current game situation (visible by the current player).
    *  The method is called each time the game interface is displayed to a player, ie: when the game starts and when a player refreshes the game page (F5)
    */
-  protected function getAllDatas()
+  public function getAllDatas(): array
   {
     $pId = $this->getCurrentPlayerId();
     $result = [];
@@ -170,7 +155,7 @@ class bang extends Table
    *   This method is called each time it is the turn of a player who has quit the game (= "zombie" player).
    *   You can do whatever you want in order to make sure the turn of this player ends appropriately
    */
-  public function zombieTurn($state, $activePlayer)
+  public function zombieTurn($state, $activePlayer): void
   {
     // Character choice happens before the first turn sets up the Stack, so eliminating here would crash
     // with "Stack engine is empty". The zombie simply keeps its default character (the first one dealt).
@@ -214,7 +199,7 @@ class bang extends Table
    *  - int $from_version : current version of this game database, in numerical form.
    *      For example, if the game was running with a release of your game named "140430-1345", $from_version is equal to 1404301345
    */
-  function upgradeTableDb($from_version)
+  public function upgradeTableDb($from_version)
   {
     if( $from_version <= 2406250036 ) {
       $this->updateDBTableCustom();

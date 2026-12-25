@@ -1,13 +1,13 @@
 <?php
-namespace BANG\Managers;
-use BANG\Helpers\Utils;
-use BANG\Core\Notifications;
-use bang;
+namespace Bga\Games\Bang\Managers;
+use Bga\Games\Bang\Helpers\Utils;
+use Bga\Games\Bang\Core\Notifications;
+use Bga\Games\Bang\Game;
 
 /*
  * Cards: all utility functions concerning cards are here
  */
-class Cards extends \BANG\Helpers\Pieces
+class Cards extends \Bga\Games\Bang\Helpers\Pieces
 {
   protected static $table = 'card';
   protected static $prefix = 'card_';
@@ -15,7 +15,7 @@ class Cards extends \BANG\Helpers\Pieces
   protected static $autoreshuffle = true;
   protected static $autoreshuffleCustom = ['deck' => 'discard'];
   protected static $autoreshuffleListener = [
-    'obj' => 'BANG\Managers\Cards',
+    'obj' => 'Bga\Games\Bang\Managers\Cards',
     'method' => 'reshuffleListener',
   ];
   protected static function cast($card)
@@ -90,7 +90,7 @@ class Cards extends \BANG\Helpers\Pieces
     if (!isset(self::$classes[$cardType])) {
       throw new \BgaVisibleSystemException("getCardByType: Unknown card $cardType");
     }
-    $name = 'BANG\Cards\\' . self::$classes[$cardType];
+    $name = 'Bga\Games\Bang\Cards\\' . self::$classes[$cardType];
     return new $name($data);
   }
 
@@ -179,7 +179,7 @@ class Cards extends \BANG\Helpers\Pieces
    * @param string $name
    * @param int $nbr
    * @param string $fromLocation
-   * @return \BANG\Helpers\Collection
+   * @return \Bga\Games\Bang\Helpers\Collection
    */
   public static function drawForLocation($name, $nbr, $fromLocation = LOCATION_DECK, $discardBeforeDraw = true)
   {
@@ -230,15 +230,15 @@ class Cards extends \BANG\Helpers\Pieces
   {
     //$cards = self::getDeck()->getCardsOfType($type);
     if ($playerOffset > 0) {
-      $no = bang::get()->getUniqueValueFromDB("SELECT player_no FROM player WHERE player_id=$player");
-      $count = bang::get()->getUniqueValueFromDB('SELECT COUNT(*) FROM player');
+      $no = Game::get()->getUniqueValueFromDB("SELECT player_no FROM player WHERE player_id=$player");
+      $count = Game::get()->getUniqueValueFromDB('SELECT COUNT(*) FROM player');
       $no += $playerOffset;
       if ($no > $count) {
         $no -= $count;
       }
-      $player = bang::get()->getUniqueValueFromDB("SELECT player_id FROM player WHERE player_no=$no");
+      $player = Game::get()->getUniqueValueFromDB("SELECT player_id FROM player WHERE player_no=$no");
     }
-    $cards = bang::get()->getObjectListFromDB("SELECT card_id FROM card WHERE type=$type AND card_location='deck'", true);
+    $cards = Game::get()->getObjectListFromDB("SELECT card_id FROM card WHERE type=$type AND card_location='deck'", true);
     self::move($cards[0], [LOCATION_HAND, $player]);
   }
 }

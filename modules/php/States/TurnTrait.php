@@ -1,16 +1,16 @@
 <?php
-namespace BANG\States;
-use BANG\Cards\Events\Vendetta;
-use BANG\Core\Globals;
-use BANG\Helpers\GameOptions;
-use BANG\Managers\EventCards;
-use BANG\Managers\Players;
-use BANG\Managers\Cards;
-use BANG\Core\Log;
-use BANG\Core\Notifications;
-use BANG\Core\Stack;
-use BANG\Managers\Rules;
-use bang;
+namespace Bga\Games\Bang\States;
+use Bga\Games\Bang\Cards\Events\Vendetta;
+use Bga\Games\Bang\Core\Globals;
+use Bga\Games\Bang\Helpers\GameOptions;
+use Bga\Games\Bang\Managers\EventCards;
+use Bga\Games\Bang\Managers\Players;
+use Bga\Games\Bang\Managers\Cards;
+use Bga\Games\Bang\Core\Log;
+use Bga\Games\Bang\Core\Notifications;
+use Bga\Games\Bang\Core\Stack;
+use Bga\Games\Bang\Managers\Rules;
+use Bga\Games\Bang\Game;
 
 trait TurnTrait
 {
@@ -109,7 +109,7 @@ trait TurnTrait
   {
     $this->checkAction('actEndTurn');
     if (Globals::getIsMustPlayCard()) {
-      throw new \BgaUserException(bang::get()->totranslate('You must play the highlighted card before ending your turn'));
+      throw new \BgaUserException(Game::get()->totranslate('You must play the highlighted card before ending your turn'));
     }
     Stack::unsuspendNext(ST_PLAY_CARD);
     Stack::finishState();
@@ -168,7 +168,7 @@ trait TurnTrait
   {
     // To make sure we will switch to next player after this one.
     // We had a bug when Suzy Lafayette was drawing a card and "capturing" active player status while real active player was dying
-    bang::get()->gamestate->changeActivePlayer(Rules::getCurrentPlayerId());
+    Game::get()->gamestate->changeActivePlayer(Rules::getCurrentPlayerId());
     $this->gamestate->nextState('next');
   }
 }

@@ -1,8 +1,8 @@
 <?php
-namespace BANG\Cards\Events;
-use BANG\Core\Globals;
-use BANG\Models\AbstractEventCard;
-use BANG\Models\Player;
+namespace Bga\Games\Bang\Cards\Events;
+use Bga\Games\Bang\Core\Globals;
+use Bga\Games\Bang\Models\AbstractEventCard;
+use Bga\Games\Bang\Models\Player;
 
 class Vendetta extends AbstractEventCard
 {

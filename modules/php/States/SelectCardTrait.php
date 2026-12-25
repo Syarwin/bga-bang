@@ -1,10 +1,10 @@
 <?php
-namespace BANG\States;
-use BANG\Core\Globals;
-use BANG\Core\Stack;
-use BANG\Managers\Players;
-use BANG\Managers\Cards;
-use BANG\Core\Log;
+namespace Bga\Games\Bang\States;
+use Bga\Games\Bang\Core\Globals;
+use Bga\Games\Bang\Core\Stack;
+use Bga\Games\Bang\Managers\Players;
+use Bga\Games\Bang\Managers\Cards;
+use Bga\Games\Bang\Core\Log;
 
 // Happens when playing a General Store
 trait SelectCardTrait

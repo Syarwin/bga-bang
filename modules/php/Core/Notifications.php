@@ -1,13 +1,13 @@
 <?php
-namespace BANG\Core;
-use BANG\Helpers\Collection;
-use BANG\Managers\EventCards;
-use bang;
-use BANG\Managers\Players;
-use BANG\Models\Player;
-use BANG\Managers\Cards;
-use BANG\Models\AbstractCard;
-use BANG\Models\AbstractEventCard;
+namespace Bga\Games\Bang\Core;
+use Bga\Games\Bang\Helpers\Collection;
+use Bga\Games\Bang\Managers\EventCards;
+use Bga\Games\Bang\Game;
+use Bga\Games\Bang\Managers\Players;
+use Bga\Games\Bang\Models\Player;
+use Bga\Games\Bang\Managers\Cards;
+use Bga\Games\Bang\Models\AbstractCard;
+use Bga\Games\Bang\Models\AbstractEventCard;
 
 /*
  * Notifications
@@ -17,14 +17,14 @@ class Notifications
   protected static function notifyAll($name, $msg, $data)
   {
     self::updateArgs($data);
-      bang::get()->notifyAllPlayers($name, $msg, $data);
+      Game::get()->notifyAllPlayers($name, $msg, $data);
   }
 
   protected static function notify($pId, $name, $msg, $data)
   {
     self::updateArgs($data);
     $pId = is_int($pId) ? $pId : $pId->getId();
-      bang::get()->notifyPlayer($pId, $name, $msg, $data);
+      Game::get()->notifyPlayer($pId, $name, $msg, $data);
   }
 
   /**

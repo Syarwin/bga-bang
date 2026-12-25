@@ -1,12 +1,12 @@
 <?php
-namespace BANG\Cards;
-use BANG\Core\Notifications;
-use BANG\Core\Stack;
-use BANG\Managers\Cards;
-use BANG\Managers\Players;
-use BANG\Managers\Rules;
+namespace Bga\Games\Bang\Cards;
+use Bga\Games\Bang\Core\Notifications;
+use Bga\Games\Bang\Core\Stack;
+use Bga\Games\Bang\Managers\Cards;
+use Bga\Games\Bang\Managers\Players;
+use Bga\Games\Bang\Managers\Rules;
 
-class Dynamite extends \BANG\Models\BlueCard
+class Dynamite extends \Bga\Games\Bang\Models\BlueCard
 {
   public function __construct($id = null, $copy = '')
   {

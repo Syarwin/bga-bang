@@ -1,10 +1,10 @@
 <?php
-namespace BANG\Characters;
-use BANG\Core\Notifications;
-use BANG\Managers\Cards;
-use BANG\Managers\Rules;
+namespace Bga\Games\Bang\Characters;
+use Bga\Games\Bang\Core\Notifications;
+use Bga\Games\Bang\Managers\Cards;
+use Bga\Games\Bang\Managers\Rules;
 
-class VultureSam extends \BANG\Models\Player
+class VultureSam extends \Bga\Games\Bang\Models\Player
 {
   public function __construct($row = null)
   {

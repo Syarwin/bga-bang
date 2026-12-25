@@ -1,8 +1,8 @@
 <?php
-namespace BANG\Cards;
-use BANG\Models\Player;
+namespace Bga\Games\Bang\Cards;
+use Bga\Games\Bang\Models\Player;
 
-class Indians extends \BANG\Models\BrownCard
+class Indians extends \Bga\Games\Bang\Models\BrownCard
 {
   public function __construct($id = null, $copy = '')
   {

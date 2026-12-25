@@ -1,7 +1,7 @@
 <?php
-namespace BANG\Cards;
+namespace Bga\Games\Bang\Cards;
 
-use BANG\Models\BangActionCard;
+use Bga\Games\Bang\Models\BangActionCard;
 
 class Gatling extends BangActionCard
 {

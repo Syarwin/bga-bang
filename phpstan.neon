@@ -6,12 +6,10 @@ parameters:
     phpVersion: 80400
     paths:
         - modules/php
-        - bang.game.php
     scanFiles:
         - _ide_helper.php
-        - tools/phpstan/stubs.php
     bootstrapFiles:
-        - modules/constants.inc.php
+        - modules/php/constants.inc.php
 
 services:
     -

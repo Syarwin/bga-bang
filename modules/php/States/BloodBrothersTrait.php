@@ -1,8 +1,8 @@
 <?php
-namespace BANG\States;
-use BANG\Core\Notifications;
-use BANG\Managers\Players;
-use BANG\Core\Stack;
+namespace Bga\Games\Bang\States;
+use Bga\Games\Bang\Core\Notifications;
+use Bga\Games\Bang\Managers\Players;
+use Bga\Games\Bang\Core\Stack;
 
 trait BloodBrothersTrait
 {

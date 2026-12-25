@@ -1,8 +1,8 @@
 <?php
-namespace BANG\Cards\Events;
-use BANG\Core\Stack;
-use BANG\Managers\Players;
-use BANG\Models\AbstractEventCard;
+namespace Bga\Games\Bang\Cards\Events;
+use Bga\Games\Bang\Core\Stack;
+use Bga\Games\Bang\Managers\Players;
+use Bga\Games\Bang\Models\AbstractEventCard;
 
 class Daltons extends AbstractEventCard
 {

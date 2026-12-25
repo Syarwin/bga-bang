@@ -1,8 +1,8 @@
 <?php
-namespace BANG\States;
-use BANG\Managers\Players;
-use BANG\Core\Stack;
-use BANG\Managers\Rules;
+namespace Bga\Games\Bang\States;
+use Bga\Games\Bang\Managers\Players;
+use Bga\Games\Bang\Core\Stack;
+use Bga\Games\Bang\Managers\Rules;
 
 trait HardLiquorTrait
 {

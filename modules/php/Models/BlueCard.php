@@ -1,7 +1,7 @@
 <?php
-namespace BANG\Models;
-use BANG\Managers\Cards;
-use BANG\Managers\Rules;
+namespace Bga\Games\Bang\Models;
+use Bga\Games\Bang\Managers\Cards;
+use Bga\Games\Bang\Managers\Rules;
 
 /*
  * BlueCard:  class to handle blue cards

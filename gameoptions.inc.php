@@ -24,7 +24,7 @@
  *
  */
 
-require_once 'modules/constants.inc.php';
+require_once 'modules/php/constants.inc.php';
 
 $characters = [
   100 => ['name' => totranslate('Random'), 'tmdisplay' => totranslate('Random')],

@@ -1,6 +1,6 @@
 <?php
-namespace BANG\Helpers;
-use bang;
+namespace Bga\Games\Bang\Helpers;
+use Bga\Games\Bang\Game;
 
 abstract class Utils
 {
@@ -30,7 +30,7 @@ abstract class Utils
 
   public static function getStateName()
   {
-    return bang::get()->gamestate->state()['name'];
+    return Game::get()->gamestate->state()['name'];
   }
 
   public static function getCopyValue($copy)

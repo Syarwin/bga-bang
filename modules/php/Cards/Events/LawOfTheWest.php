@@ -1,13 +1,13 @@
 <?php
-namespace BANG\Cards\Events;
-use BANG\Core\Globals;
-use BANG\Core\Notifications;
-use BANG\Core\Stack;
-use BANG\Managers\Cards;
-use BANG\Managers\Rules;
-use BANG\Models\AbstractCard;
-use BANG\Models\AbstractEventCard;
-use BANG\Models\Player;
+namespace Bga\Games\Bang\Cards\Events;
+use Bga\Games\Bang\Core\Globals;
+use Bga\Games\Bang\Core\Notifications;
+use Bga\Games\Bang\Core\Stack;
+use Bga\Games\Bang\Managers\Cards;
+use Bga\Games\Bang\Managers\Rules;
+use Bga\Games\Bang\Models\AbstractCard;
+use Bga\Games\Bang\Models\AbstractEventCard;
+use Bga\Games\Bang\Models\Player;
 
 class LawOfTheWest extends AbstractEventCard
 {

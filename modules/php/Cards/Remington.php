@@ -1,7 +1,7 @@
 <?php
-namespace BANG\Cards;
+namespace Bga\Games\Bang\Cards;
 
-class Remington extends \BANG\Models\WeaponCard
+class Remington extends \Bga\Games\Bang\Models\WeaponCard
 {
   public function __construct($id = null, $copy = '')
   {

@@ -1,9 +1,9 @@
 <?php
-namespace BANG\States;
-use BANG\Core\Stack;
-use BANG\Managers\Cards;
-use BANG\Managers\EventCards;
-use BANG\Managers\Players;
+namespace Bga\Games\Bang\States;
+use Bga\Games\Bang\Core\Stack;
+use Bga\Games\Bang\Managers\Cards;
+use Bga\Games\Bang\Managers\EventCards;
+use Bga\Games\Bang\Managers\Players;
 
 trait ResolveFlippedTrait
 {

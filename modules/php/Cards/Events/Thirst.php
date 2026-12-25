@@ -1,7 +1,7 @@
 <?php
-namespace BANG\Cards\Events;
-use BANG\Models\AbstractEventCard;
-use BANG\Models\Player;
+namespace Bga\Games\Bang\Cards\Events;
+use Bga\Games\Bang\Models\AbstractEventCard;
+use Bga\Games\Bang\Models\Player;
 
 class Thirst extends AbstractEventCard
 {

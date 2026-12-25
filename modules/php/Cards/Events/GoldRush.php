@@ -1,6 +1,6 @@
 <?php
-namespace BANG\Cards\Events;
-use BANG\Models\AbstractEventCard;
+namespace Bga\Games\Bang\Cards\Events;
+use Bga\Games\Bang\Models\AbstractEventCard;
 
 class GoldRush extends AbstractEventCard
 {

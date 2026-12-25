@@ -1,7 +1,7 @@
 <?php
-namespace BANG\Cards\Events;
-use BANG\Managers\Players;
-use BANG\Models\AbstractEventCard;
+namespace Bga\Games\Bang\Cards\Events;
+use Bga\Games\Bang\Managers\Players;
+use Bga\Games\Bang\Models\AbstractEventCard;
 
 class Doctor extends AbstractEventCard
 {

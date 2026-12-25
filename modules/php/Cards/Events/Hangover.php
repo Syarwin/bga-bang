@@ -1,7 +1,7 @@
 <?php
-namespace BANG\Cards\Events;
-use BANG\Core\Notifications;
-use BANG\Models\AbstractEventCard;
+namespace Bga\Games\Bang\Cards\Events;
+use Bga\Games\Bang\Core\Notifications;
+use Bga\Games\Bang\Models\AbstractEventCard;
 
 class Hangover extends AbstractEventCard
 {

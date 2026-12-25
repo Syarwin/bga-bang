@@ -1,10 +1,10 @@
 <?php
-namespace BANG\Cards;
-use BANG\Core\Stack;
-use BANG\Core\Notifications;
-use BANG\Managers\Rules;
+namespace Bga\Games\Bang\Cards;
+use Bga\Games\Bang\Core\Stack;
+use Bga\Games\Bang\Core\Notifications;
+use Bga\Games\Bang\Managers\Rules;
 
-class Barrel extends \BANG\Models\BlueCard
+class Barrel extends \Bga\Games\Bang\Models\BlueCard
 {
   public function __construct($id = null)
   {

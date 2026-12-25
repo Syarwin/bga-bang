@@ -1,16 +1,16 @@
 <?php
-namespace BANG\Core;
-use bang;
+namespace Bga\Games\Bang\Core;
+use Bga\Games\Bang\Game;
 
 /*
  * Log: a class that allows to log some actions
  *   and then fetch these actions latter
  */
-class Log extends \APP_DbObject
+class Log
 {
   public static function getCurrentTurn()
   {
-    $turns = bang::get()->getObjectListFromDB("SELECT turn FROM log WHERE `action` = 'startTurn' ORDER BY log_id DESC");
+    $turns = Game::get()->getObjectListFromDB("SELECT turn FROM log WHERE `action` = 'startTurn' ORDER BY log_id DESC");
     return empty($turns) ? 0 : (int) $turns[0]['turn'];
   }
 
@@ -30,11 +30,11 @@ class Log extends \APP_DbObject
    */
   public static function insert($playerId, $cardId, $action, $args = [])
   {
-    $playerId = $playerId == -1 ? bang::get()->getActivePlayerId() : $playerId;
+    $playerId = $playerId == -1 ? Game::get()->getActivePlayerId() : $playerId;
     $turn = self::getCurrentTurn() + ($action == 'startTurn' ? 1 : 0);
     $actionArgs = json_encode($args);
 
-    bang::get()->DbQuery(
+    Game::get()->DbQuery(
       "INSERT INTO log (`turn`, `player_id`, `card_id`, `action`, `action_arg`) VALUES ('$turn', '$playerId', '$cardId', '$action', '$actionArgs')"
     );
   }
@@ -74,7 +74,7 @@ class Log extends \APP_DbObject
     $player = is_null($pId) ? '' : "AND `player_id` = '$pId'";
     $offset = $offset ?? 0;
     $actionsNames = "'" . implode("','", $actions) . "'";
-    return bang::get()->getObjectListFromDB(
+    return Game::get()->getObjectListFromDB(
       "SELECT * FROM log WHERE `action` IN ($actionsNames) $player AND `turn` = (SELECT turn FROM log WHERE `action` = 'startTurn' ORDER BY log_id DESC LIMIT 1) - $offset ORDER BY log_id DESC"
     );
   }
@@ -88,7 +88,7 @@ class Log extends \APP_DbObject
   public static function getActionsAfter($action, $lastAction)
   {
     $sql = "SELECT action_arg FROM log WHERE action='$action' AND log_id > (SELECT IFNULL(MAX(log_id), 0) FROM log WHERE action='$lastAction')";
-    $res = bang::get()->getObjectListFromDB($sql);
+    $res = Game::get()->getObjectListFromDB($sql);
     return array_values(
       array_map(function ($row) {
         return json_decode($row['action_arg'], true);
@@ -98,13 +98,13 @@ class Log extends \APP_DbObject
 
   public static function getPlayerTurn()
   {
-    $turn = bang::get()->getObjectFromDB("SELECT * FROM log WHERE `action` = 'startTurn' ORDER BY log_id DESC LIMIT 1");
+    $turn = Game::get()->getObjectFromDB("SELECT * FROM log WHERE `action` = 'startTurn' ORDER BY log_id DESC LIMIT 1");
     return is_null($turn) ? null : $turn['player_id'];
   }
 
   public static function getCurrentCard()
   {
-    $action = bang::get()->getObjectFromDB(
+    $action = Game::get()->getObjectFromDB(
       "SELECT * FROM log WHERE `action` = 'cardPlayed' AND `turn` = (SELECT turn FROM log WHERE `action` = 'startTurn' ORDER BY log_id DESC LIMIT 1) ORDER BY log_id DESC LIMIT 1"
     );
     return is_null($action) ? null : $action['card_id'];
