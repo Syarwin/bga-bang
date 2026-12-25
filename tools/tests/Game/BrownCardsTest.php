@@ -510,29 +510,6 @@ final class BrownCardsTest extends TestCase
         $this->actAs($seat, 'actChangePref', ['pref' => OPTION_GENERAL_STORE_LAST_CARD, 'value' => $value, 'silent' => true]);
     }
 
-    /** @return array<int, ?array> card id => what the client is offered for it */
-    private function options(int $seat): array
-    {
-        return array_column($this->player($seat, fn($player) => $player->getHandOptions())['cards'], 'options', 'id');
-    }
-
-    private function assertNotOffered(int $seat, int $id): void
-    {
-        $this->assertArrayNotHasKey($id, $this->options($seat));
-    }
-
-    /** @return list<int> player ids */
-    private function offeredTargets(int $seat, int $id): array
-    {
-        return array_values($this->options($seat)[$id]['targets']);
-    }
-
-    /** @return list<int> */
-    private function discardPile(): array
-    {
-        return $this->h->read(fn() => array_values(Cards::getInLocation(LOCATION_DISCARD)->getIds()));
-    }
-
     /** @return list<int> */
     private function selection(): array
     {

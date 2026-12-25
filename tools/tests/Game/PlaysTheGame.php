@@ -354,6 +354,24 @@ trait PlaysTheGame
         });
     }
 
+    /** @return array<int, ?array> card id => what the client is offered for it */
+    protected function options(int $seat): array
+    {
+        return array_column($this->player($seat, fn($player) => $player->getHandOptions())['cards'], 'options', 'id');
+    }
+
+    /** @return list<int> player ids */
+    protected function offeredTargets(int $seat, int $id): array
+    {
+        return array_values($this->options($seat)[$id]['targets']);
+    }
+
+    /** @return list<int> */
+    protected function discardPile(): array
+    {
+        return $this->h->read(fn() => array_values(Cards::getInLocation(LOCATION_DISCARD)->getIds()));
+    }
+
     // ── Asserting ────────────────────────────────────────────────────────────
 
     protected function assertState(string $name, ?int $seat = null): void
@@ -368,6 +386,11 @@ trait PlaysTheGame
     protected function assertHp(int $seat, int $hp): void
     {
         $this->assertSame($hp, $this->player($seat, fn($player) => $player->getHp()), "Life points of seat {$seat}");
+    }
+
+    protected function assertNotOffered(int $seat, int $id): void
+    {
+        $this->assertArrayNotHasKey($id, $this->options($seat));
     }
 
     /** @param int ...$types every card in the hand, in any order */
