@@ -1,0 +1,251 @@
+{
+  "110": {
+    "name": "Choose characters",
+    "default": 1101,
+    "values": {
+      "1101": { "name": "Randomly", "description": "Character will be chosen randomly for each player" },
+      "1102": { "name": "Manually", "description": "Each player chooses one of two random characters on game start" }
+    }
+  },
+  "111": {
+    "name": "Expansions",
+    "default": 1111,
+    "values": {
+      "1111": { "name": "No", "tmdisplay": "No", "description": "Base game" },
+      "1112": { "name": "High Noon", "tmdisplay": "High Noon expansion", "description": "High Noon expansion", "premium": true },
+      "1113": {
+        "name": "A Fistful Of Cards",
+        "tmdisplay": "A Fistful Of Cards expansion",
+        "description": "A Fistful Of Cards expansion",
+        "premium": true
+      },
+      "1114": {
+        "name": "High Noon + A Fistful Of Cards",
+        "tmdisplay": "High Noon + A Fistful Of Cards",
+        "description": "Both High Noon and A Fistful Of Cards expansions. 13 random event cards will be used",
+        "premium": true
+      },
+      "1115": {
+        "name": "High Noon/A Fistful Of Cards",
+        "tmdisplay": "Either High Noon or A Fistful Of Cards",
+        "description": "Random expansion will be chosen and only this expansion will be used in full",
+        "premium": true
+      }
+    }
+  },
+  "112": {
+    "name": "High Noon expansion",
+    "default": 1122,
+    "values": {
+      "1122": {
+        "name": "Without Ghost Town",
+        "tmdisplay": "Without Ghost Town",
+        "description": "12 High Noon event cards without a Ghost Town one"
+      },
+      "1123": { "name": "With Ghost Town", "tmdisplay": "With Ghost Town", "description": "13 High Noon event cards" }
+    },
+    "displaycondition": [
+      {
+        "type": "otheroption",
+        "id": 111,
+        "value": [1112]
+      }
+    ]
+  },
+  "113": {
+    "name": "A Fistful Of Cards expansion",
+    "default": 1131,
+    "values": {
+      "1131": {
+        "name": "Without Dead Man",
+        "tmdisplay": "Without Dead Man",
+        "description": "14 A Fistful Of Cards event cards without a Dead Man one"
+      },
+      "1132": { "name": "With Dead Man", "tmdisplay": "With Dead Man", "description": "15 A Fistful Of Cards event cards" }
+    },
+    "displaycondition": [
+      {
+        "type": "otheroption",
+        "id": 111,
+        "value": [1113]
+      }
+    ]
+  },
+  "114": {
+    "name": "High Noon + A Fistful Of Cards expansions",
+    "default": 1141,
+    "values": {
+      "1141": {
+        "name": "No Dead Man, no Ghost Town",
+        "tmdisplay": "No Dead Man, no Ghost Town",
+        "description": "Exclude both Dead Man and/or Ghost Town"
+      },
+      "1142": {
+        "name": "Include Dead Man and Ghost Town",
+        "tmdisplay": "Include Dead Man and Ghost Town",
+        "description": "Use all cards from one/both expansions"
+      }
+    },
+    "displaycondition": [
+      {
+        "type": "otheroption",
+        "id": 111,
+        "value": [1114, 1115]
+      }
+    ]
+  },
+  "101": {
+    "name": "Character 1",
+    "values": {
+      "100": { "name": "Random", "tmdisplay": "Random" },
+      "0": { "name": "Paul Regret", "tmdisplay": "Paul Regret" },
+      "1": { "name": "Slab the Killer", "tmdisplay": "Slab the Killer" },
+      "2": { "name": "El Gringo", "tmdisplay": "El Gringo" },
+      "3": { "name": "Rose Doolan", "tmdisplay": "Rose Doolean" },
+      "4": { "name": "Kit Carlson", "tmdisplay": "Kit Carlson" },
+      "5": { "name": "Calamity Janet", "tmdisplay": "Calamity Janet" },
+      "6": { "name": "Pedro Ramirez", "tmdisplay": "Pedro Ramirez" },
+      "7": { "name": "Suzy Lafayette", "tmdisplay": "Suzy Lafayette" },
+      "8": { "name": "Black Jack", "tmdisplay": "Black Jack" },
+      "9": { "name": "Sid Ketchum", "tmdisplay": "Sid Ketchum" },
+      "10": { "name": "Vulture Sam", "tmdisplay": "Vulture Sam" },
+      "11": { "name": "Bart Cassidy", "tmdisplay": "Bart Cassidy" },
+      "12": { "name": "Jesse Jones", "tmdisplay": "Jesse Jones" },
+      "13": { "name": "Jourdonnais", "tmdisplay": "Jourdonnais" },
+      "14": { "name": "Willy the Kid", "tmdisplay": "Willy the Kid" },
+      "15": { "name": "Lucky Duke", "tmdisplay": "Lucky Duke" }
+    }
+  },
+  "102": {
+    "name": "Character 2",
+    "values": {
+      "100": { "name": "Random", "tmdisplay": "Random" },
+      "0": { "name": "Paul Regret", "tmdisplay": "Paul Regret" },
+      "1": { "name": "Slab the Killer", "tmdisplay": "Slab the Killer" },
+      "2": { "name": "El Gringo", "tmdisplay": "El Gringo" },
+      "3": { "name": "Rose Doolan", "tmdisplay": "Rose Doolean" },
+      "4": { "name": "Kit Carlson", "tmdisplay": "Kit Carlson" },
+      "5": { "name": "Calamity Janet", "tmdisplay": "Calamity Janet" },
+      "6": { "name": "Pedro Ramirez", "tmdisplay": "Pedro Ramirez" },
+      "7": { "name": "Suzy Lafayette", "tmdisplay": "Suzy Lafayette" },
+      "8": { "name": "Black Jack", "tmdisplay": "Black Jack" },
+      "9": { "name": "Sid Ketchum", "tmdisplay": "Sid Ketchum" },
+      "10": { "name": "Vulture Sam", "tmdisplay": "Vulture Sam" },
+      "11": { "name": "Bart Cassidy", "tmdisplay": "Bart Cassidy" },
+      "12": { "name": "Jesse Jones", "tmdisplay": "Jesse Jones" },
+      "13": { "name": "Jourdonnais", "tmdisplay": "Jourdonnais" },
+      "14": { "name": "Willy the Kid", "tmdisplay": "Willy the Kid" },
+      "15": { "name": "Lucky Duke", "tmdisplay": "Lucky Duke" }
+    }
+  },
+  "103": {
+    "name": "Character 3",
+    "values": {
+      "100": { "name": "Random", "tmdisplay": "Random" },
+      "0": { "name": "Paul Regret", "tmdisplay": "Paul Regret" },
+      "1": { "name": "Slab the Killer", "tmdisplay": "Slab the Killer" },
+      "2": { "name": "El Gringo", "tmdisplay": "El Gringo" },
+      "3": { "name": "Rose Doolan", "tmdisplay": "Rose Doolean" },
+      "4": { "name": "Kit Carlson", "tmdisplay": "Kit Carlson" },
+      "5": { "name": "Calamity Janet", "tmdisplay": "Calamity Janet" },
+      "6": { "name": "Pedro Ramirez", "tmdisplay": "Pedro Ramirez" },
+      "7": { "name": "Suzy Lafayette", "tmdisplay": "Suzy Lafayette" },
+      "8": { "name": "Black Jack", "tmdisplay": "Black Jack" },
+      "9": { "name": "Sid Ketchum", "tmdisplay": "Sid Ketchum" },
+      "10": { "name": "Vulture Sam", "tmdisplay": "Vulture Sam" },
+      "11": { "name": "Bart Cassidy", "tmdisplay": "Bart Cassidy" },
+      "12": { "name": "Jesse Jones", "tmdisplay": "Jesse Jones" },
+      "13": { "name": "Jourdonnais", "tmdisplay": "Jourdonnais" },
+      "14": { "name": "Willy the Kid", "tmdisplay": "Willy the Kid" },
+      "15": { "name": "Lucky Duke", "tmdisplay": "Lucky Duke" }
+    }
+  },
+  "104": {
+    "name": "Character 4",
+    "values": {
+      "100": { "name": "Random", "tmdisplay": "Random" },
+      "0": { "name": "Paul Regret", "tmdisplay": "Paul Regret" },
+      "1": { "name": "Slab the Killer", "tmdisplay": "Slab the Killer" },
+      "2": { "name": "El Gringo", "tmdisplay": "El Gringo" },
+      "3": { "name": "Rose Doolan", "tmdisplay": "Rose Doolean" },
+      "4": { "name": "Kit Carlson", "tmdisplay": "Kit Carlson" },
+      "5": { "name": "Calamity Janet", "tmdisplay": "Calamity Janet" },
+      "6": { "name": "Pedro Ramirez", "tmdisplay": "Pedro Ramirez" },
+      "7": { "name": "Suzy Lafayette", "tmdisplay": "Suzy Lafayette" },
+      "8": { "name": "Black Jack", "tmdisplay": "Black Jack" },
+      "9": { "name": "Sid Ketchum", "tmdisplay": "Sid Ketchum" },
+      "10": { "name": "Vulture Sam", "tmdisplay": "Vulture Sam" },
+      "11": { "name": "Bart Cassidy", "tmdisplay": "Bart Cassidy" },
+      "12": { "name": "Jesse Jones", "tmdisplay": "Jesse Jones" },
+      "13": { "name": "Jourdonnais", "tmdisplay": "Jourdonnais" },
+      "14": { "name": "Willy the Kid", "tmdisplay": "Willy the Kid" },
+      "15": { "name": "Lucky Duke", "tmdisplay": "Lucky Duke" }
+    }
+  },
+  "105": {
+    "name": "Character 5",
+    "values": {
+      "100": { "name": "Random", "tmdisplay": "Random" },
+      "0": { "name": "Paul Regret", "tmdisplay": "Paul Regret" },
+      "1": { "name": "Slab the Killer", "tmdisplay": "Slab the Killer" },
+      "2": { "name": "El Gringo", "tmdisplay": "El Gringo" },
+      "3": { "name": "Rose Doolan", "tmdisplay": "Rose Doolean" },
+      "4": { "name": "Kit Carlson", "tmdisplay": "Kit Carlson" },
+      "5": { "name": "Calamity Janet", "tmdisplay": "Calamity Janet" },
+      "6": { "name": "Pedro Ramirez", "tmdisplay": "Pedro Ramirez" },
+      "7": { "name": "Suzy Lafayette", "tmdisplay": "Suzy Lafayette" },
+      "8": { "name": "Black Jack", "tmdisplay": "Black Jack" },
+      "9": { "name": "Sid Ketchum", "tmdisplay": "Sid Ketchum" },
+      "10": { "name": "Vulture Sam", "tmdisplay": "Vulture Sam" },
+      "11": { "name": "Bart Cassidy", "tmdisplay": "Bart Cassidy" },
+      "12": { "name": "Jesse Jones", "tmdisplay": "Jesse Jones" },
+      "13": { "name": "Jourdonnais", "tmdisplay": "Jourdonnais" },
+      "14": { "name": "Willy the Kid", "tmdisplay": "Willy the Kid" },
+      "15": { "name": "Lucky Duke", "tmdisplay": "Lucky Duke" }
+    }
+  },
+  "106": {
+    "name": "Character 6",
+    "values": {
+      "100": { "name": "Random", "tmdisplay": "Random" },
+      "0": { "name": "Paul Regret", "tmdisplay": "Paul Regret" },
+      "1": { "name": "Slab the Killer", "tmdisplay": "Slab the Killer" },
+      "2": { "name": "El Gringo", "tmdisplay": "El Gringo" },
+      "3": { "name": "Rose Doolan", "tmdisplay": "Rose Doolean" },
+      "4": { "name": "Kit Carlson", "tmdisplay": "Kit Carlson" },
+      "5": { "name": "Calamity Janet", "tmdisplay": "Calamity Janet" },
+      "6": { "name": "Pedro Ramirez", "tmdisplay": "Pedro Ramirez" },
+      "7": { "name": "Suzy Lafayette", "tmdisplay": "Suzy Lafayette" },
+      "8": { "name": "Black Jack", "tmdisplay": "Black Jack" },
+      "9": { "name": "Sid Ketchum", "tmdisplay": "Sid Ketchum" },
+      "10": { "name": "Vulture Sam", "tmdisplay": "Vulture Sam" },
+      "11": { "name": "Bart Cassidy", "tmdisplay": "Bart Cassidy" },
+      "12": { "name": "Jesse Jones", "tmdisplay": "Jesse Jones" },
+      "13": { "name": "Jourdonnais", "tmdisplay": "Jourdonnais" },
+      "14": { "name": "Willy the Kid", "tmdisplay": "Willy the Kid" },
+      "15": { "name": "Lucky Duke", "tmdisplay": "Lucky Duke" }
+    }
+  },
+  "107": {
+    "name": "Character 7",
+    "values": {
+      "100": { "name": "Random", "tmdisplay": "Random" },
+      "0": { "name": "Paul Regret", "tmdisplay": "Paul Regret" },
+      "1": { "name": "Slab the Killer", "tmdisplay": "Slab the Killer" },
+      "2": { "name": "El Gringo", "tmdisplay": "El Gringo" },
+      "3": { "name": "Rose Doolan", "tmdisplay": "Rose Doolean" },
+      "4": { "name": "Kit Carlson", "tmdisplay": "Kit Carlson" },
+      "5": { "name": "Calamity Janet", "tmdisplay": "Calamity Janet" },
+      "6": { "name": "Pedro Ramirez", "tmdisplay": "Pedro Ramirez" },
+      "7": { "name": "Suzy Lafayette", "tmdisplay": "Suzy Lafayette" },
+      "8": { "name": "Black Jack", "tmdisplay": "Black Jack" },
+      "9": { "name": "Sid Ketchum", "tmdisplay": "Sid Ketchum" },
+      "10": { "name": "Vulture Sam", "tmdisplay": "Vulture Sam" },
+      "11": { "name": "Bart Cassidy", "tmdisplay": "Bart Cassidy" },
+      "12": { "name": "Jesse Jones", "tmdisplay": "Jesse Jones" },
+      "13": { "name": "Jourdonnais", "tmdisplay": "Jourdonnais" },
+      "14": { "name": "Willy the Kid", "tmdisplay": "Willy the Kid" },
+      "15": { "name": "Lucky Duke", "tmdisplay": "Lucky Duke" }
+    }
+  }
+}

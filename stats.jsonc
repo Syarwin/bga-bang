@@ -1,0 +1,9 @@
+{
+  "table": {},
+  "value_labels": {
+    "109": ["Sheriff", "Deputy", "Outlaw", "Renegade"]
+  },
+  "player": {
+    "role": { "id": 109, "name": "Player's role", "type": "int" }
+  }
+}

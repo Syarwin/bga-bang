@@ -1,0 +1,9 @@
+{
+  "108": {
+    "name": "Get General Store cards automatically",
+    "values": {
+      "1": { "name": "Get card automatically if possible" },
+      "0": { "name": "Always choose cards manually" }
+    }
+  }
+}

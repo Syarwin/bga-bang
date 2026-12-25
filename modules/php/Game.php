@@ -116,7 +116,6 @@ class Game extends Table
       ]);
       $cards = array_merge($cards, EventCards::getUiData());
     }
-    $this->updateDBTableCustom();
     return array_merge($result,[
       'players' => Players::getUiData($pId),
       'deckCount' => Cards::getDeckCount(),
@@ -201,13 +200,7 @@ class Game extends Table
    */
   public function upgradeTableDb($from_version)
   {
-    if( $from_version <= 2406250036 ) {
-      $this->updateDBTableCustom();
-    }
-  }
-
-  function updateDBTableCustom()
-  {
+    // if ($from_version <= 2612250000) $this->applyDbUpgradeToAllDB('ALTER TABLE DBPREFIX_player ADD `player_x` INT NOT NULL DEFAULT 0');
   }
 
   /**
