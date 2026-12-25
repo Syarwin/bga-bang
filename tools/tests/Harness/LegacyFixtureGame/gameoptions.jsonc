@@ -3,5 +3,9 @@
         "name": "Fixture option",
         "values": { "1": { "name": "One" }, "2": { "name": "Two" } },
         "default": 2
+    },
+    "101": {
+        "name": "Option without a default",
+        "values": { "7": { "name": "Seven" }, "0": { "name": "Zero" } }
     }
 }

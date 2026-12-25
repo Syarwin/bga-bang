@@ -14,7 +14,7 @@ class Game extends Table
     public function __construct()
     {
         parent::__construct();
-        $this->initGameStateLabels(['fixtureOption' => 100, 'neverSet' => 50]);
+        $this->initGameStateLabels(['fixtureOption' => 100, 'noDefault' => 101, 'neverSet' => 50]);
     }
 
     public function put(string $name, mixed $value): void
@@ -46,6 +46,11 @@ class Game extends Table
     public function getAllDatas(): array
     {
         return ['me' => (int) $this->getCurrentPlayerId()];
+    }
+
+    public function getGameProgression(): int
+    {
+        return 40;
     }
 
     public function argSilent(): array

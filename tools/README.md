@@ -5,7 +5,7 @@ Everything here runs on your computer: no CI, and nothing under `tools/` is depl
 | Part | What it is |
 |---|---|
 | `harness/` | A fake of BGA's framework on a real MySQL: runs the real game code, one simulated request at a time |
-| `tests/` | PHPUnit tests: the harness's own (`Harness/`), later the game's (`Game/`) |
+| `tests/` | PHPUnit tests: the harness's own (`Harness/`) and the game's (`Game/`) |
 | `phpstan/` | An extension that knows the magic methods of `Core/Globals` |
 
 ```bash
@@ -28,7 +28,8 @@ Skipped from kw-boilerplate: T6, T7 (no Engine)
 
 Added here, for a game on `states.inc.php`: `LegacyState` puts each array behind the interface of a state class.
 Its `args`, `action` and `act*` are methods of Game, `nextState()` takes the name of a transition, and what an action
-returns is ignored. `LegacyMachineTest` has every rule. Classes in `States/` work beside the arrays.
+returns is ignored. Also here only: `eliminatePlayer()`, `argGameEnd()`, `updateGameProgression`, and an option without
+a `default` takes the first value listed. `LegacyMachineTest` has every rule. Classes in `States/` work beside the arrays.
 
 - `framework.php` has only what games have needed so far: "undefined method" is the cue to add it. A guess about
   BGA's behaviour is marked `ASSUMPTION`.

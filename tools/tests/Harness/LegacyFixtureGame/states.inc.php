@@ -26,6 +26,7 @@ $machinestates = [
         'type' => 'game',
         'action' => 'stHandOver',
         'transitions' => ['turn' => 30, 'end' => 99],
+        'updateGameProgression' => true,
     ],
     30 => [
         'name' => 'turn',

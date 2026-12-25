@@ -909,6 +909,8 @@ namespace Bga\GameFramework {
                     'active_player' => (string) Db::value('SELECT `global_value` FROM `global` WHERE `global_id` = 2'),
                     'args'          => $args,
                     'type'          => $state->type->value,
+                    // ASSUMPTION: computed on entering, before the state's action runs
+                    ...($state->updateGameProgression ? ['updateGameProgression' => $this->table->getGameProgression()] : []),
                 ]);
             }
             if (method_exists($state, 'onEnteringState')) {
@@ -1075,6 +1077,9 @@ namespace Bga\GameFramework {
         public GamestateMachine $gamestate;
         public $globals, $notify, $tableOptions, $userPreferences, $tableStats, $playerStats, $playerScore, $playerScoreAux;
 
+        /** Not in `_ide_helper.php`; older games set it. Nothing here reads it: requests never overlap. */
+        public bool $bSelectGlobalsForUpdate = false;
+
         /** @var array<string, int> label => `global` id, an option's own id for an option */
         private array $gameStateLabels = [];
 
@@ -1090,6 +1095,17 @@ namespace Bga\GameFramework {
         }
 
         abstract protected function setupNewGame($players, $options = []);
+
+        public function getGameProgression()
+        {
+            return 0;
+        }
+
+        /** The args of BGA's own state 99. ASSUMPTION: the keys BGA's client reads are not modelled. */
+        final public function argGameEnd(): array
+        {
+            return [];
+        }
 
         /** @param array<string, int> $labels */
         final protected function initGameStateLabels(array $labels): void
@@ -1294,6 +1310,20 @@ namespace Bga\GameFramework {
             $this->gamestate->changeActivePlayer($next);
 
             return $next;
+        }
+
+        /**
+         * The flag, and the notification BGA's client shows the player out by (`who_quits`).
+         * ASSUMPTION: its log. Not modelled: the jump to 99 once everyone is out, and BGA's refusal
+         * of a player who is still active when the request ends.
+         */
+        final public function eliminatePlayer(int $player_id): void
+        {
+            Db::query("UPDATE `player` SET `player_eliminated` = 1, `player_is_multiactive` = 0 WHERE `player_id` = {$player_id}");
+            Harness::current()->recordNotification(null, 'playerEliminated', '${player_name} is eliminated', [
+                'who_quits'   => $player_id,
+                'player_name' => $this->getPlayerNameById($player_id),
+            ]);
         }
 
         final public function giveExtraTime(int $playerId, ?int $specificTime = null): void {}

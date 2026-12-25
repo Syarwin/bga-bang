@@ -266,7 +266,7 @@ final class Harness
         $chosen     = $options;
         foreach ($allOptions as $id => $option) {
             if (self::optionShown($option, count($playerIds), $chosen, $allOptions)) {
-                $options[(int) $id] ??= (int) $option['default'];
+                $options[(int) $id] ??= self::defaultValue($option);
             }
         }
         ksort($options);
@@ -447,6 +447,12 @@ final class Harness
         }
     }
 
+    /** ASSUMPTION: without a `default`, the first value listed (BGA's docs do not say). */
+    private static function defaultValue(array $option): int
+    {
+        return (int) ($option['default'] ?? array_key_first($option['values']));
+    }
+
     /**
      * By the option's display conditions, joined by `displayconditionoperand`
      * (`and` unless `or`). ASSUMPTION: a list value on `minplayers`/
@@ -492,7 +498,7 @@ final class Harness
     private static function conditionMet(array $condition, int $playerCount, array $chosen, array $allOptions): bool
     {
         $isOther = fn(): bool => in_array(
-            (int) ($chosen[(int) $condition['id']] ?? $allOptions[$condition['id']]['default']),
+            $chosen[(int) $condition['id']] ?? self::defaultValue($allOptions[$condition['id']]),
             array_map('intval', (array) $condition['value']),
             true,
         );

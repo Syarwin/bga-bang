@@ -147,6 +147,14 @@ final class LegacyMachineTest extends TestCase
         $this->assertSame(99, $this->h->stateId());
     }
 
+    public function testAFinishedTableStillLoads(): void
+    {
+        $this->toTurn();
+        $this->h->zombie(self::B);
+
+        $this->assertSame(['me' => self::A], $this->h->loadPage(self::A)['gamedatas']);
+    }
+
     public function testAStateClassRunsBesideTheArrays(): void
     {
         $this->toTurn();
@@ -157,11 +165,32 @@ final class LegacyMachineTest extends TestCase
         $this->assertSame(30, $this->h->stateId());
     }
 
+    public function testOnlyAStateThatUpdatesTheProgressionSendsIt(): void
+    {
+        $this->toTurn();
+        $sent = array_filter($this->h->notifications(), fn(array $n) => $n['type'] === 'gameStateChange');
+
+        $this->assertSame(
+            [10 => null, 15 => 40, 30 => null],
+            array_column(array_map(fn(array $n) => [$n['args']['id'], $n['args']['updateGameProgression'] ?? null], $sent), 1, 0),
+        );
+    }
+
+    public function testAnEliminatedPlayerIsFlaggedAndAnnounced(): void
+    {
+        $this->h->arrange(fn(Game $game) => $game->eliminatePlayer(self::B));
+
+        $this->assertSame([(string) self::B], $this->h->read(fn(Game $game) => $game->getObjectListFromDB('SELECT `player_id` FROM `player` WHERE `player_eliminated` = 1', true)));
+        $sent = $this->h->notifications();
+        $this->assertSame(['playerEliminated', self::B], [end($sent)['type'], end($sent)['args']['who_quits']]);
+    }
+
     public function testGameStateLabels(): void
     {
         $read = fn(string $label, ?int $default = null) => $this->h->read(fn(Game $game) => $game->getGameStateValue($label, $default));
 
         $this->assertSame('2', $read('fixtureOption'));
+        $this->assertSame('7', $read('noDefault'));
         $this->assertSame(4, $read('neverSet', 4));
         $this->expectException(SystemException::class);
         $read('unknown');
