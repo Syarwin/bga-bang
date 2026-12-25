@@ -66,13 +66,12 @@ class CalamityJanet extends \Bga\Games\Bang\Models\Player
     $res = parent::getHandOptions();
     if (Rules::isAbilityAvailable()) {
       $hand = Cards::getHand($this->id);
-      $bang = new Bang();
-      $options = $bang->getPlayOptions($this);
       foreach ($hand as $card) {
         if ($card->getType() == CARD_MISSED) {
           $mustPlayCardId = Globals::getMustPlayCardId();
           $cardId = $card->getId();
-          $cardOptions = ['id' => $cardId, 'options' => $options];
+          $bang = new Bang(['id' => $cardId]);
+          $cardOptions = ['id' => $cardId, 'options' => $bang->getPlayOptions($this)];
           if (Globals::getIsMustPlayCard() && $mustPlayCardId !== 0) {
             $cardOptions['mustPlay'] = $cardId === $mustPlayCardId;
           }

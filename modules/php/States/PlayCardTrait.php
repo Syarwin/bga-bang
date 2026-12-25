@@ -5,7 +5,6 @@ use Bga\Games\Bang\Core\Notifications;
 use Bga\Games\Bang\Managers\Players;
 use Bga\Games\Bang\Managers\Cards;
 use Bga\Games\Bang\Core\Stack;
-use Bga\Games\Bang\Managers\Rules;
 use Bga\Games\Bang\Models\AbstractCard;
 use Bga\Games\Bang\Models\Player;
 
@@ -49,26 +48,58 @@ trait PlayCardTrait
 
   private function playCardAction(int $cardId, array $args): void
   {
-    $cardIds = array_map(function ($card) {
-      return $card['id'];
-    }, $this->argPlayCards()['_private']['active']['cards']);
-    if (!in_array($cardId, $cardIds)) {
+    $options = array_column($this->argPlayCards()['_private']['active']['cards'], 'options', 'id');
+    if (!isset($options[$cardId])) {
       throw new \Bga\GameFramework\VisibleSystemException('You cannot play this card!');
-    }
-    if ($args['secondCardId'] && !Rules::isBangCouldBePlayedWithAnotherBang()) {
-      throw new \Bga\GameFramework\VisibleSystemException('Two cards have been selected but Sniper is not active, please report a bug');
     }
 
     $player = Players::getActive();
-    if ($args['secondCardId']) {
-      $this->ownCardIds([$cardId, $args['secondCardId']], $player);
-    }
+    $args = $this->checkPlayArgs($cardId, $args, $options[$cardId], $player);
     $card = Cards::get($cardId);
     $this->checkForMustPlayCard($card, $player);
     $player->playCard($card, $args);
     $this->giveExtraTime($player->getId());
 
     Stack::finishState();
+  }
+
+  /**
+   * @param array $options what the player was offered for this card
+   * @return array the args the card needs
+   */
+  private function checkPlayArgs(int $cardId, array $args, array $options, Player $player): array
+  {
+    $targetTypes = $options['target_types'];
+    if (in_array(TARGET_NONE, $targetTypes)) {
+      // The client may still send the target of a choice the player has given up
+      return array_fill_keys(array_keys($args), null);
+    }
+
+    $isCardInPlay = $args['type'] === LOCATION_INPLAY;
+    $possibleTypes = $isCardInPlay ? [TARGET_CARD, TARGET_ALL_CARDS] : [TARGET_CARD, TARGET_PLAYER];
+    $secondCard = $options['with_another_card'] ?? null;
+    $isSecondCardMissing = is_null($args['secondCardId']) && ($secondCard['strict'] ?? false);
+    if (
+      !in_array($args['type'], ['player', LOCATION_INPLAY], true) ||
+      empty(array_intersect($possibleTypes, $targetTypes)) ||
+      $isSecondCardMissing
+    ) {
+      throw new \Bga\GameFramework\VisibleSystemException('You cannot make this choice!');
+    }
+
+    $targets = $options['targets'];
+    if (!is_null($args['secondCardId'])) {
+      $this->checkOffered([$args['secondCardId']], array_diff(array_column($secondCard['cards'] ?? [], 'id'), [$cardId]));
+      $targets = $secondCard['targets'];
+    }
+    if ($isCardInPlay && in_array(TARGET_ALL_CARDS, $targetTypes)) {
+      $targets = Players::getLivingPlayers($player->getId())->getIds();
+    }
+    $this->checkOffered([$args['player']], $targets);
+    if ($isCardInPlay) {
+      $this->checkOffered([$args['arg']], Cards::getInPlay($args['player'])->getIds());
+    }
+    return $args;
   }
 
   public function checkForMustPlayCard(AbstractCard $card, Player $player)

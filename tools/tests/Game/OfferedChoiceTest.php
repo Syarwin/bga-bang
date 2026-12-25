@@ -3,7 +3,9 @@ declare(strict_types=1);
 
 namespace BgaTools\Tests\Game;
 
+use Bga\GameFramework\UserException;
 use Bga\GameFramework\VisibleSystemException;
+use Bga\Games\Bang\Core\Globals;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -253,7 +255,405 @@ final class OfferedChoiceTest extends TestCase
         $this->assertHand(2);
     }
 
+    // ── actPlayCard ──────────────────────────────────────────────────────────
+
+    #[DataProvider('cardsPlayedAtAPlayer')]
+    public function testACardIsPlayedAtAPlayer(int $card, int $target): void
+    {
+        $this->myTurn();
+        [$id] = $this->give(1, $card, CARD_BEER);
+        $this->give($target, CARD_MISSED);
+
+        $this->play(1, $id, target: $target);
+
+        $this->assertNotContains($id, $this->hand(1));
+    }
+
+    public static function cardsPlayedAtAPlayer(): array
+    {
+        return [
+            'BANG! in range' => [CARD_BANG, 2],
+            'Duel at any distance' => [CARD_DUEL, 3],
+            'Jail at any distance' => [CARD_JAIL, 3],
+            'Panic! at distance 1' => [CARD_PANIC, 4],
+            'Cat Balou at any distance' => [CARD_CAT_BALOU, 3],
+            'Panic! at themselves' => [CARD_PANIC, 1],
+            'Cat Balou at themselves' => [CARD_CAT_BALOU, 1],
+        ];
+    }
+
+    #[DataProvider('cardsPlayedAtACardInPlay')]
+    public function testACardIsPlayedAtACardInPlay(int $card, int $target): void
+    {
+        $this->myTurn();
+        [$id] = $this->give(1, $card, CARD_BEER);
+        [$scope] = $this->inPlay($target, CARD_SCOPE);
+
+        $this->play(1, $id, targetCard: $scope);
+
+        $this->assertNotContains($scope, $this->cardsInPlay($target));
+        $this->assertSame($card === CARD_PANIC, in_array($scope, $this->hand(1), true));
+    }
+
+    public static function cardsPlayedAtACardInPlay(): array
+    {
+        return [
+            'Panic! at distance 1' => [CARD_PANIC, 2],
+            'Cat Balou at any distance' => [CARD_CAT_BALOU, 3],
+            'Panic! at their own card' => [CARD_PANIC, 1],
+            'Cat Balou at their own card' => [CARD_CAT_BALOU, 1],
+        ];
+    }
+
+    public function testAPlayerPutsThemselvesInJail(): void
+    {
+        $this->myTurn();
+        $this->endTurn(1);
+        [$jail] = $this->give(2, CARD_JAIL, CARD_BEER);
+
+        $this->play(2, $jail, target: 2);
+
+        $this->assertContains($jail, $this->cardsInPlay(2));
+    }
+
+    #[DataProvider('playersNotOffered')]
+    public function testAPlayerWhoWasNotOfferedIsNoTarget(int $card, int $target): void
+    {
+        $this->myTurn();
+        [$id] = $this->give(1, $card, CARD_BEER);
+        $this->give($target, CARD_MISSED);
+
+        $this->assertPlayRefused(fn() => $this->play(1, $id, target: $target));
+    }
+
+    public static function playersNotOffered(): array
+    {
+        return [
+            'BANG! out of range' => [CARD_BANG, 3],
+            'BANG! at themselves' => [CARD_BANG, 1],
+            'Duel with themselves' => [CARD_DUEL, 1],
+            'Jail for the Sheriff' => [CARD_JAIL, 1],
+            'Panic! at distance 2' => [CARD_PANIC, 3],
+        ];
+    }
+
+    public function testNobodyGoesToJailTwice(): void
+    {
+        $this->myTurn();
+        [$jail] = $this->give(1, CARD_JAIL, CARD_BEER);
+        $this->inPlay(2, CARD_JAIL);
+
+        $this->assertPlayRefused(fn() => $this->play(1, $jail, target: 2));
+    }
+
+    #[DataProvider('targetedCards')]
+    public function testATargetIsNeeded(int $card): void
+    {
+        $this->myTurn();
+        [$id] = $this->give(1, $card, CARD_BEER);
+
+        foreach ([[], ['player' => $this->playerId(2)], ['optionType' => 'player'], ['optionType' => 'inPlay', 'player' => $this->playerId(2)]] as $args) {
+            $this->assertPlayRefused(fn() => $this->actAs(1, 'actPlayCard', ['id' => $id] + $args));
+        }
+    }
+
+    public static function targetedCards(): array
+    {
+        return ['BANG!' => [CARD_BANG], 'Duel' => [CARD_DUEL], 'Jail' => [CARD_JAIL], 'Panic!' => [CARD_PANIC], 'Cat Balou' => [CARD_CAT_BALOU]];
+    }
+
+    /** Reports 219690 and 200425: Cat Balou took a card that wasn't in front of the player. */
+    #[DataProvider('cardsThatTakeACard')]
+    public function testOnlyACardInFrontOfThatPlayerIsTaken(int $card): void
+    {
+        $this->myTurn();
+        [$id] = $this->give(1, $card, CARD_BEER);
+        [$inHand] = $this->give(2, CARD_MISSED);
+        [$elsewhere] = $this->inPlay(4, CARD_SCOPE);
+        [$inDeck] = $this->stackDeck([CARD_JAIL]);
+
+        foreach ([$inHand, $elsewhere, $inDeck] as $target) {
+            $this->assertPlayRefused(fn() => $this->playAtCard($id, 2, $target));
+        }
+    }
+
+    public static function cardsThatTakeACard(): array
+    {
+        return ['Panic!' => [CARD_PANIC], 'Cat Balou' => [CARD_CAT_BALOU]];
+    }
+
+    public function testPanicTakesNoCardInPlayOutOfRange(): void
+    {
+        $this->myTurn();
+        [$panic] = $this->give(1, CARD_PANIC, CARD_BEER);
+        [$scope] = $this->inPlay(3, CARD_SCOPE);
+
+        $this->assertPlayRefused(fn() => $this->play(1, $panic, targetCard: $scope));
+    }
+
+    public function testAnEmptyHandIsStillExplainedToThePlayer(): void
+    {
+        $this->myTurn();
+        [$catBalou] = $this->give(1, CARD_CAT_BALOU, CARD_BEER);
+
+        $this->assertPlayRefused(fn() => $this->play(1, $catBalou, target: 2), UserException::class);
+    }
+
+    /** The client keeps the target of a choice the player has given up, and sends it with the next card. */
+    #[DataProvider('cardsWithoutATarget')]
+    public function testACardWithoutATargetIgnoresOne(int $card): void
+    {
+        $this->myTurn();
+        $this->hp(1, 1);
+        [$id, , $second] = $this->give(1, $card, CARD_MISSED, CARD_BANG);
+        [$missed] = $this->give(2, CARD_MISSED);
+        [$scope] = $this->inPlay(2, CARD_SCOPE);
+
+        $this->actAs(1, 'actPlayCard', [
+            'id' => $id,
+            'player' => $this->playerId(2),
+            'optionType' => 'inPlay',
+            'optionArg' => $scope,
+            'secondCardId' => $second,
+        ]);
+
+        $this->assertNotContains($id, $this->hand(1));
+        $this->assertContains($second, $this->hand(1));
+        $this->assertSame([$missed], $this->hand(2));
+        $this->assertSame([$scope], $this->cardsInPlay(2));
+        $this->assertHp(1, $card === CARD_BEER ? 2 : 1);
+    }
+
+    public static function cardsWithoutATarget(): array
+    {
+        return ['Beer' => [CARD_BEER], 'Stagecoach' => [CARD_STAGECOACH], 'Mustang' => [CARD_MUSTANG]];
+    }
+
+    public function testOnlyOneBangATurn(): void
+    {
+        $this->myTurn();
+        [, $second] = $this->spendTheBang(CARD_BANG);
+
+        $this->assertPlayRefused(fn() => $this->play(1, $second, target: 2));
+    }
+
+    public function testCalamityJanetShootsWithAMissedOnceATurn(): void
+    {
+        $this->myTurn(CALAMITY_JANET);
+        [$first, $second] = $this->give(1, CARD_MISSED, CARD_MISSED, CARD_BEER);
+
+        $this->play(1, $first, target: 2);
+
+        $this->assertState('playCard', seat: 1);
+        $this->assertPlayRefused(fn() => $this->play(1, $second, target: 2));
+    }
+
+    public function testTheHighlightedCardOfLawOfTheWestIsPlayed(): void
+    {
+        $this->myTurn(event: CARD_LAW_OF_THE_WEST);
+        [$bang, $catBalou] = $this->give(1, CARD_BANG, CARD_CAT_BALOU, CARD_BEER);
+        $this->give(2, CARD_BEER);
+        $this->h->arrange(function () use ($bang): void {
+            Globals::setMustPlayCardId($bang);
+            Globals::setIsMustPlayCard(true);
+        });
+
+        $this->play(1, $catBalou, target: 2);
+        $this->assertState('playCard', seat: 1);
+        $this->play(1, $bang, target: 2);
+
+        $this->assertHand(1, CARD_BEER);
+    }
+
+    // ── actPlayCard with Sniper ──────────────────────────────────────────────
+
+    #[DataProvider('sniperShots')]
+    public function testASniperShoots(int $character, int $first, int $second, bool $isBangSpent): void
+    {
+        $this->myTurn($character, CARD_SNIPER);
+        if ($isBangSpent) {
+            $this->spendTheBang();
+        }
+        $this->give(2, CARD_SALOON);
+        [$firstId, $secondId] = $this->give(1, $first, $second, CARD_BEER);
+
+        $this->play(1, $firstId, target: 2, secondCard: $secondId);
+
+        $this->assertState('react', seat: 2);
+        $this->assertNotContains($firstId, $this->hand(1));
+        $this->assertNotContains($secondId, $this->hand(1));
+    }
+
+    public static function sniperShots(): array
+    {
+        return [
+            'instead of the BANG!' => [VULTURE_SAM, CARD_BANG, CARD_BANG, false],
+            'after the BANG!' => [VULTURE_SAM, CARD_BANG, CARD_BANG, true],
+            'Calamity Janet, Missed! second' => [CALAMITY_JANET, CARD_BANG, CARD_MISSED, false],
+            'Calamity Janet, Missed! first' => [CALAMITY_JANET, CARD_MISSED, CARD_BANG, true],
+            'Calamity Janet, two Missed!' => [CALAMITY_JANET, CARD_MISSED, CARD_MISSED, true],
+        ];
+    }
+
+    public function testASingleBangIsStillPossibleWithSniper(): void
+    {
+        $this->myTurn(event: CARD_SNIPER);
+        [$bang, $second] = $this->give(1, CARD_BANG, CARD_BANG, CARD_BEER);
+
+        $this->play(1, $bang, target: 2);
+
+        $this->assertHand(1, CARD_BANG, CARD_BEER);
+        $this->assertContains($second, $this->hand(1));
+    }
+
+    /** Reports 261339 and 181070: one BANG! clicked twice was a Sniper's shot. */
+    #[DataProvider('spentOrNot')]
+    public function testASniperNeedsTwoCards(bool $isBangSpent): void
+    {
+        $this->myTurn(event: CARD_SNIPER);
+        if ($isBangSpent) {
+            $this->spendTheBang();
+        }
+        [$bang, , $beer] = $this->give(1, CARD_BANG, CARD_BANG, CARD_BEER);
+        [$foreign] = $this->give(2, CARD_BANG);
+
+        foreach ([$bang, $beer, $foreign] as $second) {
+            $this->assertPlayRefused(fn() => $this->play(1, $bang, target: 2, secondCard: $second));
+        }
+        if ($isBangSpent) {
+            $this->assertPlayRefused(fn() => $this->play(1, $bang, target: 2));
+        }
+    }
+
+    public static function spentOrNot(): array
+    {
+        return ['BANG! still possible' => [false], 'BANG! already played' => [true]];
+    }
+
+    public function testCalamityJanetsOnlyMissedIsNoSniper(): void
+    {
+        $this->myTurn(CALAMITY_JANET, CARD_SNIPER);
+        [$missed] = $this->give(1, CARD_MISSED, CARD_BEER);
+
+        $options = array_column($this->player(1, fn($player) => $player->getHandOptions())['cards'], 'options', 'id');
+        $this->assertArrayNotHasKey('with_another_card', $options[$missed]);
+        $this->assertPlayRefused(fn() => $this->play(1, $missed, target: 2, secondCard: $missed));
+    }
+
+    public function testASniperIsBoundByRange(): void
+    {
+        $this->myTurn(event: CARD_SNIPER);
+        [$first, $second] = $this->give(1, CARD_BANG, CARD_BANG);
+
+        $this->assertPlayRefused(fn() => $this->play(1, $first, target: 3, secondCard: $second));
+    }
+
+    public function testTwoCardsNeedSniper(): void
+    {
+        $this->myTurn();
+        [$first, $second] = $this->give(1, CARD_BANG, CARD_BANG);
+
+        $this->assertPlayRefused(fn() => $this->play(1, $first, target: 2, secondCard: $second));
+    }
+
+    // ── actPlayCard with Ricochet ────────────────────────────────────────────
+
+    #[DataProvider('spentOrNot')]
+    public function testARicochetHitsACardAtAnyDistance(bool $isBangSpent): void
+    {
+        $this->myTurn(event: CARD_RICOCHET);
+        if ($isBangSpent) {
+            $this->spendTheBang();
+        }
+        [$bang] = $this->give(1, CARD_BANG, CARD_BEER);
+        [$scope] = $this->inPlay(3, CARD_SCOPE);
+
+        $this->play(1, $bang, targetCard: $scope);
+
+        $this->assertNotContains($scope, $this->cardsInPlay(3));
+        $this->assertState('playCard', seat: 1);
+    }
+
+    public function testABangHitsAPlayerDuringRicochetOnce(): void
+    {
+        $this->myTurn(event: CARD_RICOCHET);
+        [$first, $second] = $this->give(1, CARD_BANG, CARD_BANG, CARD_BEER);
+
+        $this->assertPlayRefused(fn() => $this->play(1, $first, target: 3));
+        $this->play(1, $first, target: 2);
+
+        $this->assertPlayRefused(fn() => $this->play(1, $second, target: 2));
+    }
+
+    public function testARicochetHitsOnlyCardsInFrontOfOtherPlayers(): void
+    {
+        $this->myTurn(event: CARD_RICOCHET);
+        [$bang] = $this->give(1, CARD_BANG, CARD_BEER);
+        [$own] = $this->inPlay(1, CARD_MUSTANG);
+        [$inHand] = $this->give(2, CARD_MISSED);
+        [$scope] = $this->inPlay(3, CARD_SCOPE);
+
+        $this->assertPlayRefused(fn() => $this->playAtCard($bang, 1, $own));
+        $this->assertPlayRefused(fn() => $this->playAtCard($bang, 2, $inHand));
+        $this->assertPlayRefused(fn() => $this->playAtCard($bang, 2, $scope));
+    }
+
+    public function testABangHitsNoCardWithoutRicochet(): void
+    {
+        $this->myTurn();
+        [$bang] = $this->give(1, CARD_BANG, CARD_BEER);
+        [$scope] = $this->inPlay(2, CARD_SCOPE);
+
+        $this->assertPlayRefused(fn() => $this->play(1, $bang, targetCard: $scope));
+    }
+
     // ── Helpers ──────────────────────────────────────────────────────────────
+
+    /** Seat 1, the Sheriff, may play cards; every hand is empty. */
+    private function myTurn(int $character = VULTURE_SAM, ?int $event = null): void
+    {
+        $this->newGame(
+            options: $event === null ? [] : [OPTION_EXPANSIONS => OPTION_FISTFUL_OF_CARDS_ONLY],
+            characters: [1 => $character],
+        );
+        if ($event !== null) {
+            $this->event($event);
+        }
+        foreach (range(1, 4) as $seat) {
+            $this->emptyHand($seat);
+        }
+    }
+
+    /**
+     * Seat 1 has hit seat 2 with the one BANG! of the turn.
+     *
+     * @return list<int> the ids of that BANG! and of the cards that stay in the hand
+     */
+    private function spendTheBang(int ...$others): array
+    {
+        $ids = $this->give(1, CARD_BANG, ...[...$others, CARD_SCHOFIELD]);
+        $this->play(1, $ids[0], target: 2);
+        $this->assertState('playCard', seat: 1);
+
+        return $ids;
+    }
+
+    /** Whatever the client would let them click. */
+    private function playAtCard(int $id, int $target, int $targetCard): void
+    {
+        $this->actAs(1, 'actPlayCard', [
+            'id' => $id, 'player' => $this->playerId($target), 'optionType' => 'inPlay', 'optionArg' => $targetCard,
+        ]);
+    }
+
+    /** @param class-string<\Throwable> $exception */
+    private function assertPlayRefused(callable $play, string $exception = VisibleSystemException::class): void
+    {
+        $table = fn(): array => [$this->state(), array_map($this->hand(...), range(1, 4)), array_map($this->cardsInPlay(...), range(1, 4))];
+        $before = $table();
+        $this->assertRefused($play, $exception);
+        $this->assertSame($before, $table());
+    }
 
     /** Seat 1 plays the card at seat 2, who has no cards but those given afterwards. */
     private function attack(int $type, int $attacker = WILLY_THE_KID, int $target = VULTURE_SAM): void
