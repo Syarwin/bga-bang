@@ -13,6 +13,7 @@ use Bga\Games\Bang\Managers\Rules;
 use Bga\Games\Bang\Models\AbstractCard;
 use Bga\Games\Bang\Models\AbstractEventCard;
 use BgaTools\Harness\Harness;
+use BgaTools\Tests\Game\Checks\Watch;
 
 /**
  * Drives the real game. Players are named by their seat, from 1 in turn order; a card by its type (`CARD_BANG`) or by
@@ -67,6 +68,7 @@ trait PlaysTheGame
         $this->placed = [];
         $this->sent = [];
         $this->h = new Harness(dirname(__DIR__, 3), 'Bga\\Games\\Bang');
+        Watch::over($this->h);
         // The choice of characters comes before any card is dealt: roles and characters can still change there
         $this->h->createTable(array_map($this->playerId(...), $seats), [OPTION_CHOOSE_CHARACTERS => CHARACTERS_CHOOSE] + $options, $seed);
         $this->h->arrange(function (Game $game) use ($seats, $roles, $characters, $everyCharacter): void {

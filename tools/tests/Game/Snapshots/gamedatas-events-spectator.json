@@ -1,0 +1,75 @@
+{
+    "cards": {
+        "*": {
+            "name": "string",
+            "text": "string",
+            "type": "int"
+        }
+    },
+    "deckCount": "int",
+    "discard": {
+        "|": "null",
+        "color": "string",
+        "id": "int",
+        "type": "int",
+        "value": "string"
+    },
+    "distances": {
+        "*": {
+            "*": "int"
+        }
+    },
+    "eventActive": {
+        "|": "null",
+        "colorOverride": "null|string",
+        "id": "string",
+        "type": "int"
+    },
+    "eventNext": {
+        "|": "null",
+        "colorOverride": "null|string",
+        "id": "string",
+        "type": "int"
+    },
+    "eventsDeckCount": "int",
+    "notAgreedToDisclaimer": {
+        "|": "null",
+        "*": "int"
+    },
+    "playerTurn": "int",
+    "players": {
+        "others": {
+            "*": {
+                "bullets": "int|null",
+                "character": "null|string",
+                "characterId": "int|null",
+                "color": "string",
+                "eliminated": "int",
+                "hand": "[]",
+                "handCount": "int",
+                "hp": "int|null",
+                "id": "int",
+                "inPlay": {
+                    "*": {
+                        "color": "string",
+                        "id": "int",
+                        "type": "int",
+                        "value": "string"
+                    }
+                },
+                "name": "string",
+                "no": "int",
+                "powers": {
+                    "|": "null",
+                    "*": "string"
+                },
+                "preferences": "[]",
+                "role": "int|null",
+                "score": "int",
+                "unconscious": "bool"
+            }
+        },
+        "own": "[]"
+    },
+    "roundNumber": "int"
+}

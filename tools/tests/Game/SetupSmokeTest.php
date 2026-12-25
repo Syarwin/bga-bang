@@ -7,6 +7,7 @@ use Bga\Games\Bang\Managers\Cards;
 use Bga\Games\Bang\Managers\Players;
 use Bga\Games\Bang\Managers\Rules;
 use BgaTools\Harness\Harness;
+use BgaTools\Tests\Game\Checks\Watch;
 use PHPUnit\Framework\TestCase;
 
 /** The real game, headless: setup for 4 players, then one BANG! taken and one dodged. */
@@ -27,6 +28,7 @@ final class SetupSmokeTest extends TestCase
     protected function setUp(): void
     {
         $this->h = new Harness(dirname(__DIR__, 3), 'Bga\\Games\\Bang');
+        Watch::over($this->h);
     }
 
     protected function tearDown(): void

@@ -67,3 +67,21 @@ An action without a method of its own goes through `actAs($seat, 'actFoo', [...]
 `tests/Game/PlaysWholeGames.php` adds `playToTheEnd()`: everybody rests, i.e. does the least the game lets them, until the game
 is over. In the base game that is never, so there `isShooting: true` makes them play their BANG! cards too. `rest()` is one such
 move. A new state where a player acts needs a line there. `RestingGameTest` does it for 4-7 players with every choice of events.
+
+## Checks after every request
+
+`tests/Game/Checks/Watch.php` hangs both on every table of `PlaysTheGame`; `ChecksTest` shows what each rule catches.
+
+- `Validate`: the table is consistent. The cards of the box, places, roles, life points, nothing left of the eliminated, the
+  Stack. A new table, global or rule of the game goes in there, a new state in its `STATES`.
+- `Payloads`: every notification has a type the client knows and an argument for each `${placeholder}`, and a request sends
+  less than BGA's 128 KB. A new type goes in its `GAME_TYPES`.
+
+A test that breaks the table on purpose sets `$this->h->afterRequest = null`.
+
+`GamedatasShapeTest` compares the keys and types of `getAllDatas()` with `tests/Game/Snapshots/*.json`, because pages opened
+before a deploy still read them. After a change on purpose, review the diff of:
+
+```bash
+UPDATE_SNAPSHOTS=1 composer test -- --filter GamedatasShapeTest
+```
