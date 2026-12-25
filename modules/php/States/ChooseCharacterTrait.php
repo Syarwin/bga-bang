@@ -18,7 +18,7 @@ trait ChooseCharacterTrait
       $charactersIds = $player->getBothCharacters();
       $characters[$player->getId()] = [
         'characters' => array_map(function ($characterId) {
-          return Players::getCharacter($characterId)->getUiData();
+          return Players::getCharacter($characterId)->getUiCharacterSpecificData();
         }, $charactersIds)
       ];
     }

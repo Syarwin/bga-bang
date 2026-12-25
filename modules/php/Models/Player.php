@@ -225,7 +225,7 @@ class Player extends \BANG\Helpers\DB_Manager
       'no' => $this->no,
       'name' => $this->getName(),
       'color' => $this->color,
-      'characterId' => $this->character,
+      'characterId' => $current || $this->isCharacterChosen() ? $this->character : null,
       'character' => $this->character_name,
       'score' => $this->score,
       'powers' => $this->text,

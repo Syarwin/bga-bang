@@ -393,7 +393,7 @@ define(['dojo', 'dojo/_base/declare', 'ebg/core/gamegui'], (dojo, declare) => {
 
     forEachPlayerWithCharacter(callback) {
       const playersWithCharacters = this.getPlayersWithHiddenRoles().filter((player) => {
-        return player.character !== null;
+        return !!player.character;
       });
       playersWithCharacters.forEach(callback);
     },

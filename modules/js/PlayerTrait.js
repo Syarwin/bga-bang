@@ -57,14 +57,18 @@ define(['dojo', 'dojo/_base/declare'], (dojo, declare) => {
       this._playerInitialized = true;
     },
 
+    formatPowers(powers) {
+      return '<p>' + powers.map((t) => _(t)).join('</p><p>') + '</p>';
+    },
+
     setupCharacter(player) {
       dojo.connect($('player-character-' + player.id), 'onclick', (evt) => {
         evt.preventDefault();
         evt.stopPropagation();
         this.onClickPlayer(player.id);
       });
-      player.powers = '<p>' + player.powers.map((t) => _(t)).join('</p><p>') + '</p>';
-      this.addTooltipHtml('player-character-' + player.id, this.format_block('jstpl_characterTooltip', player));
+      const powers = this.formatPowers(player.powers);
+      this.addTooltipHtml('player-character-' + player.id, this.format_block('jstpl_characterTooltip', {...player, powers}));
       dojo.place(this.format_block('jstpl_player_board_data', player), 'overall_player_board_' + player.id);
     },
 
@@ -290,7 +294,9 @@ define(['dojo', 'dojo/_base/declare'], (dojo, declare) => {
       });
 
       this.forEachPlayerWithCharacter((player) => {
-        dojo.place(this.format_block('jstpl_helpDialogCharacter', player), 'dialog-players');
+        const character = _(player.character);
+        const powers = this.formatPowers(player.powers);
+        dojo.place(this.format_block('jstpl_helpDialogCharacter', {...player, character, powers}), 'dialog-players');
       });
     },
 
