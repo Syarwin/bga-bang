@@ -106,7 +106,7 @@ class BrownCard extends AbstractCard
         if ($args['secondCardId']) {
           $card = Cards::get($args['secondCardId']);
           if (!in_array($card->getType(), $player->getBangCardTypes())) {
-            throw new \BgaVisibleSystemException('Incorrect card type to play with Bang: ' . $card->getType());
+            throw new \BgaVisibleSystemException('You cannot play this card with BANG!');
           }
           $card->discard();
           Notifications::discardedCard($player, $card);
