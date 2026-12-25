@@ -6,7 +6,6 @@ namespace BgaTools\Tests\Game;
 use Bga\GameFramework\UserException;
 use Bga\GameFramework\VisibleSystemException;
 use Bga\Games\Bang\Core\Globals;
-use Bga\Games\Bang\Managers\Cards;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -1049,12 +1048,6 @@ final class OfferedChoiceTest extends TestCase
         $this->endTurn(1);
         $this->assertState('bloodBrothers', seat: 2);
         $this->assertHp(2, 4);
-    }
-
-    /** @return list<int> */
-    private function selection(): array
-    {
-        return $this->h->read(fn() => array_values(Cards::getSelection()->getIds()));
     }
 
     /** @param list<list<int>> $choices */

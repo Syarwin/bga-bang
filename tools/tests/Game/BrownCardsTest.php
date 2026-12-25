@@ -4,7 +4,6 @@ declare(strict_types=1);
 namespace BgaTools\Tests\Game;
 
 use Bga\GameFramework\VisibleSystemException;
-use Bga\Games\Bang\Managers\Cards;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -508,11 +507,5 @@ final class BrownCardsTest extends TestCase
     private function preferGeneralStore(int $seat, int $value): void
     {
         $this->actAs($seat, 'actChangePref', ['pref' => OPTION_GENERAL_STORE_LAST_CARD, 'value' => $value, 'silent' => true]);
-    }
-
-    /** @return list<int> */
-    private function selection(): array
-    {
-        return $this->h->read(fn() => array_values(Cards::getSelection()->getIds()));
     }
 }

@@ -372,6 +372,12 @@ trait PlaysTheGame
         return $this->h->read(fn() => array_values(Cards::getInLocation(LOCATION_DISCARD)->getIds()));
     }
 
+    /** @return list<int> */
+    protected function selection(): array
+    {
+        return $this->h->read(fn() => array_values(Cards::getSelection()->getIds()));
+    }
+
     // ── Asserting ────────────────────────────────────────────────────────────
 
     protected function assertState(string $name, ?int $seat = null): void
