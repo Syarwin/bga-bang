@@ -63,3 +63,7 @@ $this->assertState('playCard', seat: 1);
 
 `event(CARD_HANGOVER)` makes a card the active event for the current turn too, but doesn't play what it does when revealed.
 An action without a method of its own goes through `actAs($seat, 'actFoo', [...])`.
+
+`tests/Game/PlaysWholeGames.php` adds `playToTheEnd()`: everybody rests, i.e. does the least the game lets them, until the game
+is over. In the base game that is never, so there `isShooting: true` makes them play their BANG! cards too. `rest()` is one such
+move. A new state where a player acts needs a line there. `RestingGameTest` does it for 4-7 players with every choice of events.

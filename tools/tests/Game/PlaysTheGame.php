@@ -284,6 +284,11 @@ trait PlaysTheGame
         $this->actAs($seat, 'actEndTurn');
     }
 
+    protected function discardExcess(int $seat, int ...$ids): void
+    {
+        $this->actAs($seat, 'actDiscardExcess', ['cards' => implode(';', $ids)]);
+    }
+
     /** @param array<string, mixed> $args */
     protected function actAs(int $seat, string $action, array $args = []): void
     {
