@@ -33,7 +33,7 @@ trait DiscardBlueCardTrait
 
   public function actDiscardBlue($cardId)
   {
-    self::checkAction('actDiscardBlue');
+    $this->checkAction('actDiscardBlue');
 
     $cardIds = array_map(function ($card) {
       return $card->getId();

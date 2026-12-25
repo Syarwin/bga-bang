@@ -276,7 +276,7 @@ class Player extends \BANG\Helpers\DB_Manager
     $unconsciousStatus = $eliminate ? ', `player_unconscious` = 1' : '';
     $newHP = $eliminate && $this->hp < 0 ? 0 : $this->hp;
     $newHP = is_null($newHP) ? 0 : $newHP; // Sometimes when $this->hp is null, it was causing an infinite loop
-    self::DbQuery("UPDATE player SET `player_hp` = {$newHP}{$unconsciousStatus} WHERE `player_id` = {$this->id}");
+    bang::get()->DbQuery("UPDATE player SET `player_hp` = {$newHP}{$unconsciousStatus} WHERE `player_id` = {$this->id}");
   }
 
   /*************************
@@ -713,7 +713,7 @@ class Player extends \BANG\Helpers\DB_Manager
 
     // Sort cards to make sure dynamite gets handled before jail
     usort($equipment, function ($a, $b) {
-      return $a->getType() > $b->getType();
+      return $a->getType() <=> $b->getType();
     });
 
     foreach ($equipment as $card) {
@@ -1020,7 +1020,7 @@ class Player extends \BANG\Helpers\DB_Manager
   public function swapCharactersIfNeeded($chosenCharacterId)
   {
     if (!in_array($chosenCharacterId, [$this->character, $this->altCharacter])) {
-      throw new \BgaVisibleSystemException("Character id ${chosenCharacterId} is not in the list of possible characters to choose. Please report a bug.");
+      throw new \BgaVisibleSystemException("Character id {$chosenCharacterId} is not in the list of possible characters to choose. Please report a bug.");
     }
 
     if ($this->altCharacter === $chosenCharacterId) {

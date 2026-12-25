@@ -110,11 +110,6 @@ class AbstractCard implements \JsonSerializable
     return $this->copies;
   }
 
-  public function getCopy()
-  {
-    return $this->copy;
-  }
-
   public function getColor()
   {
     return null; // Will be overwrite by Blue/Brown class

@@ -10,7 +10,7 @@ class Log extends \APP_DbObject
 {
   public static function getCurrentTurn()
   {
-    $turns = self::getObjectListFromDb("SELECT turn FROM log WHERE `action` = 'startTurn' ORDER BY log_id DESC");
+    $turns = bang::get()->getObjectListFromDB("SELECT turn FROM log WHERE `action` = 'startTurn' ORDER BY log_id DESC");
     return empty($turns) ? 0 : (int) $turns[0]['turn'];
   }
 
@@ -34,7 +34,7 @@ class Log extends \APP_DbObject
     $turn = self::getCurrentTurn() + ($action == 'startTurn' ? 1 : 0);
     $actionArgs = json_encode($args);
 
-    self::DbQuery(
+    bang::get()->DbQuery(
       "INSERT INTO log (`turn`, `player_id`, `card_id`, `action`, `action_arg`) VALUES ('$turn', '$playerId', '$cardId', '$action', '$actionArgs')"
     );
   }
@@ -74,7 +74,7 @@ class Log extends \APP_DbObject
     $player = is_null($pId) ? '' : "AND `player_id` = '$pId'";
     $offset = $offset ?? 0;
     $actionsNames = "'" . implode("','", $actions) . "'";
-    return self::getObjectListFromDb(
+    return bang::get()->getObjectListFromDB(
       "SELECT * FROM log WHERE `action` IN ($actionsNames) $player AND `turn` = (SELECT turn FROM log WHERE `action` = 'startTurn' ORDER BY log_id DESC LIMIT 1) - $offset ORDER BY log_id DESC"
     );
   }
@@ -88,7 +88,7 @@ class Log extends \APP_DbObject
   public static function getActionsAfter($action, $lastAction)
   {
     $sql = "SELECT action_arg FROM log WHERE action='$action' AND log_id > (SELECT IFNULL(MAX(log_id), 0) FROM log WHERE action='$lastAction')";
-    $res = self::getObjectListFromDB($sql);
+    $res = bang::get()->getObjectListFromDB($sql);
     return array_values(
       array_map(function ($row) {
         return json_decode($row['action_arg'], true);
@@ -98,13 +98,13 @@ class Log extends \APP_DbObject
 
   public static function getPlayerTurn()
   {
-    $turn = self::getObjectFromDb("SELECT * FROM log WHERE `action` = 'startTurn' ORDER BY log_id DESC LIMIT 1");
+    $turn = bang::get()->getObjectFromDB("SELECT * FROM log WHERE `action` = 'startTurn' ORDER BY log_id DESC LIMIT 1");
     return is_null($turn) ? null : $turn['player_id'];
   }
 
   public static function getCurrentCard()
   {
-    $action = self::getObjectFromDb(
+    $action = bang::get()->getObjectFromDB(
       "SELECT * FROM log WHERE `action` = 'cardPlayed' AND `turn` = (SELECT turn FROM log WHERE `action` = 'startTurn' ORDER BY log_id DESC LIMIT 1) ORDER BY log_id DESC LIMIT 1"
     );
     return is_null($action) ? null : $action['card_id'];

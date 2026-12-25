@@ -30,8 +30,7 @@ $swdNamespaceAutoload = function ($class) {
 };
 spl_autoload_register($swdNamespaceAutoload, true, true);
 
-require_once APP_GAMEMODULE_PATH . 'module/table/table.game.php';
-
+use Bga\GameFramework\Table;
 use BANG\Core\Globals;
 use BANG\Core\Log;
 use BANG\Helpers\GameOptions;
@@ -71,7 +70,7 @@ class bang extends Table
     parent::__construct();
     self::$instance = $this;
     $this->bSelectGlobalsForUpdate = true;
-    self::initGameStateLabels([
+    $this->initGameStateLabels([
       'optionCharacters' => OPTION_CHOOSE_CHARACTERS,
       'optionExpansions' => OPTION_EXPANSIONS,
       'optionHighNoon' => OPTION_HIGH_NOON_EXPANSION,
@@ -120,7 +119,7 @@ class bang extends Table
    */
   protected function getAllDatas()
   {
-    $pId = self::getCurrentPlayerId();
+    $pId = $this->getCurrentPlayerId();
     $result = [];
     $cards = Cards::getUIData();
     if (GameOptions::isEvents()) {
@@ -151,12 +150,12 @@ class bang extends Table
    */
   public function getGameProgression()
   {
-    $someCharactersNeedToBeChosen = !empty(self::getObjectListFromDb('SELECT `player_character_chosen` FROM `player` WHERE `player_character_chosen` = 0'));
+    $someCharactersNeedToBeChosen = !empty($this->getObjectListFromDB('SELECT `player_character_chosen` FROM `player` WHERE `player_character_chosen` = 0'));
     if ($someCharactersNeedToBeChosen) {
       return 0;
     } else {
-      $bulletsSum = (int)self::getUniqueValueFromDb('SELECT SUM(player_bullets) FROM player');
-      $currentHpSum = (int)self::getUniqueValueFromDb('SELECT SUM(player_hp) FROM player');
+      $bulletsSum = (int)$this->getUniqueValueFromDB('SELECT SUM(player_bullets) FROM player');
+      $currentHpSum = (int)$this->getUniqueValueFromDB('SELECT SUM(player_hp) FROM player');
       $lostBullets = $bulletsSum - $currentHpSum;
       return $lostBullets / $bulletsSum * 100;
     }

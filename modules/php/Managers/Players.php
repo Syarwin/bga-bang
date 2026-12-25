@@ -260,7 +260,7 @@ class Players extends \BANG\Helpers\DB_Manager
 
   private static function getSheriffId()
   {
-    return self::getUniqueValueFromDB('SELECT player_id FROM player WHERE player_role = ' . SHERIFF);
+    return self::getGame()->getUniqueValueFromDB('SELECT player_id FROM player WHERE player_role = ' . SHERIFF);
   }
 
   public static function getSheriff()
@@ -274,7 +274,7 @@ class Players extends \BANG\Helpers\DB_Manager
   public static function getPlayerPositions()
   {
     return array_flip(
-      self::getObjectListFromDB("SELECT player_id from player WHERE player_eliminated = 0 AND player_unconscious != 1 ORDER BY player_no", true)
+      self::getGame()->getObjectListFromDB("SELECT player_id from player WHERE player_eliminated = 0 AND player_unconscious != 1 ORDER BY player_no", true)
     );
   }
 
@@ -303,7 +303,7 @@ class Players extends \BANG\Helpers\DB_Manager
     }
     $orderByPlayer = $player ? "player_no < {$player->getNo()}, " : '';
     $includeGhostsSqlString = $includeGhosts ? '' : ' AND `player_unconscious` != 1';
-    $playerIds = self::getObjectListFromDB(
+    $playerIds = self::getGame()->getObjectListFromDB(
       "SELECT player_id FROM player WHERE player_eliminated = 0{$includeGhostsSqlString}{$and} ORDER BY {$orderByPlayer}player_no",
       true
     );

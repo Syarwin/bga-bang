@@ -37,7 +37,7 @@ trait SelectCardTrait
 
   public function actSelect($ids)
   {
-    self::checkAction('actSelect');
+    $this->checkAction('actSelect');
     $selectionIds = Cards::getSelection()->getIds();
     foreach ($ids as $id) {
       if (!in_array((int) $id, $selectionIds)) {

@@ -35,7 +35,7 @@ trait PlayCardTrait
 
   public function actPlayCard($cardId, $args)
   {
-    self::checkAction('actPlayCard');
+    $this->checkAction('actPlayCard');
     $cardIds = array_map(function ($card) {
       return $card['id'];
     }, $this->argPlayCards()['_private']['active']['cards']);
@@ -53,7 +53,7 @@ trait PlayCardTrait
     $card = Cards::get($cardId);
     $this->checkForMustPlayCard($card, $player);
     $player->playCard($card, $args);
-    self::giveExtraTime($player->getId());
+    $this->giveExtraTime($player->getId());
 
     Stack::finishState();
   }

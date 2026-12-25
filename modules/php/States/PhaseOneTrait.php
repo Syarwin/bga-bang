@@ -28,15 +28,15 @@ trait PhaseOneTrait
     if ($eventCard && $eventCard->getEffect() === EFFECT_ENDOFPHASEONE) {
       $eventCard->resolveEffect($player);
     }
-    Stack::insertOnTop(self::phaseOneAtom($player, RULE_PHASE_ONE_CARDS_DRAW_END));
+    Stack::insertOnTop($this->phaseOneAtom($player, RULE_PHASE_ONE_CARDS_DRAW_END));
     if (Rules::isPhaseOneEventSpecialDraw()) {
-      Stack::insertOnTop(self::phaseOneAtom($player, RULE_PHASE_ONE_EVENT_SPECIAL_DRAW));
+      Stack::insertOnTop($this->phaseOneAtom($player, RULE_PHASE_ONE_EVENT_SPECIAL_DRAW));
     }
     if (Rules::isPhaseOnePlayerSpecialDraw()) {
-      Stack::insertOnTop(self::phaseOneAtom($player, RULE_PHASE_ONE_PLAYER_ABILITY_DRAW,
+      Stack::insertOnTop($this->phaseOneAtom($player, RULE_PHASE_ONE_PLAYER_ABILITY_DRAW,
         ['storeResult' => Rules::isPhaseOneEventSpecialDraw()]));
     }
-    Stack::insertOnTop(self::phaseOneAtom($player, RULE_PHASE_ONE_CARDS_DRAW_BEGINNING));
+    Stack::insertOnTop($this->phaseOneAtom($player, RULE_PHASE_ONE_CARDS_DRAW_BEGINNING));
     Stack::finishState();
   }
 

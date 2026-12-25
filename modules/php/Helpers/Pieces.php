@@ -141,7 +141,7 @@ class Pieces extends DB_Manager
     }
 
     $extra = $like ? '%' : '';
-    if (preg_match("/^[A-Za-z0-9${extra}-][A-Za-z_0-9${extra}-]*$/", $location) == 0) {
+    if (preg_match("/^[A-Za-z0-9{$extra}-][A-Za-z_0-9{$extra}-]*$/", $location) == 0) {
       throw new \BgaVisibleSystemException(
         "Class Pieces: location must be alphanum and underscore non empty string '$location'"
       );
@@ -158,7 +158,7 @@ class Pieces extends DB_Manager
     }
 
     $extra = $like ? '%' : '';
-    if (preg_match("/^[A-Za-z_0-9${extra}]+$/", $id) == 0) {
+    if (preg_match("/^[A-Za-z_0-9{$extra}]+$/", $id) == 0) {
       throw new \BgaVisibleSystemException("Class Pieces: id must be alphanum and underscore non empty string '$id'");
     }
   }

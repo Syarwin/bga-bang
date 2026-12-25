@@ -142,9 +142,8 @@ class BrownCard extends AbstractCard
         if ($this->effect['impacts'] == ALL) {
           $targets = Players::getLivingPlayers();
         } else {
-          // TODO: Players::getPlayer() does not exist however code works on production correctly. Investigate and delete this possibility if never used
           $targets[] =
-            !isset($args['player']) || is_null($args['player']) ? $player : Players::getPlayer($args['player']);
+            !isset($args['player']) || is_null($args['player']) ? $player : Players::get($args['player']);
         }
 
         foreach ($targets as $target) {

@@ -17,7 +17,7 @@ trait HardLiquorTrait
 
   public function actHardLiquorGainHP()
   {
-    self::checkAction('actHardLiquorGainHP');
+    $this->checkAction('actHardLiquorGainHP');
     Players::getActive()->gainLife();
     Rules::amendRules([RULE_PHASE_ONE_CARDS_DRAW_BEGINNING => 0]);
     Stack::finishState();
@@ -25,7 +25,7 @@ trait HardLiquorTrait
 
   public function actDeclineHardLiquor()
   {
-    self::checkAction('actDeclineHardLiquor');
+    $this->checkAction('actDeclineHardLiquor');
     Rules::amendRules(Players::getActive()->getPhaseOneRules(2));
     Stack::finishState();
   }

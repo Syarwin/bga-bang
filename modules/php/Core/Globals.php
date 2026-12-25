@@ -113,7 +113,7 @@ class Globals extends \BANG\Helpers\DB_Manager
         return self::$setter(self::$getter() + (empty($args) ? 1 : $args[0]));
       }
     }
-    return undefined;
+    throw new \InvalidArgumentException("Globals::{$method}() doesn't exist");
   }
 
   public static function enabledStackLogger()

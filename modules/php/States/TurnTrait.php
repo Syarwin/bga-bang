@@ -50,7 +50,7 @@ trait TurnTrait
       return;
     }
 
-    self::giveExtraTime($pId);
+    $this->giveExtraTime($pId);
     $this->gamestate->nextState('start');
   }
 
@@ -107,7 +107,7 @@ trait TurnTrait
    ****************************************/
   public function actEndTurn()
   {
-    self::checkAction('actEndTurn');
+    $this->checkAction('actEndTurn');
     if (Globals::getIsMustPlayCard()) {
       throw new \BgaUserException(bang::get()->totranslate('You must play the highlighted card before ending your turn'));
     }
@@ -137,7 +137,7 @@ trait TurnTrait
 
   public function actCancelEndTurn()
   {
-    self::checkAction('actCancelEndTurn');
+    $this->checkAction('actCancelEndTurn');
     Stack::suspendCtx();
     Stack::insertOnTop(Stack::newAtom(ST_PLAY_CARD, [
       'pId' => Players::getActiveId(),
@@ -148,7 +148,7 @@ trait TurnTrait
 
   public function actDiscardExcess($cardIds)
   {
-    self::checkAction('actDiscardExcess');
+    $this->checkAction('actDiscardExcess');
     $player = Players::getActive();
     $cardIds = $this->ownCardIds($cardIds, $player);
     $destination = Rules::getDrawOrDiscardCardsLocation(LOCATION_DISCARD);

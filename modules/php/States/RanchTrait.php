@@ -23,7 +23,7 @@ trait RanchTrait
    */
   public function actDiscardCardsRanch($cardIds)
   {
-    self::checkAction('actDiscardCardsRanch');
+    $this->checkAction('actDiscardCardsRanch');
     $currentPlayer = Players::getCurrent();
     $cardIds = $this->ownCardIds($cardIds, $currentPlayer);
     Cards::discardMany($cardIds);
@@ -34,7 +34,7 @@ trait RanchTrait
 
   public function actIgnoreRanch()
   {
-    self::checkAction('actIgnoreRanch');
+    $this->checkAction('actIgnoreRanch');
     Stack::finishState();
   }
 

@@ -23,7 +23,7 @@ trait PeyoteTrait
    */
   public function actPeyoteGuess($guessedRed)
   {
-    self::checkAction('actPeyoteGuess');
+    $this->checkAction('actPeyoteGuess');
     $flipped = Cards::drawForLocation(LOCATION_FLIPPED, 1)->first();
     $src = EventCards::getActive();
     $player = Players::getCurrent();

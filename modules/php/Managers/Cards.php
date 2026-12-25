@@ -2,6 +2,7 @@
 namespace BANG\Managers;
 use BANG\Helpers\Utils;
 use BANG\Core\Notifications;
+use bang;
 
 /*
  * Cards: all utility functions concerning cards are here
@@ -229,15 +230,15 @@ class Cards extends \BANG\Helpers\Pieces
   {
     //$cards = self::getDeck()->getCardsOfType($type);
     if ($playerOffset > 0) {
-      $no = self::getUniqueValueFromDB("SELECT player_no FROM player WHERE player_id=$player");
-      $count = self::getUniqueValueFromDB('SELECT COUNT(*) FROM player');
+      $no = bang::get()->getUniqueValueFromDB("SELECT player_no FROM player WHERE player_id=$player");
+      $count = bang::get()->getUniqueValueFromDB('SELECT COUNT(*) FROM player');
       $no += $playerOffset;
       if ($no > $count) {
         $no -= $count;
       }
-      $player = self::getUniqueValueFromDB("SELECT player_id FROM player WHERE player_no=$no");
+      $player = bang::get()->getUniqueValueFromDB("SELECT player_id FROM player WHERE player_no=$no");
     }
-    $cards = self::getObjectListFromDB("SELECT card_id FROM card WHERE type=$type AND card_location='deck'", true);
+    $cards = bang::get()->getObjectListFromDB("SELECT card_id FROM card WHERE type=$type AND card_location='deck'", true);
     self::move($cards[0], [LOCATION_HAND, $player]);
   }
 }

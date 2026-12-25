@@ -77,7 +77,7 @@ trait ReactTrait
 
   public function useAbility($args)
   {
-    self::checkAction('actUseAbility');
+    $this->checkAction('actUseAbility');
     $player = Players::getCurrent();
     switch ($player->getCharacter()) {
       case JOURDONNAIS:

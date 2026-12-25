@@ -19,8 +19,6 @@ class LuckyDuke extends \BANG\Models\Player
     ];
     $this->bullets = 4;
     parent::__construct($row);
-
-    $this->selectedCard = null;
   }
 
   public function flip($src, $missedNeeded = null)

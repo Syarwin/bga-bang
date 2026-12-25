@@ -51,7 +51,7 @@ trait BloodBrothersTrait
    */
   public function actReactBloodBrothers($playerId = null)
   {
-    self::checkAction('actReactBloodBrothers');
+    $this->checkAction('actReactBloodBrothers');
     if ($playerId) {
       Players::getActive()->loseLife();
       Players::get($playerId)->gainLife();
