@@ -27,7 +27,7 @@ class SuzyLafayette extends \Bga\Games\Bang\Models\Player
     }
   }
 
-  public function useAbility()
+  public function useAbility($args = null)
   {
     if ($this->getHand()->count() == 0) {
       $this->drawCards(1);

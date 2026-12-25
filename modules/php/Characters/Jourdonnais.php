@@ -32,7 +32,7 @@ class Jourdonnais extends \Bga\Games\Bang\Models\Player
     return $res;
   }
 
-  public function useAbility()
+  public function useAbility($args = null)
   {
     Cards::drawForLocation(LOCATION_FLIPPED, 1);
     Stack::suspendCtx();

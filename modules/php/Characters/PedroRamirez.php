@@ -39,7 +39,7 @@ class PedroRamirez extends \Bga\Games\Bang\Models\Player
     return ['options' => $options];
   }
 
-  public function useAbility($args)
+  public function useAbility($args = null)
   {
     if ($args['selected'] === LOCATION_DECK) {
       $cards = Cards::deal($this->id, 1);

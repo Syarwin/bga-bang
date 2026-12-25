@@ -104,18 +104,27 @@ trait ReactTrait
 
   public function actUseAbility(string $cards = ''): void
   {
-    $player = Players::getCurrent();
-    switch ($player->getCharacter()) {
-      case JOURDONNAIS:
-        $player->useAbility();
-        break;
-      case SID_KETCHUM:
-        $player->useAbility($this->ownCardIds($this->parseIds($cards), $player));
-        break;
-      default:
-        throw new \Bga\GameFramework\VisibleSystemException('You cannot use this ability!');
+    $player = Players::getActive();
+    $this->checkOffered([$player->getCharacter()], [$this->offeredOptions()['character'] ?? '']);
+    if ($player->getCharacter() === SID_KETCHUM) {
+      $ids = $this->parseIds($cards);
+      $this->checkOffered($ids, $player->getHand()->getIds(), 2, 2);
+      $player->useAbility($ids);
+    } else {
+      $player->useAbility();
     }
     Stack::finishState();
+  }
+
+  private function offeredOptions(): array
+  {
+    $args = match ($this->gamestate->getCurrentMainStateId()) {
+      ST_PLAY_CARD => $this->argPlayCards(),
+      ST_REACT => $this->argReact(),
+      ST_REACT_BEER => $this->argReactBeer(),
+      default => [],
+    };
+    return $args['_private']['active'] ?? [];
   }
 
   public function actPassEndRussianRoulette(): void

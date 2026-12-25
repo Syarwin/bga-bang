@@ -6,6 +6,7 @@ namespace BgaTools\Tests\Game;
 use Bga\GameFramework\UserException;
 use Bga\GameFramework\VisibleSystemException;
 use Bga\Games\Bang\Core\Globals;
+use Bga\Games\Bang\Managers\Cards;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -607,6 +608,180 @@ final class OfferedChoiceTest extends TestCase
         $this->assertPlayRefused(fn() => $this->play(1, $bang, targetCard: $scope));
     }
 
+    // ── actUseAbility ────────────────────────────────────────────────────────
+
+    public function testSidKetchumDiscardsTwoCardsInHisTurn(): void
+    {
+        $this->myTurn(SID_KETCHUM);
+        $this->hp(1, 2);
+        $ids = $this->give(1, CARD_MISSED, CARD_BANG, CARD_BEER);
+
+        $this->useAbility(1, $ids[0], $ids[1]);
+
+        $this->assertHp(1, 3);
+        $this->assertHand(1, CARD_BEER);
+        $this->assertState('playCard', seat: 1);
+    }
+
+    public function testSidKetchumDiscardsExactlyTwoCardsOfHisOwnHand(): void
+    {
+        $this->myTurn(SID_KETCHUM);
+        $this->hp(1, 2);
+        [$first, $second, $third] = $this->give(1, CARD_MISSED, CARD_BANG, CARD_BEER);
+        [$inPlay] = $this->inPlay(1, CARD_SCOPE);
+        [$foreign] = $this->give(2, CARD_MISSED);
+
+        foreach ([[], [$first], [$first, $first], [$first, $second, $third], [$first, $inPlay], [$first, $foreign]] as $ids) {
+            $this->assertAbilityRefused(1, ...$ids);
+        }
+    }
+
+    public function testSidKetchumWithOneCardHasNoAbility(): void
+    {
+        $this->myTurn(SID_KETCHUM);
+        [$id] = $this->give(1, CARD_MISSED);
+
+        $this->assertAbilityRefused(1, $id, $id);
+    }
+
+    public function testSidKetchumHasNoAbilityWhileReacting(): void
+    {
+        $this->attack(CARD_BANG, target: SID_KETCHUM);
+        $ids = $this->give(2, CARD_BEER, CARD_BEER);
+
+        $this->assertAbilityRefused(2, ...$ids);
+    }
+
+    #[DataProvider('attacksABarrelAnswers')]
+    public function testJourdonnaisDrawsAgainstAnAttack(int $attack, string $flipped, bool $isMissed): void
+    {
+        $this->attack($attack, target: JOURDONNAIS);
+        $this->give(2, CARD_BEER);
+        $hp = $this->player(2, fn($player) => $player->getHp());
+        $this->stackDeck([$flipped]);
+
+        $this->useAbility(2);
+
+        $this->assertLog($isMissed ? 'Jourdonnais effect was successful' : 'Jourdonnais effect failed');
+        if (!$isMissed) {
+            $this->assertState('react', seat: 2);
+            $this->assertAbilityRefused(2);
+        }
+        $this->assertHp(2, $hp);
+    }
+
+    public static function attacksABarrelAnswers(): array
+    {
+        return [
+            'BANG!, a Heart' => [CARD_BANG, 'QH', true],
+            'BANG!, no Heart' => [CARD_BANG, '2S', false],
+            'Gatling, a Heart' => [CARD_GATLING, 'QH', true],
+        ];
+    }
+
+    public function testJourdonnaisDrawsAfterAMissedAgainstSlabTheKiller(): void
+    {
+        $this->attack(CARD_BANG, SLAB_THE_KILLER, JOURDONNAIS);
+        [$missed] = $this->give(2, CARD_MISSED, CARD_BEER);
+        $this->react(2, $missed);
+        $this->stackDeck(['QH']);
+
+        $this->useAbility(2);
+
+        $this->assertState('playCard', seat: 1);
+    }
+
+    #[DataProvider('attacksABarrelDoesNotAnswer')]
+    public function testJourdonnaisDoesNotDrawInADuelOrAgainstIndians(int $attack): void
+    {
+        $this->attack($attack, target: JOURDONNAIS);
+        $this->give(2, CARD_BANG);
+
+        $this->assertAbilityRefused(2);
+    }
+
+    public static function attacksABarrelDoesNotAnswer(): array
+    {
+        return ['Duel' => [CARD_DUEL], 'Indians!' => [CARD_INDIANS]];
+    }
+
+    public function testADyingJourdonnaisDoesNotDraw(): void
+    {
+        $this->shootDown(JOURDONNAIS, CARD_BEER);
+
+        $this->assertAbilityRefused(2);
+    }
+
+    /** Kit Carlson would put any card, from anybody's hand, on top of the deck. */
+    #[DataProvider('charactersWithoutAnAbilityToUse')]
+    public function testOtherCharactersHaveNoAbilityToUse(int $character): void
+    {
+        $this->newGame(characters: [1 => $character]);
+        if ($character === KIT_CARLSON) {
+            $selection = $this->h->read(fn() => array_values(Cards::getSelection()->getIds()));
+            $this->select(1, $selection[0], $selection[1]);
+        }
+        $this->assertState('playCard', seat: 1);
+        [$foreign] = $this->give(2, CARD_MISSED);
+
+        $this->assertAbilityRefused(1, $foreign);
+    }
+
+    public static function charactersWithoutAnAbilityToUse(): array
+    {
+        return ['Kit Carlson' => [KIT_CARLSON], 'Willy the Kid' => [WILLY_THE_KID]];
+    }
+
+    // ── actDraw ──────────────────────────────────────────────────────────────
+
+    #[DataProvider('placesJesseJonesDrawsFrom')]
+    public function testJesseJonesDraws(?int $seat): void
+    {
+        $this->newGame(characters: [1 => JESSE_JONES]);
+        $this->assertState('drawCard', seat: 1);
+
+        $this->draw(1, $seat === null ? LOCATION_DECK : $this->playerId($seat));
+
+        $this->assertState('playCard', seat: 1);
+    }
+
+    public static function placesJesseJonesDrawsFrom(): array
+    {
+        return ['the deck' => [null], 'a hand' => [3]];
+    }
+
+    public function testJesseJonesDrawsOnlyWhereOffered(): void
+    {
+        $this->newGame(characters: [1 => JESSE_JONES]);
+        $this->emptyHand(2);
+
+        foreach ([$this->playerId(1), $this->playerId(2), 9999, LOCATION_DISCARD, LOCATION_HAND] as $selected) {
+            $this->assertDrawRefused(1, $selected);
+        }
+    }
+
+    #[DataProvider('pilesPedroRamirezDrawsFrom')]
+    public function testPedroRamirezDraws(string $pile): void
+    {
+        $this->pedrosTurn();
+
+        $this->draw(2, $pile);
+
+        $this->assertState('playCard', seat: 2);
+    }
+
+    public static function pilesPedroRamirezDrawsFrom(): array
+    {
+        return ['the deck' => [LOCATION_DECK], 'the discard pile' => [LOCATION_DISCARD]];
+    }
+
+    public function testPedroRamirezDrawsFromNobodysHand(): void
+    {
+        $this->pedrosTurn();
+
+        $this->assertDrawRefused(2, $this->playerId(1));
+    }
+
     // ── Helpers ──────────────────────────────────────────────────────────────
 
     /** Seat 1, the Sheriff, may play cards; every hand is empty. */
@@ -644,6 +819,34 @@ final class OfferedChoiceTest extends TestCase
         $this->actAs(1, 'actPlayCard', [
             'id' => $id, 'player' => $this->playerId($target), 'optionType' => 'inPlay', 'optionArg' => $targetCard,
         ]);
+    }
+
+    private function draw(int $seat, int|string $selected): void
+    {
+        $this->actAs($seat, 'actDraw', ['selected' => (string) $selected]);
+    }
+
+    private function pedrosTurn(): void
+    {
+        $this->newGame(characters: [2 => PEDRO_RAMIREZ]);
+        $this->emptyHand(1);
+        $this->endTurn(1);
+        $this->assertState('drawCard', seat: 2);
+    }
+
+    private function assertDrawRefused(int $seat, int|string $selected): void
+    {
+        $before = [$this->state(), array_map($this->hand(...), range(1, 4))];
+        $this->assertRefused(fn() => $this->draw($seat, $selected), VisibleSystemException::class);
+        $this->assertSame($before, [$this->state(), array_map($this->hand(...), range(1, 4))]);
+    }
+
+    private function assertAbilityRefused(int $seat, int ...$ids): void
+    {
+        $table = fn(): array => [$this->state(), array_map($this->hand(...), range(1, 4)), array_map($this->cardsInPlay(...), range(1, 4))];
+        $before = $table();
+        $this->assertRefused(fn() => $this->useAbility($seat, ...$ids), VisibleSystemException::class);
+        $this->assertSame($before, $table());
     }
 
     /** @param class-string<\Throwable> $exception */

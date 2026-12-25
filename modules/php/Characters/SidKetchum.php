@@ -34,7 +34,7 @@ class SidKetchum extends \Bga\Games\Bang\Models\Player
     return $this->addAbility(parent::getBeerOptions());
   }
 
-  public function useAbility($args)
+  public function useAbility($args = null)
   {
     Notifications::tell(
       clienttranslate('${player_name} uses the ability of Sid Ketchum by discarding 2 cards to regain 1 life point'),

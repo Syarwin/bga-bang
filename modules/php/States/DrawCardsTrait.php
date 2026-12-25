@@ -22,6 +22,7 @@ trait DrawCardsTrait
 
   public function actDraw(#[StringParam(alphanum: true)] string $selected): void
   {
+    $this->checkOffered([$selected], $this->argDrawCard()['_private']['active']['options']);
     Players::getActive()->useAbility(['selected' => $selected]);
     Stack::finishState();
   }

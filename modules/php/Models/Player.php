@@ -836,6 +836,11 @@ class Player extends \Bga\Games\Bang\Helpers\DB_Manager
     return Stack::newAtom(ST_REACT, $data);
   }
 
+  public function useAbility($args = null)
+  {
+    throw new \Bga\GameFramework\VisibleSystemException('You cannot use this ability!');
+  }
+
   /**
    * react: whenever a player react by passing or playing a card
    */

@@ -51,7 +51,7 @@ class ElGringo extends \Bga\Games\Bang\Models\Player
     }
   }
 
-  public function useAbility($ctx)
+  public function useAbility($ctx = null)
   {
     $attacker = Players::get(Rules::getCurrentPlayerId());
     for ($i = 0; $i < $ctx['amount']; $i++) {

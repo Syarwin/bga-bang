@@ -36,7 +36,7 @@ class KitCarlson extends \Bga\Games\Bang\Models\Player
     $this->prepareSelection($this, [$this->id], true, $amountToDraw);
   }
 
-  public function useAbility($args)
+  public function useAbility($args = null)
   {
     $location = Rules::getDrawOrDiscardCardsLocation(LOCATION_DECK);
 

@@ -42,7 +42,7 @@ class JesseJones extends \Bga\Games\Bang\Models\Player
     return ['options' => $options];
   }
 
-  public function useAbility($args)
+  public function useAbility($args = null)
   {
     if (in_array($args['selected'], [LOCATION_DECK, LOCATION_DISCARD])) {
       $location = Rules::getDrawOrDiscardCardsLocation(LOCATION_DECK);
@@ -50,8 +50,6 @@ class JesseJones extends \Bga\Games\Bang\Models\Player
       Notifications::drawCards($this, $cards, $location === LOCATION_DISCARD, $location);
       $card = $cards->first();
     } else {
-      // TODO : add sanity check
-
       // Stole the first card
       $victim = Players::get($args['selected']);
       $card = $victim->getRandomCardInHand();
