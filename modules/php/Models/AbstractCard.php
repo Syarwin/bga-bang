@@ -62,7 +62,7 @@ class AbstractCard implements \JsonSerializable
   /*
    * jsonSerialize: used in frontend to manipulate cards
    */
-  public function jsonSerialize()
+  public function jsonSerialize(): mixed
   {
     return [
       'id' => $this->id,

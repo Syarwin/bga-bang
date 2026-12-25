@@ -421,7 +421,7 @@ class Collection extends \ArrayObject
     return in_array($value, $this->toArray());
   }
 
-  public function count()
+  public function count(): int
   {
     return count($this->getArrayCopy());
   }

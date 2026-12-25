@@ -1,0 +1,481 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Access to an undefined property bang\:\:\$bSelectGlobalsForUpdate\.$#'
+			identifier: property.notFound
+			count: 1
+			path: bang.game.php
+
+		-
+			message: '#^Call to an undefined method BANG\\Models\\Player\:\:argDrawCard\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: bang.game.php
+
+		-
+			message: '#^Call to an undefined method BANG\\Models\\Player\:\:drawCardsPhaseOne\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: bang.game.php
+
+		-
+			message: '#^Call to an undefined method BANG\\Models\\Player\:\:useAbility\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: bang.game.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$playerId$#'
+			identifier: parameter.notFound
+			count: 1
+			path: bang.game.php
+
+		-
+			message: '#^Parameter \#1 \$transition of method Bga\\GameFramework\\GamestateMachine\:\:nextState\(\) expects string, int given\.$#'
+			identifier: argument.type
+			count: 3
+			path: bang.game.php
+
+		-
+			message: '#^Parameter \#3 \$silent of static method BANG\\Core\\Notifications\:\:drawCardFromDiscard\(\) expects string, true given\.$#'
+			identifier: argument.type
+			count: 1
+			path: bang.game.php
+
+		-
+			message: '#^Path in require_once\(\) "module/table/table\.game\.php" is not a file or it does not exist\.$#'
+			identifier: requireOnce.fileNotFound
+			count: 1
+			path: bang.game.php
+
+		-
+			message: '#^Comparison operation "\>" between int\<1, max\> and 0 is always true\.$#'
+			identifier: greater.alwaysTrue
+			count: 1
+			path: modules/php/Cards/Bang.php
+
+		-
+			message: '#^Method BANG\\Models\\AbstractCard\:\:__construct\(\) invoked with 2 parameters, 0\-1 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: modules/php/Cards/CatBalou.php
+
+		-
+			message: '#^Method BANG\\Models\\AbstractCard\:\:__construct\(\) invoked with 2 parameters, 0\-1 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: modules/php/Cards/Duel.php
+
+		-
+			message: '#^Method BANG\\Models\\AbstractCard\:\:__construct\(\) invoked with 2 parameters, 0\-1 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: modules/php/Cards/Dynamite.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$card$#'
+			identifier: parameter.notFound
+			count: 1
+			path: modules/php/Cards/Events/LawOfTheWest.php
+
+		-
+			message: '#^Method BANG\\Models\\AbstractCard\:\:__construct\(\) invoked with 2 parameters, 0\-1 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: modules/php/Cards/Gatling.php
+
+		-
+			message: '#^Method BANG\\Models\\AbstractCard\:\:__construct\(\) invoked with 2 parameters, 0\-1 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: modules/php/Cards/GeneralStore.php
+
+		-
+			message: '#^Method BANG\\Models\\AbstractCard\:\:__construct\(\) invoked with 2 parameters, 0\-1 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: modules/php/Cards/Indians.php
+
+		-
+			message: '#^Method BANG\\Models\\AbstractCard\:\:__construct\(\) invoked with 2 parameters, 0\-1 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: modules/php/Cards/Missed.php
+
+		-
+			message: '#^Method BANG\\Models\\AbstractCard\:\:__construct\(\) invoked with 2 parameters, 0\-1 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: modules/php/Cards/Mustang.php
+
+		-
+			message: '#^Method BANG\\Models\\AbstractCard\:\:__construct\(\) invoked with 2 parameters, 0\-1 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: modules/php/Cards/Panic.php
+
+		-
+			message: '#^Method BANG\\Models\\AbstractCard\:\:__construct\(\) invoked with 2 parameters, 0\-1 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: modules/php/Cards/Remington.php
+
+		-
+			message: '#^Method BANG\\Models\\AbstractCard\:\:__construct\(\) invoked with 2 parameters, 0\-1 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: modules/php/Cards/RevCarabine.php
+
+		-
+			message: '#^Method BANG\\Models\\AbstractCard\:\:__construct\(\) invoked with 2 parameters, 0\-1 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: modules/php/Cards/Saloon.php
+
+		-
+			message: '#^Method BANG\\Models\\AbstractCard\:\:__construct\(\) invoked with 2 parameters, 0\-1 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: modules/php/Cards/Schofield.php
+
+		-
+			message: '#^Method BANG\\Models\\AbstractCard\:\:__construct\(\) invoked with 2 parameters, 0\-1 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: modules/php/Cards/Scope.php
+
+		-
+			message: '#^Method BANG\\Models\\AbstractCard\:\:__construct\(\) invoked with 2 parameters, 0\-1 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: modules/php/Cards/Stagecoach.php
+
+		-
+			message: '#^Method BANG\\Models\\AbstractCard\:\:__construct\(\) invoked with 2 parameters, 0\-1 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: modules/php/Cards/Volcanic.php
+
+		-
+			message: '#^Method BANG\\Models\\AbstractCard\:\:__construct\(\) invoked with 2 parameters, 0\-1 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: modules/php/Cards/WellsFargo.php
+
+		-
+			message: '#^Method BANG\\Models\\AbstractCard\:\:__construct\(\) invoked with 2 parameters, 0\-1 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: modules/php/Cards/Winchester.php
+
+		-
+			message: '#^Access to an undefined property BANG\\Characters\\LuckyDuke\:\:\$selectedCard\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/php/Characters/LuckyDuke.php
+
+		-
+			message: '#^Constant undefined not found\.$#'
+			identifier: constant.notFound
+			count: 1
+			path: modules/php/Core/Globals.php
+
+		-
+			message: '#^Call to an undefined static method BANG\\Core\\Log\:\:DbQuery\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: modules/php/Core/Log.php
+
+		-
+			message: '#^Call to an undefined static method BANG\\Core\\Log\:\:getObjectFromDb\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 2
+			path: modules/php/Core/Log.php
+
+		-
+			message: '#^Call to an undefined static method BANG\\Core\\Log\:\:getObjectListFromDB\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: modules/php/Core/Log.php
+
+		-
+			message: '#^Call to an undefined static method BANG\\Core\\Log\:\:getObjectListFromDb\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 2
+			path: modules/php/Core/Log.php
+
+		-
+			message: '#^Cannot unset offset ''card_name'' on array\{i18n\: array\{''src_name''\}, src_name\: string, player\: BANG\\Models\\Player, amount\: int\<0, max\>, cards\: mixed, src\: string, target\: ''hand'', deckCount\: mixed, \.\.\.\}\.$#'
+			identifier: unset.offset
+			count: 1
+			path: modules/php/Core/Notifications.php
+
+		-
+			message: '#^Cannot unset offset ''card_name'' on array\{player\: mixed, player2\: mixed, card\: mixed, amount\: 1, src\: mixed, target\: ''hand'', deckCount\: mixed, ignore\: array\{mixed, mixed\}\}\.$#'
+			identifier: unset.offset
+			count: 1
+			path: modules/php/Core/Notifications.php
+
+		-
+			message: '#^Default value of the parameter \#3 \$silent \(false\) of method BANG\\Core\\Notifications\:\:drawCardFromDiscard\(\) is incompatible with type string\.$#'
+			identifier: parameter.defaultValue
+			count: 1
+			path: modules/php/Core/Notifications.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$character$#'
+			identifier: parameter.notFound
+			count: 1
+			path: modules/php/Core/Notifications.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$msgOthersForced$#'
+			identifier: parameter.notFound
+			count: 1
+			path: modules/php/Core/Notifications.php
+
+		-
+			message: '#^Parameter \#5 \$silent of static method BANG\\Core\\Notifications\:\:drawCards\(\) expects bool, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: modules/php/Core/Notifications.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$type$#'
+			identifier: parameter.notFound
+			count: 1
+			path: modules/php/Core/Stack.php
+
+		-
+			message: '#^Call to method getId\(\) on an unknown class BANG\\Player\.$#'
+			identifier: class.notFound
+			count: 1
+			path: modules/php/Core/Stats.php
+
+		-
+			message: '#^Call to method getId\(\) on an unknown class WTO\\Player\.$#'
+			identifier: class.notFound
+			count: 1
+			path: modules/php/Core/Stats.php
+
+		-
+			message: '#^Class BANG\\Player not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: modules/php/Core/Stats.php
+
+		-
+			message: '#^Class WTO\\Player not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: modules/php/Core/Stats.php
+
+		-
+			message: '#^Method BANG\\Helpers\\GameOptions\:\:isEvents\(\) should return string but returns bool\.$#'
+			identifier: return.type
+			count: 1
+			path: modules/php/Helpers/GameOptions.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 1
+			path: modules/php/Helpers/Pieces.php
+
+		-
+			message: '#^Call to an undefined static method BANG\\Helpers\\QueryBuilder\:\:DbAffectedRow\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: modules/php/Helpers/QueryBuilder.php
+
+		-
+			message: '#^Call to an undefined static method BANG\\Helpers\\QueryBuilder\:\:DbGetLastId\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 2
+			path: modules/php/Helpers/QueryBuilder.php
+
+		-
+			message: '#^Call to an undefined static method BANG\\Helpers\\QueryBuilder\:\:DbQuery\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 2
+			path: modules/php/Helpers/QueryBuilder.php
+
+		-
+			message: '#^Call to an undefined static method BANG\\Helpers\\QueryBuilder\:\:getObjectListFromDB\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: modules/php/Helpers/QueryBuilder.php
+
+		-
+			message: '#^Call to an undefined static method BANG\\Helpers\\QueryBuilder\:\:getUniqueValueFromDB\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: modules/php/Helpers/QueryBuilder.php
+
+		-
+			message: '#^Function mysql_escape_string not found\.$#'
+			identifier: function.notFound
+			count: 2
+			path: modules/php/Helpers/QueryBuilder.php
+
+		-
+			message: '#^Property BANG\\Helpers\\QueryBuilder\:\:\$associative is unused\.$#'
+			identifier: property.unused
+			count: 1
+			path: modules/php/Helpers/QueryBuilder.php
+
+		-
+			message: '#^Property BANG\\Helpers\\QueryBuilder\:\:\$bindValues is unused\.$#'
+			identifier: property.unused
+			count: 1
+			path: modules/php/Helpers/QueryBuilder.php
+
+		-
+			message: '#^Property BANG\\Helpers\\QueryBuilder\:\:\$orWhere is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: modules/php/Helpers/QueryBuilder.php
+
+		-
+			message: '#^Property BANG\\Helpers\\QueryBuilder\:\:\$whereCount is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: modules/php/Helpers/QueryBuilder.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between string and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: modules/php/Helpers/QueryBuilder.php
+
+		-
+			message: '#^Call to an undefined static method BANG\\Managers\\Cards\:\:getObjectListFromDB\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: modules/php/Managers/Cards.php
+
+		-
+			message: '#^Call to an undefined static method BANG\\Managers\\Cards\:\:getUniqueValueFromDB\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 3
+			path: modules/php/Managers/Cards.php
+
+		-
+			message: '#^Call to an undefined static method BANG\\Managers\\Players\:\:getObjectListFromDB\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 2
+			path: modules/php/Managers/Players.php
+
+		-
+			message: '#^Call to an undefined static method BANG\\Managers\\Players\:\:getUniqueValueFromDB\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: modules/php/Managers/Players.php
+
+		-
+			message: '#^Parameter \#2 \$callback of function array_filter expects \(callable\(mixed\)\: bool\)\|null, ''strlen'' given\.$#'
+			identifier: argument.type
+			count: 1
+			path: modules/php/Managers/Players.php
+
+		-
+			message: '#^Variable \$sheriff might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: modules/php/Managers/Players.php
+
+		-
+			message: '#^Access to an undefined property BANG\\Models\\AbstractCard\:\:\$copy\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/php/Models/AbstractCard.php
+
+		-
+			message: '#^PHPDoc tag @property\-read has invalid value \(\$color\)\: Unexpected token "\$color", expected type at offset 99 on line 5$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: modules/php/Models/AbstractCard.php
+
+		-
+			message: '#^PHPDoc tag @property\-read has invalid value \(\$id\)\: Unexpected token "\$id", expected type at offset 77 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: modules/php/Models/AbstractCard.php
+
+		-
+			message: '#^PHPDoc tag @property\-read has invalid value \(\$type\)\: Unexpected token "\$type", expected type at offset 153 on line 7$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: modules/php/Models/AbstractCard.php
+
+		-
+			message: '#^PHPDoc tag @property\-read has invalid value \(\$effect\)\: Unexpected token "\$effect", expected type at offset 153 on line 7$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: modules/php/Models/AbstractEventCard.php
+
+		-
+			message: '#^PHPDoc tag @property\-read has invalid value \(\$expansion\)\: Unexpected token "\$expansion", expected type at offset 207 on line 9$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: modules/php/Models/AbstractEventCard.php
+
+		-
+			message: '#^PHPDoc tag @property\-read has invalid value \(\$lastCard\)\: Unexpected token "\$lastCard", expected type at offset 179 on line 8$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: modules/php/Models/AbstractEventCard.php
+
+		-
+			message: '#^PHPDoc tag @property\-read has invalid value \(\$type\)\: Unexpected token "\$type", expected type at offset 67 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: modules/php/Models/AbstractEventCard.php
+
+		-
+			message: '#^Call to an undefined static method BANG\\Managers\\Players\:\:getPlayer\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: modules/php/Models/BrownCard.php
+
+		-
+			message: '#^Method BANG\\Models\\BrownCard\:\:play\(\) with return type void returns null but should not return anything\.$#'
+			identifier: return.void
+			count: 1
+			path: modules/php/Models/BrownCard.php
+
+		-
+			message: '#^Right side of \|\| is always false\.$#'
+			identifier: booleanOr.rightAlwaysFalse
+			count: 1
+			path: modules/php/Models/BrownCard.php
+
+		-
+			message: '#^Call to an undefined method BANG\\Models\\Player\:\:useAbility\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: modules/php/Models/Player.php
+
+		-
+			message: '#^Call to an undefined static method BANG\\Models\\Player\:\:DbQuery\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: modules/php/Models/Player.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$lastCard$#'
+			identifier: parameter.notFound
+			count: 1
+			path: modules/php/Models/Player.php
+
+		-
+			message: '#^Parameter \#2 \$callback of function usort expects callable\(mixed, mixed\)\: int, Closure\(mixed, mixed\)\: bool given\.$#'
+			identifier: argument.type
+			count: 1
+			path: modules/php/Models/Player.php
+
+		-
+			message: '#^Right side of \|\| is always false\.$#'
+			identifier: booleanOr.rightAlwaysFalse
+			count: 1
+			path: modules/php/States/ReactTrait.php
