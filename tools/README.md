@@ -1,0 +1,45 @@
+# Tests
+
+Everything here runs on your computer: no CI, and nothing under `tools/` is deployed to BGA.
+
+| Part | What it is |
+|---|---|
+| `harness/` | A fake of BGA's framework on a real MySQL: runs the real game code, one simulated request at a time |
+| `tests/` | PHPUnit tests: the harness's own (`Harness/`), later the game's (`Game/`) |
+| `phpstan/` | An extension that knows the magic methods of `Core/Globals` |
+
+```bash
+brew install mysql@8.4        # once per computer
+composer install              # once per project
+tools/harness/start-db.sh     # once per boot: MySQL on 127.0.0.1:3307, shared by all projects
+composer test                 # every test, in parallel (composer test -- --filter HarnessTest for some)
+composer test-serial          # the same without ParaTest
+```
+
+Run PHPUnit through Composer, or with `XDEBUG_MODE=off` and `php -d pcov.enabled=0`: both slow a game down.
+PhpStorm: the **ParaTest** run configuration.
+
+## The harness
+
+From `~/BGA/kw-boilerplate/tools/`, whose `CHANGELOG.md` lists its features. **Keep `harness/` free of game code.**
+
+Synced with kw-boilerplate: 2026-12-25
+Skipped from kw-boilerplate: T6, T7 (no Engine)
+
+Added here, for a game on `states.inc.php`: `LegacyState` puts each array behind the interface of a state class.
+Its `args`, `action` and `act*` are methods of Game, `nextState()` takes the name of a transition, and what an action
+returns is ignored. `LegacyMachineTest` has every rule. Classes in `States/` work beside the arrays.
+
+- `framework.php` has only what games have needed so far: "undefined method" is the cue to add it. A guess about
+  BGA's behaviour is marked `ASSUMPTION`.
+- `act($player, 'actFoo', [...])` is one BGA request: statics reset, a new `Game`, one transaction, everything rolled
+  back on an exception. `zombie($player)`, `debug($player, 'debug_…')` and `arrange(fn)` are requests too.
+- `loadPage($player)` is what F5 gets. `read(fn)` runs game code and rolls it back.
+- `queueRand(…)` fixes the next `bga_rand()` results; `saveTable()` / `restoreTable()` go back to a position.
+
+Each request is printed: states entered, notifications, rollback (`HARNESS_TRACE=0` for silence). `HARNESS_KEEP_DB=1`
+keeps the last test's table to browse (127.0.0.1:3307, root/root). A run takes the first free schema named
+`bga_harness_<game>_<n>`, so runs and projects never collide.
+
+Not modelled: `undoSavepoint()` / `undoRestorePoint()` (this game has no undo), item managers, decks, created counters,
+BGA's real timing.

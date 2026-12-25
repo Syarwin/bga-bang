@@ -1,0 +1,4 @@
+{
+    // Only what the harness reads.
+    "player_colors": ["ff0000", "008000"],
+}

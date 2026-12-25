@@ -1,0 +1,7 @@
+{
+    "100": {
+        "name": "Fixture option",
+        "values": { "1": { "name": "One" }, "2": { "name": "Two" } },
+        "default": 2
+    }
+}

@@ -1,0 +1,13 @@
+{
+    "100": {
+        "name": "Fixture option",
+        "values": { "1": { "name": "One" }, "2": { "name": "Two" } },
+        "default": 2
+    },
+    "101": {
+        "name": "Solo-only option",
+        "values": { "1": { "name": "One" } },
+        "default": 1,
+        "displaycondition": [{ "type": "maxplayers", "value": 1 }]
+    }
+}

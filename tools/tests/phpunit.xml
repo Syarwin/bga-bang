@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="../../vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="../harness/bootstrap.php"
+         colors="true"
+         cacheDirectory="../../.phpunit.cache">
+    <!-- A bot worker plays game after game in one process: room for a long
+         one on top of what the last left (PHP's CLI default is 128M). -->
+    <php>
+        <ini name="memory_limit" value="1G"/>
+    </php>
+    <testsuites>
+        <!-- The longest tests first, so ParaTest does not end on a tail of
+             them. Empty until a test is slow enough to list here. -->
+        <testsuite name="slow">
+        </testsuite>
+        <testsuite name="game">
+            <directory>.</directory>
+        </testsuite>
+    </testsuites>
+    <!-- What coverage reports cover, when asked for. -->
+    <source>
+        <include>
+            <directory>../../modules/php</directory>
+        </include>
+    </source>
+    <!-- The random-play bot runs on demand only. -->
+    <groups>
+        <exclude>
+            <group>bot</group>
+        </exclude>
+    </groups>
+</phpunit>
