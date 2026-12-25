@@ -40,6 +40,7 @@ use BANG\Managers\Cards;
 use BANG\Managers\EventCards;
 use BANG\Core\Stack;
 use BANG\Managers\Rules;
+use BANG\Models\Player;
 
 class bang extends Table
 {
@@ -223,6 +224,26 @@ class bang extends Table
 
   function updateDBTableCustom()
   {
+  }
+
+  /**
+   * Validates card ids sent by a client: at least one, all distinct, all owned by the player. Keeps their order
+   * @param array $ids
+   * @param Player $player
+   * @param bool $includeInPlay
+   * @return int[]
+   */
+  private function ownCardIds($ids, Player $player, $includeInPlay = false)
+  {
+    $ids = array_map('intval', $ids);
+    $ownIds = $player->getHand()->getIds();
+    if ($includeInPlay) {
+      $ownIds = array_merge($ownIds, $player->getCardsInPlay()->getIds());
+    }
+    if (empty($ids) || count(array_unique($ids)) !== count($ids) || !empty(array_diff($ids, $ownIds))) {
+      throw new \BgaVisibleSystemException('You cannot use these cards!');
+    }
+    return $ids;
   }
 
   /////////////////////////////////////////////////////////////

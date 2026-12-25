@@ -46,8 +46,11 @@ trait PlayCardTrait
       throw new \BgaVisibleSystemException('Two cards have been selected but Sniper is not active, please report a bug');
     }
 
-    $card = Cards::get($cardId);
     $player = Players::getActive();
+    if ($args['secondCardId']) {
+      $this->ownCardIds([$cardId, $args['secondCardId']], $player);
+    }
+    $card = Cards::get($cardId);
     $this->checkForMustPlayCard($card, $player);
     $player->playCard($card, $args);
     self::giveExtraTime($player->getId());

@@ -64,6 +64,9 @@ trait ReactTrait
   {
     $atom = Stack::top();
     $player = Players::get($atom['pId']);
+    if (!is_null($ids)) {
+      $ids = $this->ownCardIds($ids, $player, true);
+    }
     if ($this->gamestate->state_id() == ST_REACT_BEER) {
       $this->actReactBeer($ids);
     } else {
@@ -75,7 +78,17 @@ trait ReactTrait
   public function useAbility($args)
   {
     self::checkAction('actUseAbility');
-    Players::getCurrent()->useAbility($args);
+    $player = Players::getCurrent();
+    switch ($player->getCharacter()) {
+      case JOURDONNAIS:
+        $player->useAbility();
+        break;
+      case SID_KETCHUM:
+        $player->useAbility($this->ownCardIds($args, $player));
+        break;
+      default:
+        throw new \BgaVisibleSystemException('You cannot use this ability!');
+    }
     Stack::finishState();
   }
 

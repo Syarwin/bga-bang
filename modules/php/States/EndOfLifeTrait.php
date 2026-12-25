@@ -55,8 +55,9 @@ trait EndOfLifeTrait
   public function actDiscardEliminate($cardIds)
   {
     self::checkAction('actDiscardEliminate');
-    Cards::discardMany($cardIds);
     $player = Players::getActive();
+    $cardIds = $this->ownCardIds($cardIds, $player, true);
+    Cards::discardMany($cardIds);
     Notifications::discardedCards($player, $cardIds);
     $this->gamestate->jumpToState(ST_ELIMINATE);
   }
@@ -104,8 +105,9 @@ trait EndOfLifeTrait
   public function actDiscardVicePenalty($cardIds)
   {
     self::checkAction('actDiscardVicePenalty');
-    Cards::discardMany($cardIds);
     $player = Players::getActive();
+    $cardIds = $this->ownCardIds($cardIds, $player, true);
+    Cards::discardMany($cardIds);
     Notifications::discardedCards($player, $cardIds);
     $player->onChangeHand();
     Stack::finishState();

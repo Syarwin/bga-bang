@@ -25,6 +25,7 @@ trait RanchTrait
   {
     self::checkAction('actDiscardCardsRanch');
     $currentPlayer = Players::getCurrent();
+    $cardIds = $this->ownCardIds($cardIds, $currentPlayer);
     Cards::discardMany($cardIds);
     Notifications::discardedCards($currentPlayer, $cardIds);
     $currentPlayer->drawCards(count($cardIds));

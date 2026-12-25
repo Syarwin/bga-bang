@@ -150,6 +150,7 @@ trait TurnTrait
   {
     self::checkAction('actDiscardExcess');
     $player = Players::getActive();
+    $cardIds = $this->ownCardIds($cardIds, $player);
     $destination = Rules::getDrawOrDiscardCardsLocation(LOCATION_DISCARD);
     if ($destination === LOCATION_DECK) {
       Cards::putManyOnDeck($cardIds);
