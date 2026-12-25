@@ -44,3 +44,22 @@ keeps the last test's table to browse (127.0.0.1:3307, root/root). A run takes t
 
 Not modelled: `undoSavepoint()` / `undoRestorePoint()` (this game has no undo), item managers, decks, created counters,
 BGA's real timing.
+
+## Driving the game in a test
+
+`tests/Game/PlaysTheGame.php` is a trait; `DriverTest` shows every method. Players are seats, from 1 in turn order; cards
+are types (`CARD_BANG`) or value and suit (`'QH'`).
+
+```php
+$this->newGame(5, characters: [2 => JOURDONNAIS]);    // the Sheriff in seat 1, at playCard; the others get plain characters
+$this->emptyHand(1);
+[$bang] = $this->give(1, CARD_BANG, CARD_BEER);       // never assume an id. A Beer more, or the turn ends by itself
+[$barrel] = $this->inPlay(2, CARD_BARREL);
+$this->stackDeck(['QH']);                             // the next cards drawn or flipped
+$this->play(1, $bang, target: 2);
+$this->react(2, $barrel);
+$this->assertState('playCard', seat: 1);
+```
+
+`event(CARD_HANGOVER)` makes a card the active event for the current turn too, but doesn't play what it does when revealed.
+An action without a method of its own goes through `actAs($seat, 'actFoo', [...])`.
