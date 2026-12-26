@@ -154,6 +154,35 @@ final class EliminationTest extends TestCase
         $this->assertState('playCard', seat: 1);
     }
 
+    /** BGA reports 163480 and 152272 */
+    public function testADyingSheriffIsNotAskedForADiscardOrder(): void
+    {
+        $this->table(characters: [2 => PEDRO_RAMIREZ]);
+        $this->hp(1, 1);
+        [$duel] = $this->give(1, CARD_DUEL);
+        $this->give(1, CARD_SALOON);
+        [$bang] = $this->give(2, CARD_BANG);
+        $this->play(1, $duel, target: 2);
+        $this->react(2, $bang);
+
+        $this->pass(1);
+
+        $this->assertWinners(2, 3);
+    }
+
+    public function testTheLastOutlawIsNotAskedForADiscardOrder(): void
+    {
+        $this->table(players: 5, roles: [5 => DEPUTY], characters: [5 => PEDRO_RAMIREZ]);
+        $this->eliminate(3);
+        $this->eliminate(4);
+        $this->give(2, CARD_SALOON, CARD_DUEL);
+        $this->inPlay(1, CARD_WINCHESTER);
+
+        $this->shoot(2);
+
+        $this->assertWinners(1, 5);
+    }
+
     // ── The end of the game ──────────────────────────────────────────────────
 
     public function testTheOutlawsWinWhenTheSheriffIsKilled(): void

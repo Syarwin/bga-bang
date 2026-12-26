@@ -166,13 +166,15 @@ final class ZombieTest extends TestCase
         $this->hp($quitter, 1);
         $this->shoot($attacker);
         $this->pass($quitter);
+        if ($quitter === $sheriff) {
+            // The game is over, so no order is asked and there is nothing to quit
+            $this->assertState('gameEnd');
+
+            return;
+        }
         $this->assertState('preEliminate', seat: $quitter);
 
         $this->quit();
-
-        if ($quitter === $sheriff) {
-            $this->markTestIncomplete('B1: the game goes on without a Sheriff who quits while choosing the order of their last discard');
-        }
 
         $this->assertGoneAndThen('playCard', $attacker);
     }

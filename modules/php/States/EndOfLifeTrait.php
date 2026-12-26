@@ -90,7 +90,8 @@ trait EndOfLifeTrait
     $cards = $player->getCardsInPlay()->merge($player->getHand());
     $currentEvent = EventCards::getActive();
     $nextIsPedro = Players::getNext($player, $currentEvent && $currentEvent->isResurrectionEffect())->getCharacter() === PEDRO_RAMIREZ;
-    if ($cards->count() > 1 && $nextIsPedro) {
+    // The order of the pile no longer matters once the game is over, and the game would wait for it
+    if ($cards->count() > 1 && $nextIsPedro && !Players::isEndOfGameWithout($player)) {
       $this->gamestate->jumpToState(ST_PRE_ELIMINATE);
     } else {
       $this->gamestate->jumpToState(ST_ELIMINATE);

@@ -258,6 +258,13 @@ class Players extends \Bga\Games\Bang\Helpers\DB_Manager
     return self::countRoles([SHERIFF]) == 0 || self::countRoles([OUTLAW, RENEGADE]) == 0;
   }
 
+  public static function isEndOfGameWithout(Player $player): bool
+  {
+    $enemies = [OUTLAW, RENEGADE];
+
+    return $player->getRole() == SHERIFF || (in_array($player->getRole(), $enemies) && self::countRoles($enemies) == 1);
+  }
+
   private static function getSheriffId()
   {
     return self::getGame()->getUniqueValueFromDB('SELECT player_id FROM player WHERE player_role = ' . SHERIFF);

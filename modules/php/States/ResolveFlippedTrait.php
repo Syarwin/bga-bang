@@ -1,5 +1,6 @@
 <?php
 namespace Bga\Games\Bang\States;
+use Bga\Games\Bang\Core\Notifications;
 use Bga\Games\Bang\Core\Stack;
 use Bga\Games\Bang\Managers\Cards;
 use Bga\Games\Bang\Managers\EventCards;
@@ -38,6 +39,10 @@ trait ResolveFlippedTrait
     $flippedCards = Cards::getInLocation(LOCATION_FLIPPED);
     foreach ($flippedCards as $card) {
       Cards::discard($card);
+      // Lucky Duke's client has drawn the card he turned down over the one he chose
+      if ($player->getCharacter() === LUCKY_DUKE) {
+        Notifications::discardedCard($player, $card, true);
+      }
     }
     Stack::finishState();
   }

@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace BgaTools\Tests\Game;
 
+use Bga\Games\Bang\Managers\Cards;
 use Bga\GameFramework\VisibleSystemException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -445,6 +446,25 @@ final class CharactersATest extends TestCase
     public static function luckyBarrels(): array
     {
         return ['the Heart' => [1, 4], 'the other one' => [0, 3]];
+    }
+
+    /** BGA report 236007: the client has drawn the second card flipped over the first */
+    public function testTheCardLuckyDukeChoosesIsMovedToTheTopOfTheDiscardPile(): void
+    {
+        $this->table(second: LUCKY_DUKE);
+        [$bang] = $this->give(1, CARD_BANG);
+        [$barrel] = $this->inPlay(2, CARD_BARREL);
+        $this->give(2, CARD_BEER);
+        $this->play(1, $bang, target: 2);
+        [$first] = $this->stackDeck(['8S', 'QH']);
+        $this->react(2, $barrel);
+
+        $this->select(2, $first);
+
+        $lost = array_filter($this->sent, fn(array $notification) => $notification['type'] === 'cardLost');
+        $moved = array_map(fn(array $notification) => $notification['args']['card']->jsonSerialize()['id'], $lost);
+        $this->assertSame([$first], array_values($moved));
+        $this->assertSame($first, $this->h->read(fn() => Cards::getTopOf(LOCATION_DISCARD)->getId()));
     }
 
     public function testLuckyDukeChoosesTheHeartThatOpensHisJail(): void
