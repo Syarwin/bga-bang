@@ -414,6 +414,34 @@ final class HighNoonTest extends TestCase
         $this->assertHand(2, CARD_MISSED);
     }
 
+    /** BGA report 158355 */
+    public function testBartCassidyDrawsNothingForTheLifePointHighNoonKillsHimWith(): void
+    {
+        $this->table(CARD_HIGH_NOON, second: BART_CASSIDY);
+        $cards = $this->give(2, CARD_SALOON);
+        $this->hp(2, 1);
+
+        $this->endTurn(1);
+
+        $this->assertTrue($this->player(2, fn($player) => $player->isEliminated()));
+        $this->assertCount(2, $this->hand(1));
+        $this->assertContains($cards[0], $this->hand(1));
+    }
+
+    public function testBartCassidyStillDrawsWhenABeerSavesHimFromHighNoon(): void
+    {
+        $this->table(CARD_HIGH_NOON, second: BART_CASSIDY);
+        [$beer] = $this->give(2, CARD_BEER);
+        $this->hp(2, 1);
+        $this->endTurn(1);
+        $this->assertState('reactBeer', seat: 2);
+
+        $this->react(2, $beer);
+
+        $this->assertState('playCard', seat: 2);
+        $this->assertCount(1 + 2, $this->hand(2));
+    }
+
     public function testHangoverLeavesSuzyLafayetteWithNoCards(): void
     {
         $this->table(CARD_HANGOVER, first: SUZY_LAFAYETTE, second: WILLY_THE_KID);

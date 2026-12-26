@@ -16,13 +16,14 @@ class BartCassidy extends \Bga\Games\Bang\Models\Player
 
   public function loseLife($amount = 1)
   {
-    parent::loseLife($amount);
+    // Queued first, so that dying or saving himself with a Beer comes before the draw
     if (Rules::isAbilityAvailable()) {
       Stack::insertAfterCardResolution(Stack::newAtom(ST_TRIGGER_ABILITY, [
         'pId' => $this->id,
         'amount' => $amount,
       ]), false);
     }
+    parent::loseLife($amount);
   }
 
   public function useAbility($ctx = null)
