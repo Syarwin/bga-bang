@@ -75,10 +75,12 @@ final class UndoTest extends TestCase
     public function testEveryActionHasASituation(): void
     {
         $this->newGame();
-        $actions = array_filter(
-            array_map(fn($method) => $method->name, (new \ReflectionClass(Game::class))->getMethods()),
+        $classes = $this->h->read(fn(Game $game) => array_map(fn($state) => $state::class, $game->gamestate->states()));
+        $methods = array_merge(...array_map(fn(string $class) => (new \ReflectionClass($class))->getMethods(), [Game::class, ...$classes]));
+        $actions = array_unique(array_filter(
+            array_map(fn($method) => $method->name, $methods),
             fn(string $name) => preg_match('/^act[A-Z]/', $name) === 1,
-        );
+        ));
 
         $this->assertEqualsCanonicalizing(array_values($actions), [...array_keys(self::SCENARIOS), ...self::NO_MOVES]);
     }

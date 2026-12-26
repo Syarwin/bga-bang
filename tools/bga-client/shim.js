@@ -56,6 +56,8 @@
         local.lastPacketId = Math.max(local.lastPacketId, lastPacketId);
         const events = new EventSource('/local/events?pid=' + playerId + '&after=' + lastPacketId);
         events.onmessage = e => local.deliver([JSON.parse(e.data)]);
+        // BGA's "Are you still there?": two idle hours disconnect the page and ask for a reload
+        window.gameui.inactivityTimerIncrement = () => {};
     };
 
     // An action's reply: its packets, then the interface unlocked if there were none to do it

@@ -3,7 +3,6 @@ declare(strict_types=1);
 
 namespace BgaTools\Client;
 
-use BgaTools\Harness\LegacyState;
 use Bga\GameFramework\StateType;
 use Bga\GameFramework\Table;
 use BgaTools\Harness\Db;
@@ -463,7 +462,9 @@ final class Shell
         // BGA sends every key of a legacy state, a game's own too (`descriptionsingle`)
         $legacy = (function (): array {
             $machinestates = [];
-            require "{$this->h->gameDir}/states.inc.php";
+            if (is_file("{$this->h->gameDir}/states.inc.php")) {
+                require "{$this->h->gameDir}/states.inc.php";
+            }
 
             return $machinestates;
         })();
@@ -476,7 +477,7 @@ final class Shell
                 'descriptionmyturn'     => $state->descriptionMyTurn,
                 'action'                => null,
                 'args'                  => null,
-                'possibleactions'       => $state instanceof LegacyState ? $state->possibleActions : [],
+                'possibleactions'       => Harness::possibleActions($state),
                 'transitions'           => [],
                 'updateGameProgression' => $state->updateGameProgression,
                 'initialprivate'        => null,

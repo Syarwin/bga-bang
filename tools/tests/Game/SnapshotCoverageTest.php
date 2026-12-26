@@ -20,20 +20,37 @@ final class SnapshotCoverageTest extends TestCase
         $this->newGame();
 
         $without = [];
-        foreach ((new \ReflectionClass(Game::class))->getMethods() as $method) {
-            if (!preg_match('/^act[A-Z]/', $method->name) || in_array($method->name, self::NO_MOVES, true)) {
+        foreach ($this->actions() as $method) {
+            if (in_array($method->name, self::NO_MOVES, true)) {
                 continue;
             }
             $lines = file($method->getFileName());
             $source = implode('', array_slice($lines, $method->getStartLine() - 1, $method->getEndLine() - $method->getStartLine() + 1));
             // The client version check only refuses, so it may come first
-            $body = str_replace('$this->checkClientVersion($clientVersion);', '', substr($source, strpos($source, "{\n") + 2));
+            $checks = ['$this->checkClientVersion($clientVersion);', '$this->game->checkClientVersion($clientVersion);'];
+            $body = str_replace($checks, '', substr($source, strpos($source, "{\n") + 2));
             if (!str_starts_with(ltrim($body), 'Snapshots::take();')) {
                 $without[] = $method->name;
             }
         }
 
         $this->assertSame([], $without);
+    }
+
+    /** @return list<\ReflectionMethod> every `act*` of the game and of its state classes */
+    private function actions(): array
+    {
+        $classes = $this->h->read(fn(Game $game) => array_map(fn($state) => $state::class, $game->gamestate->states()));
+        $actions = [];
+        foreach ([Game::class, ...$classes] as $class) {
+            foreach ((new \ReflectionClass($class))->getMethods() as $method) {
+                if (preg_match('/^act[A-Z]/', $method->name)) {
+                    $actions[] = $method;
+                }
+            }
+        }
+
+        return $actions;
     }
 
     public function testNoGameCodeCallsAnAction(): void

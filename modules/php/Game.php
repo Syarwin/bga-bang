@@ -27,6 +27,7 @@ use Bga\Games\Bang\Managers\Cards;
 use Bga\Games\Bang\Managers\EventCards;
 use Bga\Games\Bang\Core\Stack;
 use Bga\Games\Bang\Managers\Rules;
+use Bga\Games\Bang\Rules\Zombie;
 use Bga\Games\Bang\Models\AbstractCard;
 
 require_once __DIR__ . '/constants.inc.php';
@@ -47,7 +48,6 @@ class Game extends Table
   use StateTraits\PhaseOneTrait;
   use StateTraits\EventTrait;
   use StateTraits\DiscardBlueCardTrait;
-  use StateTraits\BloodBrothersTrait;
   use StateTraits\HardLiquorTrait;
   use StateTraits\RanchTrait;
   use StateTraits\PeyoteTrait;
@@ -128,7 +128,7 @@ class Game extends Table
     ]);
   }
 
-  private function checkClientVersion(int $clientVersion): void
+  public function checkClientVersion(int $clientVersion): void
   {
     // BGA_ANY_CLIENT is the tests': they send actions as no page does
     if ($clientVersion !== CLIENT_VERSION && !defined('BGA_ANY_CLIENT')) {
@@ -189,28 +189,10 @@ class Game extends Table
       Stack::finishState();
       return;
     }
-    if (!$player->isEliminated()) {
-      $ctx = Stack::getCtx();
-      if ($state['name'] === 'selectCard') {
-        $player->abandonSelection($ctx);
-      }
-      // Already dying: whoever brought them down still gets the reward, or pays for the Deputy
-      $isDying = in_array($ctx['type'] ?? null, ['beer', 'eliminate']) && $ctx['pId'] == $activePlayer;
-      $atom = Stack::newAtom(ST_ELIMINATE, [
-        'type' => 'eliminate',
-        'src' => '',
-        'attacker' => $isDying ? $ctx['attacker'] ?? null : $activePlayer,
-        'pId' => $activePlayer,
-      ]);
-      if ($isDying) {
-        Stack::removeCtx();
-      }
-      Stack::insertOnTop($atom);
-      Stack::resolve();
+    if (!$player->isEliminated() && $state['name'] === 'selectCard') {
+      $player->abandonSelection(Stack::getCtx());
     }
-    //      throw new BgaVisibleSystemException(
-    //        'Zombie player ' . $activePlayer . ' stuck in unexpected state ' . $state['name']
-    //      );
+    Zombie::eliminate((int) $activePlayer);
   }
 
   /////////////////////////////////////

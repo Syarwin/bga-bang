@@ -19,12 +19,6 @@ parameters:
 			path: modules/php/Game.php
 
 		-
-			message: '#^PHPDoc tag @param references unknown parameter\: \$playerId$#'
-			identifier: parameter.notFound
-			count: 1
-			path: modules/php/Game.php
-
-		-
 			message: '#^Parameter \#1 \$transition of method Bga\\GameFramework\\GamestateMachine\:\:nextState\(\) expects string, int given\.$#'
 			identifier: argument.type
 			count: 3

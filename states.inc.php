@@ -246,16 +246,6 @@ $machinestates = [
     'possibleactions' => ['actDiscardBlue'],
   ],
 
-  ST_BLOOD_BROTHERS => [
-    'name' => 'bloodBrothers',
-    'description' => clienttranslate('${actplayer} may lose one life point to give to another player'),
-    'descriptionmyturn' => clienttranslate('${you} may lose one life point to give to another player'),
-    'type' => 'activeplayer',
-    'args' => 'argBloodBrothers',
-    'action' => 'stBloodBrothers',
-    'possibleactions' => ['actReactBloodBrothers'],
-  ],
-
   ST_HARD_LIQUOR => [
     'name' => 'hardLiquor',
     'description' => clienttranslate('${actplayer} may skip his drawing phase 1 to regain 1 life point'),

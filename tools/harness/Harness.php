@@ -575,8 +575,9 @@ final class Harness
                     $state = $privateState;
                 }
             }
-            // A legacy state's actions are the game's own; one with #[CheckAction(false)] may be in no state's list
-            $target = $state instanceof LegacyState ? $game : $state;
+            // A legacy state's actions are the game's own, and so is one a state class lacks. One with
+            // #[CheckAction(false)] may be in no state's list
+            $target = $state instanceof LegacyState || !method_exists($state, $action) ? $game : $state;
             if ($target === $game && !(str_starts_with($action, 'act') && is_callable([$game, $action]))) {
                 throw new SystemException("{$action} is not an action of the game");
             }
@@ -946,6 +947,17 @@ final class Harness
         $default = Jsonc::game($this->gameDir, 'gamepreferences')[(string) $prefId]['default'] ?? null;
 
         return $this->userPreferences[$playerId][$prefId] ?? ($default === null ? null : (int) $default);
+    }
+
+    /** @return list<string> a state's actions, as BGA sends them to the client */
+    public static function possibleActions(GameState $state): array
+    {
+        if ($state instanceof LegacyState) {
+            return $state->possibleActions;
+        }
+        $methods = array_map(fn(\ReflectionMethod $method) => $method->name, (new \ReflectionClass($state))->getMethods());
+
+        return array_values(array_filter($methods, fn(string $method) => self::isPossibleAction($state, $method)));
     }
 
     /** A `#[PossibleAction]` of a state class, or in a legacy state's `possibleactions`. */
