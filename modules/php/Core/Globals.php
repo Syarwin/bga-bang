@@ -19,6 +19,7 @@ class Globals extends \Bga\Games\Bang\Helpers\DB_Manager
     'eliminatedFirstPId' => 'int',
     'isMustPlayCard' => 'bool',
     'mustPlayCardId' => 'int',
+    'eventExpansions' => 'obj',
   ];
 
   protected static $table = 'global_variables';

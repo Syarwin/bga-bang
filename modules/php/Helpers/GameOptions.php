@@ -1,7 +1,9 @@
 <?php
 namespace Bga\Games\Bang\Helpers;
 
+use Bga\Games\Bang\Core\Globals;
 use Bga\Games\Bang\Game;
+use Bga\Games\Bang\Managers\EventCards;
 
 class GameOptions
 {
@@ -20,12 +22,22 @@ class GameOptions
       case OPTION_HIGH_NOON_AND_FOC:
         return [HIGH_NOON, FISTFUL_OF_CARDS];
       case OPTION_HIGH_NOON_OR_FOC:
-        $expansionIndex = bga_rand(0, 1);
-        $chosenExpansion = [HIGH_NOON, FISTFUL_OF_CARDS][$expansionIndex];
-        return [$chosenExpansion];
+        return self::getChosenExpansions();
       default:
         return [];
     }
+  }
+
+  private static function getChosenExpansions(): array
+  {
+    $chosen = Globals::getEventExpansions();
+    if (empty($chosen)) {
+      // Tables set up before the choice was stored have it in their event cards
+      $chosen = EventCards::getExpansionsInGame() ?: [[HIGH_NOON, FISTFUL_OF_CARDS][bga_rand(0, 1)]];
+      Globals::setEventExpansions($chosen);
+    }
+
+    return $chosen;
   }
 
   /**

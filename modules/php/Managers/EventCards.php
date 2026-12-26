@@ -2,6 +2,7 @@
 namespace Bga\Games\Bang\Managers;
 
 use Bga\Games\Bang\Helpers\GameOptions;
+use Bga\Games\Bang\Helpers\Utils;
 use Bga\Games\Bang\Models\AbstractEventCard;
 use Bga\Games\Bang\Models\Player;
 
@@ -32,7 +33,7 @@ class EventCards extends \Bga\Games\Bang\Helpers\Pieces
       }
     }
 
-    shuffle($cards);
+    $cards = Utils::shuffle($cards);
     if (count(self::getCurrentExpansionsIntersection($expansions)) === 2) {
       $cards = array_slice($cards, 0, 12);
     }
@@ -101,6 +102,13 @@ class EventCards extends \Bga\Games\Bang\Helpers\Pieces
   /*****************************
    ******* BASIC GETTERS *******
    ****************************/
+  public static function getExpansionsInGame(): array
+  {
+    $expansions = self::getSelectQuery()->get()->map(fn($card) => $card->getExpansion())->toArray();
+
+    return array_values(array_unique($expansions));
+  }
+
   public static function getAll()
   {
     return array_map(function ($type) {

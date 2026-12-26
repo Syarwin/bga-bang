@@ -3,6 +3,7 @@ namespace Bga\Games\Bang\Models;
 use Bga\Games\Bang\Core\Globals;
 use Bga\Games\Bang\Helpers\Collection;
 use Bga\Games\Bang\Helpers\GameOptions;
+use Bga\Games\Bang\Helpers\Utils;
 use Bga\Games\Bang\Managers\Cards;
 use Bga\Games\Bang\Managers\EventCards;
 use Bga\Games\Bang\Managers\Players;
@@ -485,8 +486,7 @@ class Player extends \Bga\Games\Bang\Helpers\DB_Manager
         return null;
       }
     }
-    shuffle($cards);
-    return $cards[0];
+    return Utils::shuffle($cards)[0];
   }
 
   /**

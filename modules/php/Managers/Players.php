@@ -1,5 +1,7 @@
 <?php
 namespace Bga\Games\Bang\Managers;
+
+use Bga\Games\Bang\Helpers\Utils;
 use Bga\Games\Bang\Core\Globals;
 use Bga\Games\Bang\Helpers\GameOptions;
 use Bga\Games\Bang\Models\Player;
@@ -49,7 +51,7 @@ class Players extends \Bga\Games\Bang\Helpers\DB_Manager
 
     // Compute roles and shuffle them
     $roles = array_slice([SHERIFF, OUTLAW, OUTLAW, RENEGADE, DEPUTY, OUTLAW, DEPUTY], 0, count($players));
-    shuffle($roles);
+    $roles = Utils::shuffle($roles);
 
     // Handle forced characters
     $characters = self::getAvailableCharacters($expansions);
@@ -72,7 +74,7 @@ class Players extends \Bga\Games\Bang\Helpers\DB_Manager
 
     // Fill with random characters
     $characters = array_diff($characters, $charactersToChoice);
-    shuffle($characters);
+    $characters = Utils::shuffle($characters);
 
     $playersCount = count($players);
     $needed = $playersCount * 2 - count($charactersToChoice);
@@ -83,10 +85,10 @@ class Players extends \Bga\Games\Bang\Helpers\DB_Manager
     $charactersToChoice = array_slice($charactersToChoice, 0, $playersCount * 2);
     // slice first choices
     $firstChoices = array_slice($charactersToChoice, 0, $playersCount);
-    shuffle($firstChoices);
+    $firstChoices = Utils::shuffle($firstChoices);
     // slice alternative choices
     $secondChoices = array_slice($charactersToChoice, $playersCount);
-    shuffle($secondChoices);
+    $secondChoices = Utils::shuffle($secondChoices);
 
     $values = [];
     $i = 0;

@@ -445,7 +445,7 @@ class Pieces extends DB_Manager
   {
     self::checkLocation($location);
     $pieces = self::getInLocation($location)->getIds();
-    shuffle($pieces);
+    $pieces = Utils::shuffle($pieces);
     foreach ($pieces as $state => $id) {
       self::getUpdateQuery($id, null, $state)->run();
     }
