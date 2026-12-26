@@ -503,13 +503,88 @@ final class FistfulOfCardsTest extends TestCase
         ];
     }
 
-    public function testPanicWithNobodyAtDistanceOneIsNotForced(): void
+    public function testAPanicWithOnlyOneselfInReachMustBePlayedOnOneself(): void
     {
-        $this->markTestIncomplete('B1: Law Of The West forces a Panic! when nobody is at distance 1');
         $this->table(CARD_LAW_OF_THE_WEST, second: BART_CASSIDY);
         $this->inPlay(1, CARD_MUSTANG);
         $this->inPlay(3, CARD_MUSTANG);
-        $this->stackDeck([CARD_SALOON, CARD_PANIC]);
+        [, $panic] = $this->stackDeck([CARD_SALOON, CARD_PANIC]);
+        $this->endTurn(1);
+
+        $this->assertRefused(fn() => $this->endTurn(2), UserException::class);
+        $this->play(2, $panic, target: 2);
+        $this->endTurn(2);
+
+        $this->assertState('playCard', seat: 3);
+    }
+
+    public function testAPanicWithNothingOfOnesOwnToTakeIsNotForced(): void
+    {
+        $this->table(CARD_LAW_OF_THE_WEST, second: BART_CASSIDY);
+        $this->inPlay(1, CARD_MUSTANG);
+        $this->inPlay(3, CARD_MUSTANG);
+        [$saloon] = $this->stackDeck([CARD_SALOON, CARD_PANIC]);
+        $this->endTurn(1);
+
+        $this->play(2, $saloon);
+        $this->endTurn(2);
+
+        $this->assertState('playCard', seat: 3);
+    }
+
+    public function testAJailThatCanOnlyGoOnOneselfIsForced(): void
+    {
+        $this->table(CARD_LAW_OF_THE_WEST, second: BART_CASSIDY);
+        $this->inPlay(3, CARD_JAIL);
+        $this->inPlay(4, CARD_JAIL);
+        [, $jail] = $this->stackDeck([CARD_SALOON, CARD_JAIL]);
+        $this->endTurn(1);
+
+        $this->assertRefused(fn() => $this->endTurn(2), UserException::class);
+        $this->play(2, $jail, target: 2);
+        $this->endTurn(2);
+    }
+
+    public function testABangIsForcedOnceAScopeBringsSomebodyIntoReach(): void
+    {
+        $this->table(CARD_LAW_OF_THE_WEST, second: BART_CASSIDY);
+        $this->inPlay(1, CARD_MUSTANG);
+        $this->inPlay(3, CARD_MUSTANG);
+        [$scope] = $this->give(2, CARD_SCOPE);
+        [, $bang] = $this->stackDeck([CARD_SALOON, CARD_BANG]);
+        $this->endTurn(1);
+
+        $this->play(2, $scope);
+
+        $this->assertRefused(fn() => $this->endTurn(2), UserException::class);
+        $this->play(2, $bang, target: 3);
+        $this->endTurn(2);
+        $this->assertState('playCard', seat: 3);
+    }
+
+    /** BGA report 238079: not reproduced */
+    public function testAStagecoachCanBePlayedBeforeTheForcedCard(): void
+    {
+        $this->table(CARD_LAW_OF_THE_WEST, second: BART_CASSIDY);
+        [$stagecoach] = $this->give(2, CARD_STAGECOACH);
+        [, $bang] = $this->stackDeck([CARD_SALOON, CARD_BANG, CARD_MISSED, CARD_BARREL]);
+        $this->endTurn(1);
+
+        $this->play(2, $stagecoach);
+
+        $this->assertCount(4, $this->hand(2));
+        $this->assertRefused(fn() => $this->endTurn(2), UserException::class);
+        $this->play(2, $bang, target: 3);
+        $this->endTurn(2);
+        $this->assertState('playCard', seat: 3);
+    }
+
+    public function testCalamityJanetIsNotForcedToShootAMissedWithNobodyInRange(): void
+    {
+        $this->table(CARD_LAW_OF_THE_WEST, second: CALAMITY_JANET);
+        $this->inPlay(1, CARD_MUSTANG);
+        $this->inPlay(3, CARD_MUSTANG);
+        $this->stackDeck([CARD_SALOON, CARD_MISSED]);
         $this->endTurn(1);
 
         $this->endTurn(2);

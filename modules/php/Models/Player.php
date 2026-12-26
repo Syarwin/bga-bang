@@ -1088,30 +1088,32 @@ class Player extends \Bga\Games\Bang\Helpers\DB_Manager
   }
 
   /**
+   * Whether the card can be played now, on oneself too: a Panic!, a Cat Balou or a Jail
+   *
    * @param AbstractCard $card
    * @return bool
    */
   public function isCardPlayable($card)
   {
-    $handOptions = $this->getHandOptions()['cards'];
-    $playableCardsIds = array_map(function ($card) {
-      return $card['id'];
-    }, $handOptions);
-    if (!in_array($card->getId(), $playableCardsIds)) {
+    $options = array_column($this->getHandOptions()['cards'], 'options', 'id')[$card->getId()] ?? null;
+    if (is_null($options)) {
       return false;
+    }
+    if (in_array(TARGET_NONE, $options['target_types'])) {
+      return true;
     }
 
-    $cardOptions = array_values(array_filter($handOptions, function ($cardInHand) use ($card) {
-      return $cardInHand['id'] === $card->getId();
-    }));
-    if (count($cardOptions) === 0) {
-      return false;
+    $targets = $options['targets'];
+    if (in_array(TARGET_CARD, $options['target_types'])) {
+      $targets = array_filter($targets, function ($pId) use ($card) {
+        $target = Players::get($pId);
+        $inHand = $target->getHand()->getIds();
+        return !empty(array_diff($inHand, [$card->getId()])) || $target->getCardsInPlay()->count() > 0;
+      });
+    } elseif ($card->getType() !== CARD_JAIL) {
+      $targets = array_diff($targets, [$this->id]);
     }
-
-    if (in_array($card->getType(), [CARD_BANG, CARD_PANIC]) && count($cardOptions[0]['options']['targets']) === 0) {
-      return false;
-    }
-    return true;
+    return !empty($targets);
   }
 
   /**

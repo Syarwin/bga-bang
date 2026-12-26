@@ -83,26 +83,7 @@ class LawOfTheWest extends AbstractEventCard
   {
     if (Globals::getMustPlayCardId() !== 0) {
       $card = Cards::get(Globals::getMustPlayCardId());
-      $cardsInPlayTypes = $player->getCardsInPlay()->map(function ($card) {
-        return $card->getType();
-      });
-      $inRangeOfWeapon = $player->getPlayersInRange();
-      $inRangeOfWeapon = array_diff($inRangeOfWeapon, [$player->getId()]);
-      $inSpecificRange = isset($card->getEffect()['range']) ?
-        $player->getPlayersInRange($card->getEffect()['range']) :
-        [];
-      $cardImpacts = $card->getEffect()['impacts'] ?? null;
-      $cardType = $card->getType();
-      if ($player->getCharacter() === CALAMITY_JANET && $cardType === CARD_MISSED) {
-        $cardType = CARD_BANG;
-        $cardImpacts = INRANGE;
-      }
-      Globals::setIsMustPlayCard(
-        $cardType !== CARD_MISSED
-        && !$cardsInPlayTypes->contains($cardType)
-        && !($cardImpacts === INRANGE && empty($inRangeOfWeapon))
-        && !($cardImpacts === SPECIFIC_RANGE && empty($inSpecificRange))
-      );
+      Globals::setIsMustPlayCard($player->isCardPlayable($card));
     }
   }
 }
