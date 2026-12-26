@@ -138,7 +138,7 @@ for the specs (parallel workers add 100 each).
 ## The update test
 
 Today's code on tables made by the code production ran before the upgrade (`7c7f14f`). Run by hand; it is not part of
-`composer test`. Server only: nothing here loads a browser.
+`composer test`. The server part is below, the browser's after it.
 
 ```bash
 composer update-test                       # every table, parked first if it isn't yet
@@ -156,6 +156,19 @@ afresh. What the old code needs and the fake framework lacks is in `update/`, no
 send; the bot plays on (to the end of the game for one table per situation); and on a copy the active player quits. A
 refusal of the old page's request is listed and does not fail. A PHP warning from today's code fails the table. A failure names the dump and the command that replays it;
 `HARNESS_KEEP_DB=1` leaves the table in `bga_harness_bang_upd_<name>`.
+
+**In the browser** (`bga-client/tests/update/`, needs a capture as the other browser tests do):
+
+```bash
+cd tools/bga-client
+npx playwright test --config update.config.ts              # every parked table, parked first if it isn't
+npx playwright test --config update.config.ts --grep react-
+```
+
+Each table is upgraded and opened in the new client by the player to move, one more and a spectator: the old log, the
+controls of the state, the state played through by random clicks, 20 clicks more, then F5 in every tab. What the board
+shows differently after F5 is printed and does not fail: a player can reload. `cache/update-shots/` gets a picture of each table, to look at. One thing is let through, as the old code
+wrote it: after a reload, "stole your ${card_name}" has lost the card's name.
 
 ## The random-play bot
 

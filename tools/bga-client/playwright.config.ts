@@ -20,6 +20,8 @@ export default defineConfig({
     testDir: 'tests',
     // The IDE's TypeScript watcher may leave a compiled .js beside a spec
     testMatch: '**/*.spec.ts',
+    // The update test has a config of its own (update.config.ts)
+    testIgnore: '**/update/**',
     workers,
     fullyParallel: workers > 1,
     timeout: 60_000,

@@ -41,6 +41,9 @@ use BgaTools\Client\Shell;
 use BgaTools\Client\Tableview;
 use BgaTools\Harness\Harness;
 use BgaTools\Harness\Jsonc;
+use BgaTools\Update\Dump;
+use BgaTools\Update\OldTree;
+use BgaTools\Update\Park;
 use BgaTools\Tests\Game\Checks\Payloads;
 use BgaTools\Tests\Game\Checks\Secrets;
 use BgaTools\Tests\Game\Checks\Validate;
@@ -422,6 +425,25 @@ if (str_starts_with($path, '/harness/')) {
                 file_put_contents("{$stateDir}/table.json", json_encode(['players' => $made['players'], 'seed' => $seed]));
                 json($made);
                 break;
+            case 'parked':
+                // A table the update test parked with the old code, upgraded as a deploy would
+                require_once $root . '/tools/harness/bootstrap.php';
+                require_once $root . '/tools/update/OldTree.php';
+                require_once $root . '/tools/update/Park.php';
+                require_once $root . '/tools/update/Dump.php';
+                $name = basename((string) ($body['name'] ?? ''));
+                $side = Park::side($name);
+                forgetTable($stateDir);
+                @unlink("{$stateDir}/prefs.json");
+                file_put_contents("{$stateDir}/table.json", json_encode(['players' => $side['players'], 'seed' => $side['seed']]));
+                $h = harness($root, $stateDir);
+                Dump::load(Park::dump($name), getenv('BGA_CLIENT_SCHEMA'));
+                $h->attachTable();
+                // BGA sends nothing for an upgrade
+                $h->beforeFlush = null;
+                $h->arrange(fn(Table $game) => $game->upgradeTableDb(OldTree::VERSION));
+                json($side);
+                break;
             case 'debug':
                 // A Studio debug function, as the PHP tests' `$h->debug()` runs it
                 $h = harness($root, $stateDir);
@@ -447,7 +469,8 @@ if (str_starts_with($path, '/harness/')) {
                 $h->attachTable();
                 $pid = (int) ($_GET['pid'] ?? 0);
                 // At 99, BGA's own end of the game, there is no state to build a page's args from
-                json(['stateId' => $h->stateId()] + ($h->stateId() === 99
+                $active = $h->read(fn(Table $game) => array_map('intval', $game->gamestate->getActivePlayerList()));
+                json(['stateId' => $h->stateId(), 'active' => $active] + ($h->stateId() === 99
                     ? ['gamedatas' => json_decode(json_encode($h->read(fn(Table $game) => (new \ReflectionMethod($game, 'getAllDatas'))->invoke($game, $pid), $pid)), true), 'args' => null]
                     : $h->loadPage($pid)));
                 break;

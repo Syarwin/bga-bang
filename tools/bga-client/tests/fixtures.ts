@@ -70,6 +70,17 @@ function switchAnimationsOff(): void {
     });
 }
 
+/** A table parked by the update test (tools/update/Park.php), as its side file has it. */
+export interface Parked {
+    situation: string;
+    players: number[];
+    state: number;
+    moves: number;
+}
+
+/** Sent at any time: not a move. */
+const ASIDE = /\/(actChangePref|actAgreedToDisclaimer)\.html/;
+
 /** One player's tab. */
 export class PlayerTab {
     constructor(
@@ -208,6 +219,12 @@ export class Table {
     readonly tabs: PlayerTab[] = [];
     readonly problems: string[] = [];
     players: number[] = [];
+    /** The moves the server has accepted from any tab. */
+    moves = 0;
+    /** Server check failures a test expects. */
+    tolerated: RegExp | null = null;
+    /** Console errors a test expects. */
+    toleratedConsole: RegExp | null = null;
 
     constructor(private readonly context: BrowserContext, private readonly baseURL: string) {}
 
@@ -222,6 +239,14 @@ export class Table {
     /** An arranged table, in the Sheriff's first turn. */
     async arrange(table: Arranged): Promise<Cards> {
         const reply = await this.post('arrange', { seed: 1, players: 4, ...table });
+        this.players = reply.players;
+
+        return reply;
+    }
+
+    /** A parked table of the update test, brought to the served code by `upgradeTableDb()`. */
+    async parked(name: string): Promise<Parked> {
+        const reply = await this.post('parked', { name });
         this.players = reply.players;
 
         return reply;
@@ -301,8 +326,8 @@ export class Table {
         return (await reply.json()).packetId;
     }
 
-    /** What `playerId`'s page load gets (`gamedatas`, `args`), and the table's `stateId`: for checks on the server's side. */
-    async page(playerId: number): Promise<{ stateId: number; gamedatas: any; args: any }> {
+    /** What `playerId`'s page load gets (`gamedatas`, `args`), the table's `stateId` and who is to move. */
+    async page(playerId: number): Promise<{ stateId: number; active: number[]; gamedatas: any; args: any }> {
         const reply = await fetch(`${this.baseURL}/harness/page?pid=${playerId}`);
 
         return reply.json();
@@ -312,13 +337,15 @@ export class Table {
     async serverFailures(): Promise<unknown[]> {
         const reply = await fetch(`${this.baseURL}/harness/failures`);
 
-        return (await reply.json()).failures;
+        const { failures } = await reply.json();
+
+        return failures.filter((failure: { failures: string[] }) => !failure.failures.every((line) => this.tolerated?.test(line)));
     }
 
     private watch(page: Page, playerId: number): void {
         const tab = `player ${playerId}`;
         page.on('console', (message) => {
-            if (message.type() !== 'error') return;
+            if (message.type() !== 'error' || this.toleratedConsole?.test(message.text())) return;
             const where = message.location().url;
             this.problems.push(`${tab}, console: ${message.text()}${where ? ` (${where})` : ''}`);
         });
@@ -326,6 +353,7 @@ export class Table {
         page.on('response', async (response) => {
             if (!/\/act\w+\.html/.test(response.url())) return;
             const reply = await response.json().catch(() => null);
+            if (reply?.status == 1 && !ASIDE.test(response.url())) this.moves++;
             if (reply?.status == 0 && reply.expected != 1) {
                 this.problems.push(`${tab}, server error on ${new URL(response.url()).pathname}: ${reply.error}`);
             }
@@ -374,7 +402,8 @@ export const test = base.extend<{ table: Table }, { server: string }>({
             detached: true,
             env: {
                 ...process.env,
-                PHP_CLI_SERVER_WORKERS: '8',
+                // Each open tab's event stream holds one: up to eight tabs, and their calls
+                PHP_CLI_SERVER_WORKERS: '16',
                 XDEBUG_MODE: 'off',
                 BGA_CLIENT_TEST: '1',
                 BGA_CLIENT_SCHEMA: `bga_harness_bang_client_test${suffix}`,
