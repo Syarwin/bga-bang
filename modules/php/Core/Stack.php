@@ -1,5 +1,6 @@
 <?php
 namespace Bga\Games\Bang\Core;
+use Bga\Games\Bang\Managers\Players;
 use Bga\Games\Bang\Managers\Rules;
 use Bga\Games\Bang\Game;
 use Bga\Games\Bang\Helpers\Utils;
@@ -30,6 +31,10 @@ class Stack
         $options = [
           'pId' => ($state == ST_END_OF_TURN || $state == ST_GAME_END) ? null : Rules::getCurrentPlayerId(),
         ];
+        if ($state == ST_STUDIO_GAME_OVER) {
+          // The player whose turn it is may be dead, and a dead player cannot be active
+          $options['pId'] = Players::getLivingPlayerIdsStartingWith(null)[0];
+        }
         if ($state == ST_PLAY_CARD) {
           $options['suspended'] = true;
         }

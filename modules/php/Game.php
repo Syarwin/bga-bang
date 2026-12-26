@@ -53,6 +53,7 @@ class Game extends Table
   use States\PeyoteTrait;
   use States\EndOfTurnEventEffectsTrait;
   use States\BeforePlayCardTrait;
+  use Core\DebugTrait;
 
   public static $instance = null;
   public function __construct()
@@ -160,6 +161,10 @@ class Game extends Table
     // with "Stack engine is empty". The zombie simply keeps its default character (the first one dealt).
     if ($state['name'] === 'chooseCharacter') {
       $this->gamestate->setPlayerNonMultiactive($activePlayer, ST_CHARACTER_SETUP);
+      return;
+    }
+    if ($state['name'] === 'studioGameOver') {
+      $this->gamestate->jumpToState(ST_GAME_END);
       return;
     }
     // Sheriff who killed a Deputy must discard everything first; eliminating right here breaks the framework

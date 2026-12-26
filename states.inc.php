@@ -308,6 +308,14 @@ $machinestates = [
     'updateGameProgression' => true,
   ],
 
+  // Studio only: the finished game stays open, so that its last moves can be taken back
+  ST_STUDIO_GAME_OVER => [
+    'name' => 'studioGameOver',
+    'description' => 'The game is over (Studio only)',
+    'descriptionmyturn' => 'The game is over (Studio only)',
+    'type' => 'activeplayer',
+  ],
+
   /*
    * BGA framework final state. Do not modify.
    */

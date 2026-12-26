@@ -13,7 +13,7 @@ final class Payloads
     private const GAME_TYPES = [
         'cardLost', 'cardLostToDeck', 'cardPlayed', 'cardsGained', 'characterChosen', 'debug', 'flipCard', 'newEvent',
         'playerEliminated', 'playerUnconscious', 'reshuffle', 'showMessage', 'updateDistances', 'updateHP', 'updateHand',
-        'updateOptions', 'updatePlayers', 'updatePlayersRoles',
+        'updateOptions', 'updatePlayers', 'updatePlayersRoles', 'studioReload',
     ];
 
     /** What BGA's own client handles. */

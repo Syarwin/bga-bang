@@ -7,8 +7,13 @@ define(['dojo', 'dojo/_base/declare', 'ebg/core/gamegui'], (dojo, declare) => {
      * Constructor
      */
     constructor() {
-      this._notifications = [];
+      this._notifications = [['studioReload', 1]];
       this._activeStates = [];
+    },
+
+    // The Studio undo changes too much to animate backwards
+    notif_studioReload() {
+      window.location.reload();
     },
 
     /*

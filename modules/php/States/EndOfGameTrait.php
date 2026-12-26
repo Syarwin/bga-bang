@@ -13,6 +13,7 @@ trait EndOfGameTrait
   public function setWinners()
   {
     $living = Players::getLivingPlayers();
+    $endState = self::getBgaEnvironment() === 'studio' && count($living) > 0 ? ST_STUDIO_GAME_OVER : ST_GAME_END;
     if (Players::countRoles([SHERIFF]) == 0) {
 
       // That not's really possible, is it ?
@@ -36,10 +37,10 @@ trait EndOfGameTrait
       // THAT'S NO LONGER TRUE IF A ZOMBIE PLAYER IS HERE
       // Framework will auto transition to GAME_END, put this flag to ensure we do not transition (error otherwise)
       Globals::setGameIsOver(true);
-      Stack::setup([ST_GAME_END]);
+      Stack::setup([$endState]);
     } else {
-      // Clear stack and insert ST_GAME_END only
-      Stack::setup([ST_GAME_END]);
+      // Clear stack and insert the end state only
+      Stack::setup([$endState]);
     }
     Notifications::revealPlayersRolesEndOfGame();
   }

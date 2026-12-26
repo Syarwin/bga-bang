@@ -110,12 +110,15 @@ trait PlaysWholeGames
 
             return;
         }
+        // The Sniper offers some BANG! only together with another one
+        $second = $card['options']['with_another_card'] ?? null;
+        $secondCard = $second['strict'] ?? false ? $second['cards'][0]['id'] : null;
         $targets = array_map($this->seatOf(...), array_values($card['options']['targets']));
         // Themselves only when there is nobody else
         usort($targets, fn(int $a, int $b) => ($a === $seat) <=> ($b === $seat));
         foreach ($targets as $target) {
             if (in_array(TARGET_PLAYER, $types, true) || $this->hand($target) !== []) {
-                $this->play($seat, $card['id'], target: $target);
+                $this->play($seat, $card['id'], target: $target, secondCard: $secondCard);
 
                 return;
             }

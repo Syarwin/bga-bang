@@ -50,6 +50,11 @@ class Notifications
     self::notifyAll('updateHand', $msg, $data);
   }
 
+  public static function studioReload()
+  {
+    self::notifyAll('studioReload', '', []);
+  }
+
   public static function showMessage($playerId, $message)
   {
     self::notify($playerId, 'showMessage', $message, []);

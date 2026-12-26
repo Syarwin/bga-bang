@@ -61,6 +61,9 @@ $this->react(2, $barrel);
 $this->assertState('playCard', seat: 1);
 ```
 
+A table answers `getBgaEnvironment()` with `prod`; set `$this->environment = 'studio'` before `newGame()` for what only Studio
+does: a snapshot per action, `debug_undo`, and a finished game that stays open. `UndoTest` takes back every action it plays.
+
 `event(CARD_HANGOVER)` makes a card the active event for the current turn too, but doesn't play what it does when revealed.
 An action without a method of its own goes through `actAs($seat, 'actFoo', [...])`.
 

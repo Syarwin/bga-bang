@@ -56,6 +56,7 @@ final class Validate
         ST_PEYOTE => 'peyote',
         ST_END_OF_TURN => 'endOfTurn',
         ST_RESOLVE_STACK => 'resolveStack',
+        ST_STUDIO_GAME_OVER => 'studioGameOver',
         ST_GAME_END => 'gameEnd',
     ];
 
@@ -91,6 +92,11 @@ final class Validate
                 ...self::snapshots(),
             ];
         });
+    }
+
+    private static function isOver(int $stateId): bool
+    {
+        return $stateId === ST_GAME_END || $stateId === ST_STUDIO_GAME_OVER;
     }
 
     /** @return list<string> */
@@ -159,7 +165,7 @@ final class Validate
         if ($count[LOCATION_FLIPPED] !== 0) {
             $failures[] = "C3: {$count[LOCATION_FLIPPED]} flipped cards left in " . self::name($stateId);
         }
-        if ($stateId !== ST_GAME_END && ($count[LOCATION_SELECTION] !== 0) !== ($stateId === ST_SELECT_CARD)) {
+        if (!self::isOver($stateId) && ($count[LOCATION_SELECTION] !== 0) !== ($stateId === ST_SELECT_CARD)) {
             $failures[] = "C4: {$count[LOCATION_SELECTION]} cards to select from in " . self::name($stateId);
         }
 
@@ -213,7 +219,7 @@ final class Validate
                 $failures[] = "P2: player {$pId} has {$hp} life points of {$row['player_bullets']}";
             }
             // Ghost Town brings them back with none
-            if ($hp > 0 || $stateId === ST_GAME_END || self::isDead($row) || (int) $row['player_unconscious'] === LIVING_DEAD) {
+            if ($hp > 0 || self::isOver($stateId) || self::isDead($row) || (int) $row['player_unconscious'] === LIVING_DEAD) {
                 continue;
             }
             $isBeingDealtWith = array_filter($stack, fn(array $atom) => ($atom['pId'] ?? null) === $pId && in_array($atom['state'], self::DYING, true)) !== [];
@@ -251,7 +257,7 @@ final class Validate
     private static function flow(Game $game, array $players, array $stack, array $ctx, int $stateId): array
     {
         // The first turn makes the Stack
-        if ($stateId === ST_GAME_END || $stateId === ST_CHOOSE_CHARACTER) {
+        if (self::isOver($stateId) || $stateId === ST_CHOOSE_CHARACTER) {
             return [];
         }
         if ($stack === []) {
@@ -274,7 +280,7 @@ final class Validate
         $active = (int) $game->getActivePlayerId();
         $expected = $stateId === ST_VICE_PENALTY
             ? array_find_key($players, fn(array $row) => (int) $row['player_role'] === SHERIFF)
-            : $ctx['pId'] ?? null;
+            : (isset($ctx['pId']) ? (int) $ctx['pId'] : null);
         if ($active !== $expected) {
             $failures[] = "F5: player {$active} is active in " . self::name($stateId) . ', not ' . ($expected ?? 'nobody');
         }
