@@ -114,3 +114,21 @@ test('Ricochet: a BANG! aimed at a card discards it', async ({ table }) => {
     await expect(target.game.locator(`#player-inplay-${target.playerId} .bang-card`)).toHaveCount(0);
     await expect(lives(sheriff, target)).toHaveAttribute('data-bullets', '4');
 });
+
+test('Panic! brings an unseen card from a hand into the thief\'s hand only', async ({ table }) => {
+    const cards = await table.arrange({ hands: { 1: ['CARD_PANIC'], 2: ['CARD_BEER'] } });
+    const [sheriff, target, third] = await table.seats();
+    const [beer] = cards.hands[2];
+
+    await sheriff.click(sheriff.game.locator(card(cards.hands[1][0])));
+    await sheriff.click(sheriff.game.locator(`${player(target.playerId)} .player-info`));
+
+    await expect(sheriff.game.locator(`#hand-cards ${card(beer)}`)).toBeVisible();
+    await expect(sheriff.game.locator('#hand-cards .bang-card')).toHaveCount(1);
+    await expect(target.game.locator('#hand-cards .bang-card')).toHaveCount(0);
+    await expect(third.game.locator(card(beer))).toHaveCount(0);
+    for (const tab of table.tabs) {
+        await expect(lives(tab, target)).toHaveAttribute('data-hand', '0');
+        await expect(lives(tab, sheriff)).toHaveAttribute('data-hand', '1');
+    }
+});

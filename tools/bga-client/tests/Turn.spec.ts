@@ -98,3 +98,21 @@ test('General Store: everybody picks from the dialog, a reload in the middle kee
         await expect(tab.game.locator('#hand-cards .bang-card')).toHaveCount(1);
     }
 });
+
+test('the cards drawn at the start of a turn show without a reload', async ({ table }) => {
+    const cards = await table.arrange({
+        characters: { 2: 'WILLY_THE_KID' },
+        hands: { 1: ['CARD_BANG'], 2: [] },
+        deck: ['CARD_BEER', 'CARD_SCOPE'],
+    });
+    const [sheriff, next, third] = await table.seats();
+
+    await sheriff.click('End of turn');
+
+    await expect(next.game.locator('#hand-cards .bang-card')).toHaveCount(2);
+    for (const id of cards.deck) {
+        await expect(next.game.locator(`#hand-cards ${card(id)}`)).toBeVisible();
+        await expect(sheriff.game.locator(card(id))).toHaveCount(0);
+        await expect(third.game.locator(card(id))).toHaveCount(0);
+    }
+});

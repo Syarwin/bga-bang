@@ -155,7 +155,8 @@ function sends(string $stateDir, Table $game, array $pending): array
  * - a notification sent to all with private parts (`_private` keyed by
  *   player) goes to each of those players privately, its log their own and
  *   `_private` their part; the public copy lists them in
- *   `_notified_privately` (the client's centrifuge packet handler);
+ *   `_notified_privately` (the client's centrifuge packet handler). One with
+ *   `_merge_private` stays public, {@see Packets::mergePrivate()} slices it;
  * - a multiactive state's `gameStateChange` names its active players
  *   (`multiactive`): the client's `isPlayerActive()` reads them there, and the
  *   game's onEnteringState() skips a player it thinks inactive;
@@ -176,7 +177,8 @@ function asBgaSends(Table $game, array $pending): array
         if ($n['type'] === 'gameStateChange' && ($n['args']['type'] ?? '') === 'multipleactiveplayer') {
             $n['args']['multiactive'] = $active;
         }
-        if ($n['player'] === null && $n['type'] !== 'gameStateChange' && is_array($n['args']['_private'] ?? null)) {
+        if ($n['player'] === null && $n['type'] !== 'gameStateChange' && is_array($n['args']['_private'] ?? null)
+            && empty($n['args']['_merge_private'])) {
             // notify->all() with private parts: each named player gets the notification
             // privately, with its own log and the public args plus `_private`; the public
             // copy names them in `_notified_privately`, and their client skips it
