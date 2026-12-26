@@ -8,7 +8,11 @@
             "name": "Pavel Kulagin"
         }
     ],
+    "repositories": [
+        {"type": "path", "url": "../bga-botfarm/packages/bot-kit", "options": {"symlink": true}}
+    ],
     "require-dev": {
+        "kuwizard/bga-bot-kit": "*@dev",
         "phpstan/phpstan": "^2.3",
         "phpunit/phpunit": "^12",
         "brianium/paratest": "^7.20"
@@ -30,6 +34,11 @@
         "test-serial": [
             "@putenv XDEBUG_MODE=off",
             "@php -d pcov.enabled=0 vendor/bin/phpunit -c tools/tests/phpunit.xml"
+        ],
+        "bot-report": "@php tools/bot.php --report",
+        "bot-coverage": [
+            "Composer\\Config::disableProcessTimeout",
+            "@php tools/bot.php --coverage"
         ]
     }
 }

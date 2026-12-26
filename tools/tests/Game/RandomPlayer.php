@@ -102,10 +102,10 @@ final class RandomPlayer extends Bot
             \ST_DISCARD_EXCESS => $this->chance(self::CANCEL_END_TURN)
                 ? self::send('actCancelEndTurn')
                 : self::send('actDiscardExcess', ['cards' => $this->someIds($offered, $args['amount'])]),
-            \ST_PRE_ELIMINATE => $this->chance(self::DEFAULT_ORDER)
+            \ST_PRE_ELIMINATE => $offered === [] || $this->chance(self::DEFAULT_ORDER)
                 ? self::send('actDefautDiscardExcess')
                 : self::send('actDiscardEliminate', ['cards' => $this->someIds($offered, $args['amount'])]),
-            \ST_VICE_PENALTY => $this->chance(self::DEFAULT_ORDER)
+            \ST_VICE_PENALTY => $offered === [] || $this->chance(self::DEFAULT_ORDER)
                 ? self::send('actDefautDiscardVicePenalty')
                 : self::send('actDiscardVicePenalty', ['cards' => $this->someIds($offered, $args['amount'])]),
             \ST_CHOOSE_AND_DISCARD_BLUE_CARD => self::send('actDiscardBlue', ['card' => $this->pick($offered['cards'], 'a blue card')['id']]),

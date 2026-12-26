@@ -97,13 +97,25 @@ before a deploy still read them. After a change on purpose, review the diff of:
 UPDATE_SNAPSHOTS=1 composer test -- --filter GamedatasShapeTest
 ```
 
-## Random play
+## The random-play bot
 
-Whole games of random moves, one per seed, with `Validate` and `Payloads` after every move. Not in `composer test`.
+Whole games of random moves, one per seed and kind of game: 4 to 7 players × base, High Noon, A Fistful of Cards or both ×
+characters dealt or chosen. The shared part is in `bot/`, free of game code like `harness/`; it needs `~/BGA/bga-botfarm`
+next to this repository. Not in `composer test`.
 
 ```bash
-BOT_SEEDS=1 XDEBUG_MODE=off php -d pcov.enabled=0 vendor/bin/phpunit -c tools/tests/phpunit.xml --group bot   # also 1-20
+BOT_SEEDS=1-6 composer bot-coverage      # also `7`, `3,9`; `new:6`: seeds not in the log. With code coverage
+composer bot-report                      # every game in the log, by code
+BOT_SEEDS=1-6 XDEBUG_MODE=off vendor/bin/paratest -c tools/tests/phpunit.xml --functional --group bot   # without coverage
 ```
 
+The log is `bot-runs/` (gitignored): `runs.jsonl`, a line per game, and `failures/`, a file per failed game with every move
+and the line that plays it again. A seed replays the same game only on the same code. Create `bot-runs/stop` to end a
+coverage run early and still get its report.
+
 `tests/Game/RandomPlayer.php` picks each move among those the client offers: a move it offers and the server refuses is a
-bug in the game. A new state, action or way to target gets its move there.
+bug in the game. A new state, action or way to target gets its move there. `RandomPlayTest.php` says which games there are.
+
+After every move: no exception, `Validate` and `Payloads`, something was sent or changed, the page the move was picked from
+wrote nothing, somebody is to move. On one move in ten nothing is told that should be hidden (`Secrets`). A game ends within
+3000 moves, and no turn takes more than 200. `BOT_QUIT` is the share of the games in which a player quits (0.05).
