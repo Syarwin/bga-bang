@@ -11,7 +11,6 @@ use Bga\Games\Bang\Core\Snapshots;
 
 trait ReactTrait
 {
-
   public function stReact()
   {
     $player = Players::getActive();

@@ -1,10 +1,8 @@
 <?php
 namespace Bga\Games\Bang\StateTraits;
-use Bga\Games\Bang\Core\Globals;
 use Bga\Games\Bang\Core\Stack;
 use Bga\Games\Bang\Managers\Players;
 use Bga\Games\Bang\Managers\Cards;
-use Bga\Games\Bang\Core\Log;
 use Bga\Games\Bang\Core\Snapshots;
 
 // Happens when playing a General Store

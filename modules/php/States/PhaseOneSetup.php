@@ -1,26 +1,24 @@
 <?php
-namespace Bga\Games\Bang\StateTraits;
+declare(strict_types=1);
+
+namespace Bga\Games\Bang\States;
+
+use Bga\GameFramework\States\GameState;
+use Bga\GameFramework\StateType;
+use Bga\Games\Bang\Core\Stack;
+use Bga\Games\Bang\Game;
 use Bga\Games\Bang\Managers\EventCards;
 use Bga\Games\Bang\Managers\Players;
-use Bga\Games\Bang\Core\Stack;
 use Bga\Games\Bang\Managers\Rules;
 
-trait PhaseOneTrait
+class PhaseOneSetup extends GameState
 {
-
-  /*
-   * stPrePhaseOne: called before the beginning of each player turn resolving Jail/Dynamite effects
-   */
-  public function stPrePhaseOne()
+  public function __construct(protected Game $game)
   {
-    Players::getActive()->startOfTurn();
-    Stack::finishState();
+    parent::__construct($game, id: ST_PHASE_ONE_SETUP, type: StateType::GAME, name: 'phaseOneSetup');
   }
 
-  /*
-   * stPhaseOneSetup: called on the beginning of each player turn, if the turn was not skipped, to add 3 phase one sub-phases
-   */
-  public function stPhaseOneSetup()
+  public function onEnteringState(): void
   {
     $player = Players::getActive();
 
@@ -46,24 +44,5 @@ trait PhaseOneTrait
       'pId' => $player->getId(),
       'subPhase' => $drawCards
     ]));
-  }
-
-  /*
-   * stPhaseOneSetup: called on the beginning of each player turn, if the turn was not skipped, we add 3 phase on sub-phases
-   */
-  public function stPhaseOneDrawCards()
-  {
-    $ctx = Stack::getCtx();
-    $player = Players::get($ctx['pId']);
-    $subPhase = $ctx['subPhase'];
-    if ($subPhase === RULE_PHASE_ONE_PLAYER_ABILITY_DRAW) {
-      $player->drawCardsPhaseOne();
-    } else if ($subPhase === RULE_PHASE_ONE_EVENT_SPECIAL_DRAW) {
-      EventCards::getActive()->drawCardsPhaseOne($player);
-    } else {
-      $amount = Rules::getPhaseOneCardsAmount($subPhase);
-      $player->drawCards($amount);
-    }
-    Stack::finishState();
   }
 }

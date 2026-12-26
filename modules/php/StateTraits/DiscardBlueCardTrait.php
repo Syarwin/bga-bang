@@ -19,19 +19,6 @@ trait DiscardBlueCardTrait
     ];
   }
 
-  public function stDiscardBlueCard()
-  {
-    $activePlayer = Players::getActive();
-    $blueCards = $activePlayer->getBlueCardsInPlay();
-    if ($blueCards->count() > 1) {
-      $atom = Stack::newSimpleAtom(ST_CHOOSE_AND_DISCARD_BLUE_CARD, $activePlayer->getId());
-      Stack::insertOnTop($atom);
-    } else {
-      $activePlayer->discardCard($blueCards->first());
-    }
-    Stack::finishState();
-  }
-
   public function actDiscardBlue(int $card, int $clientVersion = 0): void
   {
     $this->checkClientVersion($clientVersion);

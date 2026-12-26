@@ -38,5 +38,4 @@ trait RanchTrait
     Snapshots::take();
     Stack::finishState();
   }
-
 }

@@ -18,16 +18,6 @@ $machinestates = [
     ],
   ],
 
-  ST_PRE_CHOOSE_CHARACTER => [
-    'name' => 'preChooseCharacter',
-    'type' => 'game',
-    'action' => 'stPreChooseCharacter',
-    'transitions' => [
-      ST_CHOOSE_CHARACTER => ST_CHOOSE_CHARACTER,
-      ST_START_OF_TURN => ST_START_OF_TURN,
-    ],
-  ],
-
   ST_CHOOSE_CHARACTER => [
     'name' => 'chooseCharacter',
     'description' => clienttranslate('Some players must still choose a character'),
@@ -39,95 +29,6 @@ $machinestates = [
     'transitions' => [
       ST_CHARACTER_SETUP => ST_CHARACTER_SETUP,
     ],
-  ],
-
-  ST_CHARACTER_SETUP => [
-    'name' => 'characterSetup',
-    'type' => 'game',
-    'action' => 'stCharacterSetup',
-    'transitions' => [
-      ST_START_OF_TURN => ST_START_OF_TURN,
-    ],
-  ],
-
-  /*
-   * Start of a turn : trigger cards such as Dynamite or Jail before moving on to appropriate state
-   */
-  ST_START_OF_TURN => [
-    'name' => 'startOfTurn',
-    'type' => 'game',
-    'action' => 'stStartOfTurn',
-    'transitions' => [
-      '' => ST_RESOLVE_STACK,
-    ],
-  ],
-
-  /*
-   * Where the flow is resolved
-   */
-  ST_RESOLVE_STACK => [
-    'name' => 'resolveStack',
-    'type' => 'game',
-    'action' => 'stResolveStack',
-    'transitions' => [],
-  ],
-
-  ST_PRE_PHASE_ONE => [
-    'name' => 'prePhaseOne',
-    'type' => 'game',
-    'action' => 'stPrePhaseOne',
-  ],
-
-  ST_PHASE_ONE_SETUP => [
-    'name' => 'phaseOneSetup',
-    'type' => 'game',
-    'action' => 'stPhaseOneSetup',
-  ],
-
-  ST_PHASE_ONE_DRAW_CARDS => [
-    'name' => 'phaseOneDrawCards',
-    'type' => 'game',
-    'action' => 'stPhaseOneDrawCards',
-  ],
-
-  ST_NEW_EVENT => [
-    'name' => 'newEvent',
-    'description' => '',
-    'type' => 'game',
-    'action' => 'stNewEvent',
-  ],
-
-  ST_RESOLVE_START_OF_TURN_EVENT_EFFECT => [
-    'name' => 'resolveEventStartOfTurnEffect',
-    'description' => '',
-    'type' => 'game',
-    'action' => 'stResolveEventStartOfTurnEffect',
-  ],
-
-  ST_RESOLVE_BEFORE_PHASE_ONE_EVENT_EFFECT => [
-    'name' => 'resolveEventBeforePhaseOneEffect',
-    'description' => '',
-    'type' => 'game',
-    'action' => 'stResolveEventBeforePhaseOneEffect',
-  ],
-
-  ST_RESOLVE_BEFORE_PLAY_CARD_EFFECT => [
-    'name' => 'resolveBeforePlayCardEffect',
-    'description' => '',
-    'type' => 'game',
-    'action' => 'stResolveBeforePlayCardEffect',
-  ],
-
-  ST_FLIP_CARD => [
-    'name' => 'flipCard',
-    'type' => 'game',
-    'action' => 'stFlipCard',
-  ],
-
-  ST_RESOLVE_FLIPPED => [
-    'name' => 'resolveFlipped',
-    'type' => 'game',
-    'action' => 'stResolveFlipped',
   ],
 
   ST_ACTIVE_DRAW_CARD => [
@@ -192,12 +93,6 @@ $machinestates = [
     'possibleactions' => ['actCancelEndTurn', 'actDiscardExcess'],
   ],
 
-  ST_PRE_ELIMINATE_DISCARD => [
-    'name' => 'preEliminateDiscard',
-    'type' => 'game',
-    'action' => 'stPreEliminateDiscard',
-  ],
-
   ST_PRE_ELIMINATE => [
     'name' => 'preEliminate',
     'description' => clienttranslate('${actplayer} must discard all their cards'),
@@ -205,13 +100,6 @@ $machinestates = [
     'type' => 'activeplayer',
     'args' => 'argDiscardEliminate',
     'possibleactions' => ['actDiscardEliminate', 'actDefautDiscardExcess'],
-  ],
-
-  ST_ELIMINATE => [
-    'name' => 'eliminate',
-    'type' => 'game',
-    'action' => 'stEliminate',
-    'updateGameProgression' => true,
   ],
 
   ST_VICE_PENALTY => [
@@ -223,18 +111,6 @@ $machinestates = [
     'type' => 'activeplayer',
     'args' => 'argDiscardEliminate',
     'possibleactions' => ['actDiscardVicePenalty', 'actDefautDiscardVicePenalty'],
-  ],
-
-  ST_TRIGGER_ABILITY => [
-    'name' => 'triggerAbility',
-    'type' => 'game',
-    'action' => 'stTriggerAbility',
-  ],
-
-  ST_DISCARD_BLUE_CARD => [
-    'name' => 'discardBlueCard',
-    'type' => 'game',
-    'action' => 'stDiscardBlueCard',
   ],
 
   ST_CHOOSE_AND_DISCARD_BLUE_CARD => [
@@ -271,31 +147,6 @@ $machinestates = [
     'type' => 'activeplayer',
     'args' => 'argPeyote',
     'possibleactions' => ['actPeyoteGuess'],
-  ],
-
-  ST_RESOLVE_END_OF_TURN_EVENTS => [
-    'name' => 'resolveEndOfTurnEventEffects',
-    'type' => 'game',
-    'action' => 'stResolveEndOfTurnEventEffects',
-  ],
-
-  ST_END_OF_TURN => [
-    'name' => 'endOfTurn',
-    'type' => 'game',
-    'action' => 'stEndOfTurn',
-    'transitions' => [
-      'next' => ST_NEXT_PLAYER,
-    ],
-  ],
-
-  ST_NEXT_PLAYER => [
-    'name' => 'nextPlayer',
-    'type' => 'game',
-    'action' => 'stNextPlayer',
-    'transitions' => [
-      'start' => ST_START_OF_TURN,
-    ],
-    'updateGameProgression' => true,
   ],
 
   // Studio only: the finished game stays open, so that its last moves can be taken back

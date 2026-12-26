@@ -39,20 +39,15 @@ class Game extends Table
   use StateTraits\PlayCardTrait;
   use StateTraits\ReactTrait;
   use StateTraits\SelectCardTrait;
-  use StateTraits\ResolveFlippedTrait;
   use StateTraits\EndOfLifeTrait;
   use StateTraits\EndOfGameTrait;
-  use StateTraits\TriggerAbilityTrait;
   use StateTraits\PreferencesTrait;
   use StateTraits\ChooseCharacterTrait;
-  use StateTraits\PhaseOneTrait;
   use StateTraits\EventTrait;
   use StateTraits\DiscardBlueCardTrait;
   use StateTraits\HardLiquorTrait;
   use StateTraits\RanchTrait;
   use StateTraits\PeyoteTrait;
-  use StateTraits\EndOfTurnEventEffectsTrait;
-  use StateTraits\BeforePlayCardTrait;
   use Core\DebugTrait;
 
   public static $instance = null;

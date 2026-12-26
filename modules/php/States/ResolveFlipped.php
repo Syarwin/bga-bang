@@ -1,33 +1,29 @@
 <?php
-namespace Bga\Games\Bang\StateTraits;
+declare(strict_types=1);
+
+namespace Bga\Games\Bang\States;
+
+use Bga\GameFramework\States\GameState;
+use Bga\GameFramework\StateType;
 use Bga\Games\Bang\Core\Notifications;
 use Bga\Games\Bang\Core\Stack;
+use Bga\Games\Bang\Game;
 use Bga\Games\Bang\Managers\Cards;
-use Bga\Games\Bang\Managers\EventCards;
 use Bga\Games\Bang\Managers\Players;
+use Bga\Games\Bang\Rules\SourceCard;
 
-trait ResolveFlippedTrait
+class ResolveFlipped extends GameState
 {
-  /*
-   * stFlipCard: add a node to flip card, to ensure multi-flip don't overlap
-   */
-  public function stFlipCard()
+  public function __construct(protected Game $game)
   {
-    $atom = Stack::top();
-    $player = Players::get($atom['pId']);
-    $src = $this->getSrcCard($atom['src']);
-    $player->flip($src);
-    Stack::finishState();
+    parent::__construct($game, id: ST_RESOLVE_FLIPPED, type: StateType::GAME, name: 'resolveFlipped');
   }
 
-  /*
-   * stResolveFlipped: called if Dynamite/Jail/Barrel required resolving
-   */
-  public function stResolveFlipped()
+  public function onEnteringState(): void
   {
     $startingAtom = Stack::top();
     $player = Players::get($startingAtom['pId']);
-    $srcCard = $startingAtom['src']['id'] === $startingAtom['pId'] ? $player : $this->getSrcCard($startingAtom['src']);
+    $srcCard = $startingAtom['src']['id'] === $startingAtom['pId'] ? $player : SourceCard::of($startingAtom['src']);
     $flippedCards = Cards::getInLocation(LOCATION_FLIPPED);
     if ($flippedCards->count() == 1) {
       $srcCard->resolveFlipped($flippedCards->first(), $player);
@@ -45,11 +41,5 @@ trait ResolveFlippedTrait
       }
     }
     Stack::finishState();
-  }
-
-  private function getSrcCard($src)
-  {
-    $srcCardIsEvent = $src['type'] >= CARD_BLESSING;
-    return $srcCardIsEvent ? EventCards::get($src['id']) : Cards::get($src['id']);
   }
 }

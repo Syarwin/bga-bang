@@ -1,7 +1,6 @@
 <?php
 namespace Bga\Games\Bang\StateTraits;
 use Bga\Games\Bang\Managers\Cards;
-use Bga\Games\Bang\Managers\EventCards;
 use Bga\Games\Bang\Managers\Players;
 use Bga\Games\Bang\Core\Stack;
 use Bga\Games\Bang\Core\Notifications;
@@ -79,41 +78,6 @@ trait EndOfLifeTrait
     $this->checkClientVersion($clientVersion);
     Snapshots::take();
     $this->gamestate->jumpToState(ST_ELIMINATE);
-  }
-
-  public function stPreEliminateDiscard()
-  {
-    $player = Players::getActive();
-    // Let characters react => mostly Vulture
-    foreach (Players::getLivingPlayers($player->getId()) as $opp) {
-      $opp->onPlayerPreEliminated($player);
-    }
-
-    $cards = $player->getCardsInPlay()->merge($player->getHand());
-    $currentEvent = EventCards::getActive();
-    $nextIsPedro = Players::getNext($player, $currentEvent && $currentEvent->isResurrectionEffect())->getCharacter() === PEDRO_RAMIREZ;
-    // The order of the pile no longer matters once the game is over, and the game would wait for it
-    if ($cards->count() > 1 && $nextIsPedro && !Players::isEndOfGameWithout($player)) {
-      $this->gamestate->jumpToState(ST_PRE_ELIMINATE);
-    } else {
-      $this->gamestate->jumpToState(ST_ELIMINATE);
-    }
-  }
-
-  /**
-   * Eliminate a player
-   */
-  public function stEliminate()
-  {
-    $ctx = Stack::getCtx();
-    $player = Players::get($ctx['pId']);
-    $pId = $player->eliminate();
-    if ($pId === true) {
-      Stack::finishState();
-    } else {
-      $this->gamestate->changeActivePlayer($pId);
-      $this->gamestate->jumpToState(ST_VICE_PENALTY);
-    }
   }
 
   public function actDiscardVicePenalty(string $cards = '', int $clientVersion = 0): void

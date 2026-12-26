@@ -32,5 +32,4 @@ trait HardLiquorTrait
     Rules::amendRules(Players::getActive()->getPhaseOneRules(2));
     Stack::finishState();
   }
-
 }
