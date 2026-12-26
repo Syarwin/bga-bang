@@ -1,5 +1,5 @@
 <?php
-namespace Bga\Games\Bang\States;
+namespace Bga\Games\Bang\StateTraits;
 use Bga\Games\Bang\Cards\Events\Vendetta;
 use Bga\Games\Bang\Core\Globals;
 use Bga\Games\Bang\Helpers\GameOptions;

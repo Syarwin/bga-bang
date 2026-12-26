@@ -1,5 +1,5 @@
 <?php
-namespace Bga\Games\Bang\States;
+namespace Bga\Games\Bang\StateTraits;
 use Bga\Games\Bang\Managers\EventCards;
 use Bga\Games\Bang\Managers\Players;
 use Bga\Games\Bang\Core\Stack;

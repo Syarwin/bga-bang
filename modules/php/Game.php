@@ -33,26 +33,26 @@ require_once __DIR__ . '/constants.inc.php';
 
 class Game extends Table
 {
-  use States\TurnTrait;
-  use States\DrawCardsTrait;
-  use States\PlayCardTrait;
-  use States\ReactTrait;
-  use States\SelectCardTrait;
-  use States\ResolveFlippedTrait;
-  use States\EndOfLifeTrait;
-  use States\EndOfGameTrait;
-  use States\TriggerAbilityTrait;
-  use States\PreferencesTrait;
-  use States\ChooseCharacterTrait;
-  use States\PhaseOneTrait;
-  use States\EventTrait;
-  use States\DiscardBlueCardTrait;
-  use States\BloodBrothersTrait;
-  use States\HardLiquorTrait;
-  use States\RanchTrait;
-  use States\PeyoteTrait;
-  use States\EndOfTurnEventEffectsTrait;
-  use States\BeforePlayCardTrait;
+  use StateTraits\TurnTrait;
+  use StateTraits\DrawCardsTrait;
+  use StateTraits\PlayCardTrait;
+  use StateTraits\ReactTrait;
+  use StateTraits\SelectCardTrait;
+  use StateTraits\ResolveFlippedTrait;
+  use StateTraits\EndOfLifeTrait;
+  use StateTraits\EndOfGameTrait;
+  use StateTraits\TriggerAbilityTrait;
+  use StateTraits\PreferencesTrait;
+  use StateTraits\ChooseCharacterTrait;
+  use StateTraits\PhaseOneTrait;
+  use StateTraits\EventTrait;
+  use StateTraits\DiscardBlueCardTrait;
+  use StateTraits\BloodBrothersTrait;
+  use StateTraits\HardLiquorTrait;
+  use StateTraits\RanchTrait;
+  use StateTraits\PeyoteTrait;
+  use StateTraits\EndOfTurnEventEffectsTrait;
+  use StateTraits\BeforePlayCardTrait;
   use Core\DebugTrait;
 
   public static $instance = null;

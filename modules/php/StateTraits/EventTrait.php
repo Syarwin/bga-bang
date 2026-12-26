@@ -1,5 +1,5 @@
 <?php
-namespace Bga\Games\Bang\States;
+namespace Bga\Games\Bang\StateTraits;
 use Bga\GameFramework\Actions\CheckAction;
 use Bga\Games\Bang\Core\Globals;
 use Bga\Games\Bang\Core\Notifications;

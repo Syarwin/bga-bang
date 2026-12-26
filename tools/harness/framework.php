@@ -762,6 +762,9 @@ namespace Bga\GameFramework {
         {
             $dir = Harness::current()->gameDir . '/modules/php/States';
             $ns  = Harness::current()->gameNamespace . '\\States\\';
+            if (!is_dir($dir)) {
+                return;
+            }
             $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($dir, \FilesystemIterator::SKIP_DOTS));
             foreach ($files as $file) {
                 if ($file->getExtension() !== 'php') {

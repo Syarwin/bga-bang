@@ -316,4 +316,4 @@ parameters:
 			message: '#^Right side of \|\| is always false\.$#'
 			identifier: booleanOr.rightAlwaysFalse
 			count: 1
-			path: modules/php/States/ReactTrait.php
+			path: modules/php/StateTraits/ReactTrait.php
