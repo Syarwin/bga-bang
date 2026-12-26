@@ -42,10 +42,33 @@ final class RandomPlayer extends Bot
     /** The actions it never sends, each with why: `'actFoo' => 'reason'`. */
     public const NOT_PLAYED = [];
 
+    /** The states it has a move for, each a branch of {@see move()}. */
+    public const STATES = [
+        \ST_CHOOSE_CHARACTER,
+        \ST_ACTIVE_DRAW_CARD,
+        \ST_PLAY_CARD,
+        \ST_REACT,
+        \ST_REACT_BEER,
+        \ST_SELECT_CARD,
+        \ST_DISCARD_EXCESS,
+        \ST_PRE_ELIMINATE,
+        \ST_VICE_PENALTY,
+        \ST_CHOOSE_AND_DISCARD_BLUE_CARD,
+        \ST_BLOOD_BROTHERS,
+        \ST_HARD_LIQUOR,
+        \ST_RANCH,
+        \ST_PEYOTE,
+    ];
+
     /** The ways to target a card, each a branch of {@see waysToPlay()}. */
     public const TARGET_TYPES = [\TARGET_NONE, \TARGET_CARD, \TARGET_PLAYER, \TARGET_ALL_CARDS];
 
     private const END_TURN = 0.15;
+
+    /** The chance to take a card that costs life points when there is one: games of pure chance drag on. */
+    private const ATTACK = 0.7;
+
+    private const ATTACKS = [\CARD_BANG, \CARD_GATLING, \CARD_INDIANS, \CARD_DUEL];
     private const CANCEL_END_TURN = 0.1;
     private const PASS = 0.25;
     private const SINGLE_MISSED = 0.2;
@@ -53,6 +76,12 @@ final class RandomPlayer extends Bot
     private const DEFAULT_ORDER = 0.3;
     private const CHANGE_PREFERENCE = 0.005;
     private const AGREE_TO_DISCLAIMER = 0.05;
+
+    /** @param list<int> $wanted the characters to take when offered */
+    public function __construct(int $seed, private readonly array $wanted = [])
+    {
+        parent::__construct($seed);
+    }
 
     public function next(int $stateId, array $active, \Closure $page): array
     {
@@ -91,9 +120,7 @@ final class RandomPlayer extends Bot
         $handIds = array_column($players[$me]['hand'], 'id');
 
         return match ($stateId) {
-            \ST_CHOOSE_CHARACTER => self::send('actChooseCharacter', [
-                'character' => $this->pick($offered['characters'], 'a character')['characterId'],
-            ]),
+            \ST_CHOOSE_CHARACTER => $this->chooseCharacter($offered['characters']),
             \ST_ACTIVE_DRAW_CARD => self::send('actDraw', ['selected' => (string) $this->pick($offered['options'], 'a place to draw from')]),
             \ST_PLAY_CARD => $this->playCard($offered, $players, $me),
             \ST_REACT => $this->react($args, $players[$me]),
@@ -119,6 +146,15 @@ final class RandomPlayer extends Bot
         };
     }
 
+    /** @param list<array{characterId: int}> $offered */
+    private function chooseCharacter(array $offered): array
+    {
+        $ids = array_column($offered, 'characterId');
+        $wanted = array_values(array_intersect($ids, $this->wanted));
+
+        return self::send('actChooseCharacter', ['character' => $this->pick($wanted ?: $ids, 'a character')]);
+    }
+
     private function playCard(array $offered, array $players, int $me): array
     {
         $hand = $players[$me]['hand'];
@@ -131,11 +167,20 @@ final class RandomPlayer extends Bot
             fn(array $card) => $this->waysToPlay($card, $cards, $players, $me),
             array_column(self::highlightedFirst($cards, $players[$me]), null, 'id'),
         ));
-        if ($ways === [] || ($mustPlay === null && $this->chance(self::END_TURN))) {
+        $attacks = array_filter(
+            $ways,
+            fn(int $id) => in_array(self::kind($id, $players[$me]), self::ATTACKS, true),
+            ARRAY_FILTER_USE_KEY,
+        );
+        if ($ways === [] || ($mustPlay === null && $this->chance($attacks === [] ? self::END_TURN : self::END_TURN / 3))) {
             // The button is there with a highlighted card too, but it only says that the card comes first
             if ($mustPlay === null) {
                 return self::send('actEndTurn');
             }
+        }
+
+        if ($attacks !== [] && $this->chance(self::ATTACK)) {
+            $ways = $attacks;
         }
 
         return self::send('actPlayCard', $this->pick($this->pick($ways, 'a card to play'), 'a way to play it'));

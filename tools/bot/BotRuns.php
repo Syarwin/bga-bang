@@ -119,7 +119,7 @@ final class BotRuns
     }
 
     /**
-     * The games of {@see each()} in one list, without `cards`: where a game logs them, they are most of a line.
+     * The games of {@see each()} in one list, without the counts: where a game logs them, they are most of a line.
      *
      * @return list<array<string, mixed>>
      */
@@ -127,7 +127,7 @@ final class BotRuns
     {
         $games = [];
         foreach (self::each($run) as $entry) {
-            unset($entry['cards']);
+            unset($entry['cards'], $entry['characters'], $entry['events']);
             $games[] = $entry;
         }
 

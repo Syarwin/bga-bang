@@ -105,7 +105,7 @@ next to this repository. Not in `composer test`.
 
 ```bash
 BOT_SEEDS=1-6 composer bot-coverage      # also `7`, `3,9`; `new:6`: seeds not in the log. With code coverage
-composer bot-report                      # every game in the log, by code
+composer bot-report                      # every game in the log, by code; what resolved under 20 times
 BOT_SEEDS=1-6 XDEBUG_MODE=off vendor/bin/paratest -c tools/tests/phpunit.xml --functional --group bot   # without coverage
 ```
 
@@ -114,7 +114,12 @@ and the line that plays it again. A seed replays the same game only on the same 
 coverage run early and still get its report.
 
 `tests/Game/RandomPlayer.php` picks each move among those the client offers: a move it offers and the server refuses is a
-bug in the game. A new state, action or way to target gets its move there. `RandomPlayTest.php` says which games there are.
+bug in the game. A new state, action or way to target gets its move there (`BotCompletenessTest` fails until it has one).
+`RandomPlayTest.php` says which games there are.
+
+It isn't quite random: it takes a card that attacks more often than not, and every table is dealt two characters of its
+own (`Choose character 1` and `2`), so all 120 pairs meet in 4 seeds. The log counts the cards played or flipped and the
+turns under each character and event.
 
 After every move: no exception, `Validate` and `Payloads`, something was sent or changed, the page the move was picked from
 wrote nothing, somebody is to move. On one move in ten nothing is told that should be hidden (`Secrets`). A game ends within

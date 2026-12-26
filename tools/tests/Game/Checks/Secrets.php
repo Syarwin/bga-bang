@@ -70,7 +70,8 @@ final class Secrets
 
     /**
      * A request may name a card that was hidden before it (now played) or is hidden after it (now taken from in front
-     * of somebody), not one that is hidden from the receiver both before and after, but for {@see self::isShownByTheRules()}.
+     * of somebody), not one that is hidden from the receiver both before and after, but for what General Store lays face
+     * up and {@see self::isShownByTheRules()}. A role stays shown once it was, also when Dead Man brings its player back.
      *
      * @param list<array{player: ?int, type: string, log: string, args: array}> $notifications one request's
      * @return list<string>
@@ -78,10 +79,14 @@ final class Secrets
     public static function inNotifications(array $notifications, self $before, self $after): array
     {
         $leaks = [];
+        $laidOut = [];
+        $told = $after->withRolesShownIn($before);
         foreach ($notifications as $i => $n) {
             $args = json_decode(json_encode($n['args'], JSON_THROW_ON_ERROR), true);
             $active = (int) ($args['active_player'] ?? 0);
             if ($n['type'] === 'gameStateChange') {
+                $isStore = (int) ($args['id'] ?? 0) === ST_SELECT_CARD && ($args['args']['src'] ?? null) === 'General Store';
+                $laidOut += $isStore ? array_column($args['args']['cards'] ?? [], 'id', 'id') : [];
                 $args = $args['args'] ?? [];
             } elseif ($n['type'] === 'gameStateMultipleActiveUpdate') {
                 // BGA's own list of players
@@ -92,12 +97,12 @@ final class Secrets
                 $receivers[$pId === 'active' ? $active : $pId] = $slice;
             }
             foreach ($receivers as $viewer => $payload) {
-                $hidden = array_intersect_key($after->hiddenFrom($viewer), $before->hiddenFrom($viewer));
+                $hidden = array_diff_key(array_intersect_key($after->hiddenFrom($viewer), $before->hiddenFrom($viewer)), $laidOut);
                 if ($after->isShownByTheRules($viewer, $n['type'], $payload, array_slice($notifications, $i + 1))) {
                     $shown = [...$payload['cards'] ?? [], $payload['card'] ?? [], $payload['nextCard'] ?? []];
                     $hidden = array_diff_key($hidden, array_flip(array_column($shown, 'id')));
                 }
-                array_push($leaks, ...$after->find($payload, $viewer, $hidden, "{$i} {$n['type']}"));
+                array_push($leaks, ...$told->find($payload, $viewer, $hidden, "{$i} {$n['type']}"));
             }
         }
 
@@ -137,6 +142,16 @@ final class Secrets
         return $this->find(['gamedatas' => $page['gamedatas'], 'args' => $page['args']], $viewer, $this->hiddenFrom($viewer), 'page');
     }
 
+    private function withRolesShownIn(self $earlier): self
+    {
+        $players = $this->players;
+        foreach ($players as $pId => &$player) {
+            $player['isRoleShown'] = $player['isRoleShown'] || ($earlier->players[$pId]['isRoleShown'] ?? false);
+        }
+
+        return new self($this->places, $this->chooser, $players, $this->event);
+    }
+
     /** @return array<int, string> card id => where it is */
     private function hiddenFrom(int $viewer): array
     {
@@ -165,7 +180,9 @@ final class Secrets
             $name = is_int($name) ? $key : $name;
             $here = "{$path}.{$name}";
             if (is_array($value)) {
-                array_push($leaks, ...$this->find($value, $viewer, $hidden, $here, $name));
+                // `src` is the card somebody played, which everybody saw, wherever it has gone since
+                $seen = $name === 'src' ? [$value['id'] ?? 0 => true] : [];
+                array_push($leaks, ...$this->find($value, $viewer, array_diff_key($hidden, $seen), $here, $name));
             } elseif (!is_int($value) && !(is_string($value) && ctype_digit($value))) {
                 continue;
             } elseif (in_array($name, self::CARD_IDS, true)) {

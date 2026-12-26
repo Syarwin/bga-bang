@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace BgaTools\Tests\Game;
 
+use BgaTools\Harness\Db;
 use BgaTools\Harness\Harness;
 use BgaTools\Tests\Game\Checks\Secrets;
 use BgaTools\Tests\Game\Checks\Watch;
@@ -115,6 +116,7 @@ final class HiddenInformationTest extends TestCase
             'to its owner' => [[], $two, 'updateHand', ['card' => $beer]],
             'to somebody else' => [['H1'], $one, 'updateHand', ['card' => $beer]],
             'kept for the log' => [['H1'], null, 'message', ['preserve' => [2 => $beer]]],
+            'the card that was played' => [[], null, 'gameStateChange', $args(['src' => $beer])],
             'drawn, shown by nobody' => [['H1'], null, 'cardsGained', ['card' => $beer, 'src' => 'deck', 'amount' => 1, 'player_id' => $two]],
             'an option' => [['H1'], null, 'gameStateChange', $args(['cards' => [['id' => $held, 'options' => null]]])],
             'an option of the active player' => [[], null, 'gameStateChange', $args(['_private' => ['active' => ['cards' => [$beer]]]])],
@@ -135,6 +137,38 @@ final class HiddenInformationTest extends TestCase
         $page = $this->h->loadPage($two);
         $this->assertSame([], $now->inPage($two, $page));
         $this->assertSame(['H1', 'H2'], self::rules($now->inPage($one, $page)));
+    }
+
+    public function testGeneralStoreLaysItsCardsFaceUp(): void
+    {
+        $this->newGame();
+        [$held] = $this->give(2, CARD_BEER);
+        $now = Secrets::of($this->h);
+        $card = ['id' => $held, 'type' => CARD_BEER, 'color' => 'H', 'value' => '6'];
+        $taken = ['player' => null, 'type' => 'updateHand', 'log' => '', 'args' => ['card' => $card]];
+        $laidOut = fn(string $src): array => [
+            'player' => null,
+            'type' => 'gameStateChange',
+            'log' => '',
+            'args' => ['id' => ST_SELECT_CARD, 'args' => ['cards' => [$card], 'src' => $src]],
+        ];
+
+        $this->assertSame([], Secrets::inNotifications([$laidOut('General Store'), $taken], $now, $now));
+        $this->assertSame(['H1'], self::rules(Secrets::inNotifications([$laidOut('Kit Carlson'), $taken], $now, $now)));
+    }
+
+    public function testARoleOnceShownStaysShown(): void
+    {
+        $this->newGame();
+        $two = $this->playerId(2);
+        $this->emptyHand(2);
+        $alive = Secrets::of($this->h);
+        $this->h->arrange(fn() => Db::query("UPDATE `player` SET `player_unconscious` = 1 WHERE `player_id` = {$two}"));
+        $ghost = Secrets::of($this->h);
+        $told = [['player' => null, 'type' => 'updatePlayers', 'log' => '', 'args' => ['player_id' => $two, 'role_name' => 'Outlaw']]];
+
+        $this->assertSame([], Secrets::inNotifications($told, $ghost, $alive));
+        $this->assertSame(['H2'], self::rules(Secrets::inNotifications($told, $alive, $alive)));
     }
 
     public function testACharacterChosenEarlyIsNoticed(): void

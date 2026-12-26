@@ -12,7 +12,7 @@ final class BotTestCaseTest extends TestCase
 {
     use InAScratchLog;
 
-    private const GAME = ['players' => 4, 'events' => 'base', 'choice' => 'random'];
+    private const GAME = ['players' => 4, 'expansion' => 'base', 'choice' => 'random'];
 
     public function testASeedReplaysTheSameGame(): void
     {
@@ -24,7 +24,7 @@ final class BotTestCaseTest extends TestCase
         [$first, $again, $other] = $this->log();
         unset($first['time'], $again['time']);
         $this->assertSame($first, $again);
-        $this->assertSame([4, 'base', 'random', 1, 'pass'], [$first['players'], $first['events'], $first['choice'], $first['seed'], $first['result']]);
+        $this->assertSame([4, 'base', 'random', 1, 'pass'], [$first['players'], $first['expansion'], $first['choice'], $first['seed'], $first['result']]);
         $this->assertContains($first['end'], ['sheriff', 'outlaws', 'renegade']);
         $this->assertSame(2, $other['seed']);
     }

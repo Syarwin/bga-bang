@@ -17,6 +17,10 @@ use BgaTools\Bot\Share;
 $root = dirname(__DIR__);
 require $root . '/vendor/autoload.php';
 
+/** What a game may log as name => how often, and under how many of them over all games a name is listed. */
+const COUNTED = ['cards', 'characters', 'events'];
+const RARE    = 20;
+
 $args = array_slice($argv, 1);
 $mode = array_shift($args);
 
@@ -77,6 +81,33 @@ function coverage(string $root, array $args): int
     return $status;
 }
 
+/** @return list<string> a line for each of {@see COUNTED} with something rare on that code */
+function rare(string $code): array
+{
+    $sums = [];
+    foreach (BotRuns::each() as $entry) {
+        if ((string) $entry['code'] !== $code) {
+            continue;
+        }
+        foreach (COUNTED as $key) {
+            foreach ($entry[$key] ?? [] as $name => $times) {
+                $sums[$key][$name] = ($sums[$key][$name] ?? 0) + $times;
+            }
+        }
+    }
+    $lines = [];
+    foreach ($sums as $key => $names) {
+        $rare = array_filter($names, fn(int $times) => $times < RARE);
+        if ($rare !== []) {
+            asort($rare);
+            $listed  = implode(', ', array_map(fn(string $name, int $times) => "{$name} {$times}", array_map(strval(...), array_keys($rare)), $rare));
+            $lines[] = sprintf('%s under %d: %s', $key, RARE, $listed);
+        }
+    }
+
+    return $lines;
+}
+
 /**
  * Per code, newest last: games, seeds, rounds and end reasons, overall, per kind
  * of game and per knob, then each failure with its file.
@@ -117,6 +148,9 @@ function report(array $entries): int
         ];
         foreach ([...$kinds, ...array_filter($knobs)] as $kind => $of) {
             printf("    %s: %s\n", $kind, summary($of));
+        }
+        foreach (rare((string) $code) as $line) {
+            echo "  {$line}\n";
         }
         foreach ($failed as $entry) {
             printf("  %s\n    %s\n", $entry['failure'], $entry['file']);

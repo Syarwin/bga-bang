@@ -59,8 +59,9 @@ abstract class BotTestCase extends TestCase
 
     private string $name = '';
     /** @var array<string, mixed> {@see fields()} => this game's values */
-    private array $game = [];
-    private int $seed = 0;
+    protected array $game = [];
+    /** The game's seed, for what {@see options()} picks by it. */
+    protected int $seed = 0;
     /** @var list<int> */
     private array $seats = [];
 
