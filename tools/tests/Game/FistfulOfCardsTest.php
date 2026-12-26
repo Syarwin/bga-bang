@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace BgaTools\Tests\Game;
 
+use Bga\Games\Bang\Managers\EventCards;
 use Bga\GameFramework\UserException;
 use Bga\Games\Bang\Managers\Cards;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -428,6 +429,53 @@ final class FistfulOfCardsTest extends TestCase
         $this->assertRefused(fn() => $this->endTurn(2), UserException::class);
         $this->play(2, $bang, target: 3);
         $this->endTurn(2);
+        $this->assertState('playCard', seat: 3);
+    }
+
+    public function testAForcedCardLostToOnesOwnCatBalouNoLongerHoldsTheTurn(): void
+    {
+        $this->table(CARD_LAW_OF_THE_WEST);
+        [$catBalou, $bang] = $this->stackDeck([CARD_CAT_BALOU, CARD_BANG]);
+        $this->endTurn(1);
+        // A card to keep, so that the turn does not end by itself
+        $this->give(2, CARD_MISSED);
+
+        $this->play(2, $catBalou, target: 2);
+
+        $this->assertContains($bang, $this->discardPile());
+        $this->endTurn(2);
+        $this->assertState('playCard', seat: 3);
+    }
+
+    /** BGA report 173664 */
+    public function testAForcedCardLostToTheDeputyPenaltyNoLongerHoldsTheTurn(): void
+    {
+        $this->newGame(
+            5,
+            [OPTION_EXPANSIONS => OPTION_FISTFUL_OF_CARDS_ONLY],
+            characters: [1 => SUZY_LAFAYETTE],
+            roles: [1 => SHERIFF, 2 => DEPUTY],
+        );
+        $this->event(CARD_LAW_OF_THE_WEST);
+        $this->h->arrange(fn() => EventCards::insertOnTop(EventCards::getActive()->getId(), LOCATION_EVENTS_DECK));
+        foreach (range(1, 4) as $seat) {
+            $this->emptyHand($seat);
+            $this->endTurn($seat);
+        }
+        foreach (range(1, 5) as $seat) {
+            $this->emptyHand($seat);
+        }
+        [$bang] = $this->give(1, CARD_BANG);
+        [, $forced] = $this->stackDeck([CARD_SALOON, CARD_BARREL]);
+        $this->endTurn(5);
+        $this->hp(2, 1);
+
+        $this->play(1, $bang, target: 2);
+        $this->actAs(1, 'actDefautDiscardVicePenalty');
+
+        $this->assertContains($forced, $this->discardPile());
+        // Suzy Lafayette draws with an empty hand, so her turn goes on
+        $this->endTurn(1);
         $this->assertState('playCard', seat: 3);
     }
 

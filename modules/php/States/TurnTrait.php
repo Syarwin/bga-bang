@@ -109,6 +109,7 @@ trait TurnTrait
   public function actEndTurn(): void
   {
     Snapshots::take();
+    Players::getActive()->forgetLostMustPlayCard();
     if (Globals::getIsMustPlayCard()) {
       throw new \Bga\GameFramework\UserException(clienttranslate('You must play the highlighted card before ending your turn'));
     }

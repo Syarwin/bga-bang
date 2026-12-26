@@ -1004,7 +1004,20 @@ class Player extends \Bga\Games\Bang\Helpers\DB_Manager
   public function onChangeHand()
   {
     Notifications::updateHand($this);
+    $this->forgetLostMustPlayCard();
     $this->checkHand();
+  }
+
+  /**
+   * Law Of The West: a card that left the hand unplayed, say to their own Cat Balou, can no longer be forced
+   */
+  public function forgetLostMustPlayCard(): void
+  {
+    $cardId = Globals::getMustPlayCardId();
+    if ($cardId !== 0 && $this->id == Rules::getCurrentPlayerId() && !in_array($cardId, $this->getHand()->getIds())) {
+      Globals::setMustPlayCardId(0);
+      Globals::setIsMustPlayCard(false);
+    }
   }
 
   public function checkHand()
