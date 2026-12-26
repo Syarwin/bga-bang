@@ -135,6 +135,19 @@ served tree has `modules/js/Game.js`, else as a dojo module.
 The ports are per project, so two games can run at once: `serve.sh` (and `server.php`'s docblock) for playing, `tests/fixtures.ts`
 for the specs (parallel workers add 100 each).
 
+## The update test
+
+Today's code on tables made by the code production ran before the upgrade (`7c7f14f`). Run by hand; it is not part of
+`composer test`, and only the spike is built so far.
+
+```bash
+composer update-test -- --spike
+```
+
+The old commit is unpacked into `update/cache/` (gitignored; delete it to start over). Old code plays on the harness,
+through `action_bang`, to its 100th move and dumps the table; a second process loads the dump, runs `upgradeTableDb()`
+and opens it on today's code. What the old code needs beyond the fake framework is in `update/`, not in `harness/`.
+
 ## The random-play bot
 
 Whole games of random moves, one per seed and kind of game: 4 to 7 players × base, High Noon, A Fistful of Cards or both ×
