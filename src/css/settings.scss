@@ -27,7 +27,7 @@
   #show-settings {
     .fa-primary {
       transform-origin: 216px 255px;
-      transition: transform 1s;
+      transition: transform calc(1s * var(--am));
     }
 
     &:hover .fa-primary {

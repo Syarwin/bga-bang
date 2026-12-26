@@ -40,21 +40,21 @@
 
   &.opening {
     .bang_popin_underlay {
-      animation: bangPopupShade .5s;
+      animation: bangPopupShade calc(.5s * var(--am));
     }
 
     .bang_popin_wrapper {
-      animation: bangPopupGrow .7s;
+      animation: bangPopupGrow calc(.7s * var(--am));
     }
   }
 
   &.closing {
     .bang_popin_underlay {
-      animation: bangPopupShade .7s reverse forwards;
+      animation: bangPopupShade calc(.7s * var(--am)) reverse forwards;
     }
 
     .bang_popin_wrapper {
-      animation: bangPopupGrow .5s reverse forwards;
+      animation: bangPopupGrow calc(.5s * var(--am)) reverse forwards;
     }
   }
 }

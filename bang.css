@@ -571,7 +571,7 @@ div#xIcon {
 }
 
 .grow {
-  animation-duration: 3s;
+  animation-duration: calc(3s * var(--am));
   animation-name: grow;
   animation-iteration-count: 1;
   z-index: 100;
@@ -757,7 +757,7 @@ div.bang-character-tooltip div.bang-character-tooltip-sizing .player-character-p
   border: 1px solid rgba(50, 50, 50, 0.8);
   box-shadow: 1px 1px 5px rgba(50, 50, 50, 0.8);
   display: flex;
-  transition: width 1s;
+  transition: width calc(1s * var(--am));
 }
 .bang-player .bang-player-container .player-inplay {
   width: calc(100% - 115.266509434px);
@@ -841,7 +841,7 @@ div.bang-character-tooltip div.bang-character-tooltip-sizing .player-character-p
   background-position: 0% 100%;
 }
 .player-info .bullet.pulse, .player-board .bang-player-board .bullet.pulse {
-  animation-duration: 1.8s;
+  animation-duration: calc(1.8s * var(--am));
   animation-name: pulsate;
   animation-iteration-count: 3;
 }
@@ -1482,7 +1482,7 @@ div.bang-card {
   height: 170px;
   flex-shrink: 0;
   margin: 5px;
-  transition: transform 0.5s ease-in-out;
+  transition: transform calc(0.5s * var(--am)) ease-in-out;
   transform-origin: 50% 50%;
   transform-style: preserve-3d;
 }
@@ -2399,7 +2399,7 @@ html[data-theme=dark] #role-card {
 }
 #player_config #show-settings .fa-primary {
   transform-origin: 216px 255px;
-  transition: transform 1s;
+  transition: transform calc(1s * var(--am));
 }
 #player_config #show-settings:hover .fa-primary {
   transform: rotate(180deg);
@@ -2487,16 +2487,16 @@ html[data-theme=dark] #role-card {
   padding-top: 125px;
 }
 .bangPopup.opening .bang_popin_underlay {
-  animation: bangPopupShade 0.5s;
+  animation: bangPopupShade calc(0.5s * var(--am));
 }
 .bangPopup.opening .bang_popin_wrapper {
-  animation: bangPopupGrow 0.7s;
+  animation: bangPopupGrow calc(0.7s * var(--am));
 }
 .bangPopup.closing .bang_popin_underlay {
-  animation: bangPopupShade 0.7s reverse forwards;
+  animation: bangPopupShade calc(0.7s * var(--am)) reverse forwards;
 }
 .bangPopup.closing .bang_popin_wrapper {
-  animation: bangPopupGrow 0.5s reverse forwards;
+  animation: bangPopupGrow calc(0.5s * var(--am)) reverse forwards;
 }
 
 @keyframes bangPopupShade {
@@ -2534,6 +2534,10 @@ html div.bang-player-container.turn-framed {
 
 html div.bang-player-container.turn-current {
   border: 2px solid var(--turn-color);
+}
+
+:root {
+  --am: 1;
 }
 
 /*# sourceMappingURL=bang.css.map */

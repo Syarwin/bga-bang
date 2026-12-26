@@ -62,3 +62,8 @@
 @import 'modal';
 @import 'settings';
 @import 'client';
+
+// Animation speed, set by the client from the preference
+:root {
+  --am: 1;
+}

@@ -1,3 +1,4 @@
+import { animDur } from './anim.js';
 import { backCard, flyingCard } from './cardData.js';
 import { all, byId, destroy, onClick, place, replayClass } from './dom.js';
 import { tplCard, tplEventCard, tplEventsRow, tplNoEvents, tplTable } from './tpls.js';
@@ -54,7 +55,7 @@ export class Cards {
         element?.classList.add('stacked');
     }
     async fly(html, sourceId, targetId, duration, delay = 0) {
-        await this.bga.gameui.slideTemporaryObject(html, 'board', sourceId, targetId, duration, delay).promise;
+        await this.bga.gameui.slideTemporaryObject(html, 'board', sourceId, targetId, animDur(duration), animDur(delay)).promise;
     }
     slideToDiscard(card, sourceId, duration = 1000) {
         const flying = flyingCard({ ...this.model.view(card), id: -1 }, 'discard');
@@ -72,7 +73,7 @@ export class Cards {
         if (!element)
             return fallback;
         element.dataset['type'] = 'empty';
-        setTimeout(() => element.remove(), 700);
+        setTimeout(() => element.remove(), animDur(700));
         return id;
     }
     updateDeckCount(deckCount) {
@@ -90,7 +91,7 @@ export class Cards {
         }
     }
     async wait(ms) {
-        await this.bga.gameui.wait(ms);
+        await this.bga.gameui.wait(animDur(ms));
     }
     async notif_cardPlayed(args) {
         const { player_id: playerId, target, card } = args;
@@ -123,7 +124,7 @@ export class Cards {
         await this.wait(100 + duration);
     }
     async notif_cardsGained(args) {
-        if (args.ignore?.includes(this.model.playerId))
+        if (!args.player_id || args.ignore?.includes(this.model.playerId))
             return;
         this.dialogs.remove('selectCard');
         const known = args.card ? [args.card] : (args.cards ?? []);
@@ -175,15 +176,15 @@ export class Cards {
     async notif_flipCard(args) {
         const element = this.add({ ...args.card, flipped: true, enforceTooltip: true }, 'discard');
         this.stack(element, this.discardSize());
-        setTimeout(() => byId(`bang-card-${args.card.id}`)?.classList.remove('flipped'), 100);
+        setTimeout(() => byId(`bang-card-${args.card.id}`)?.classList.remove('flipped'), animDur(100));
         this.updateDeckCount(args.deckCount);
         await this.wait(800);
     }
     async notif_reshuffle(args) {
         all('#discard .bang-card').forEach((card, i) => setTimeout(() => {
             card.classList.add('flipped');
-            setTimeout(() => card.remove(), 500);
-        }, i * 10));
+            setTimeout(() => card.remove(), animDur(500));
+        }, animDur(i * 10)));
         this.updateDeckCount(args.deckCount);
         await this.wait(1500);
     }
@@ -201,7 +202,7 @@ export class Cards {
             this.addEvent(card, 'eventActive');
             const element = byId(id);
             replayClass(element, 'grow');
-            setTimeout(() => element.classList.remove('grow'), 3000);
+            setTimeout(() => element.classList.remove('grow'), animDur(3000));
         });
         this.updateEventCount(args.eventsDeckCount);
         await this.wait(1);

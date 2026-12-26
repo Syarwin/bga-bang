@@ -1,3 +1,4 @@
+import { animDur } from './anim.js';
 import type { Cards } from './cards.js';
 import { all, byId, destroy, onClick, place, replayClass } from './dom.js';
 import type { Hand } from './hand.js';
@@ -138,7 +139,7 @@ export class Players {
     }
 
     private async wait(ms: number): Promise<void> {
-        await this.bga.gameui.wait(ms);
+        await this.bga.gameui.wait(animDur(ms));
     }
 
     async notif_updateHP({ player_id: playerId, hp }: BangNotifArgs['updateHP']): Promise<void> {

@@ -26,6 +26,7 @@ export function formatLog(model: Model, log: string, args: any): { log: string; 
         if (log && args && !args.processed) {
             args.processed = true;
             if (args.msgYou && args.player_id === model.playerId) log = args.msgYou;
+            if (args.msgPrivate) log = args.msgPrivate;
 
             Object.keys(args)
                 .filter((key) => key.startsWith('player_name'))

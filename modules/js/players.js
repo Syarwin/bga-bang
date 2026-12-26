@@ -1,3 +1,4 @@
+import { animDur } from './anim.js';
 import { all, byId, destroy, onClick, place, replayClass } from './dom.js';
 import { seatNumbers } from './seats.js';
 import { truncate } from './symbols.js';
@@ -120,7 +121,7 @@ export class Players {
         this.model.player(playerId).handCount = count;
     }
     async wait(ms) {
-        await this.bga.gameui.wait(ms);
+        await this.bga.gameui.wait(animDur(ms));
     }
     async notif_updateHP({ player_id: playerId, hp }) {
         const character = byId(`player-character-${playerId}`);

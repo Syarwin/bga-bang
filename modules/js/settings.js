@@ -1,3 +1,4 @@
+import { PREFERENCE_ANIMATION_SPEED, setAnimationSpeed } from './anim.js';
 import { PREFERENCE_GENERAL_STORE_LAST_CARD } from './constants.js';
 import { byId, place } from './dom.js';
 import { tplConfigPlayerBoard, tplSettingSelect } from './tpls.js';
@@ -52,7 +53,11 @@ export class Settings {
             this.bga.userPreferences.set(prefId, Number(select.value));
             this.preferenceChanged(prefId, Number(select.value));
         });
-        this.bga.userPreferences.onChange = (changedId, value) => this.preferenceChanged(changedId, value);
+        this.bga.userPreferences.onChange = (changedId, value) => {
+            if (changedId === PREFERENCE_ANIMATION_SPEED)
+                setAnimationSpeed(value);
+            this.preferenceChanged(changedId, value);
+        };
     }
     preferenceChanged(prefId, value) {
         if (prefId !== PREFERENCE_GENERAL_STORE_LAST_CARD || value === this.lastGeneralStore)

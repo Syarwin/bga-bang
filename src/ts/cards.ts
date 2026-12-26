@@ -1,3 +1,4 @@
+import { animDur } from './anim.js';
 import { backCard, flyingCard } from './cardData.js';
 import { all, byId, destroy, onClick, place, replayClass } from './dom.js';
 import type { Hand } from './hand.js';
@@ -67,7 +68,7 @@ export class Cards {
 
     private async fly(html: string, sourceId: string, targetId: string, duration: number, delay: number = 0): Promise<void> {
         // Not a timer of the same length: what follows has to run even when animations are cut short, as in replays
-        await this.bga.gameui.slideTemporaryObject(html, 'board', sourceId, targetId, duration, delay).promise;
+        await this.bga.gameui.slideTemporaryObject(html, 'board', sourceId, targetId, animDur(duration), animDur(delay)).promise;
     }
 
     private slideToDiscard(card: BangCard, sourceId: string, duration: number = 1000): void {
@@ -90,7 +91,7 @@ export class Cards {
 
         element.dataset['type'] = 'empty';
         // Not by id: by then a new copy of the card may be in the discard pile
-        setTimeout(() => element.remove(), 700);
+        setTimeout(() => element.remove(), animDur(700));
         return id;
     }
 
@@ -110,7 +111,7 @@ export class Cards {
     }
 
     private async wait(ms: number): Promise<void> {
-        await this.bga.gameui.wait(ms);
+        await this.bga.gameui.wait(animDur(ms));
     }
 
     async notif_cardPlayed(args: BangNotifArgs['cardPlayed']): Promise<void> {
@@ -146,7 +147,8 @@ export class Cards {
     }
 
     async notif_cardsGained(args: BangNotifArgs['cardsGained']): Promise<void> {
-        if (args.ignore?.includes(this.model.playerId)) return;
+        // Nothing but a private slice, which was someone else's
+        if (!args.player_id || args.ignore?.includes(this.model.playerId)) return;
 
         this.dialogs.remove('selectCard');
         const known = args.card ? [args.card] : (args.cards ?? []);
@@ -202,7 +204,7 @@ export class Cards {
     async notif_flipCard(args: BangNotifArgs['flipCard']): Promise<void> {
         const element = this.add({ ...args.card, flipped: true, enforceTooltip: true }, 'discard');
         this.stack(element, this.discardSize());
-        setTimeout(() => byId(`bang-card-${args.card.id}`)?.classList.remove('flipped'), 100);
+        setTimeout(() => byId(`bang-card-${args.card.id}`)?.classList.remove('flipped'), animDur(100));
         this.updateDeckCount(args.deckCount);
         await this.wait(800);
     }
@@ -211,8 +213,8 @@ export class Cards {
         all('#discard .bang-card').forEach((card, i) =>
             setTimeout(() => {
                 card.classList.add('flipped');
-                setTimeout(() => card.remove(), 500);
-            }, i * 10),
+                setTimeout(() => card.remove(), animDur(500));
+            }, animDur(i * 10)),
         );
         this.updateDeckCount(args.deckCount);
         await this.wait(1500);
@@ -234,7 +236,7 @@ export class Cards {
             this.addEvent(card, 'eventActive');
             const element = byId(id)!;
             replayClass(element, 'grow');
-            setTimeout(() => element.classList.remove('grow'), 3000);
+            setTimeout(() => element.classList.remove('grow'), animDur(3000));
         });
         this.updateEventCount(args.eventsDeckCount);
         await this.wait(1);

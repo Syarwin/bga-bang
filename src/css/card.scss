@@ -20,7 +20,7 @@ div.bang-card {
 	height:$cardH;
   flex-shrink: 0;
 	margin:5px;
-  transition: transform .5s ease-in-out;
+  transition: transform calc(.5s * var(--am)) ease-in-out;
   transform-origin: 50% 50%;
   transform-style: preserve-3d;
   &.flipped {

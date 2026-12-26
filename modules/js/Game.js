@@ -1,5 +1,6 @@
 import { Abilities } from './abilities.js';
 import { Actions } from './actions.js';
+import { initAnimationSpeed } from './anim.js';
 import { Cards } from './cards.js';
 import { IGNORABLE_NOTIFICATIONS } from './constants.js';
 import { showGhostTownDisclaimer } from './disclaimer.js';
@@ -35,6 +36,7 @@ export class Game {
     }
     setup(gamedatas) {
         const { bga } = this;
+        initAnimationSpeed(bga);
         bga.gameArea.getElement().insertAdjacentHTML('beforeend', tplBoard());
         const model = new Model(bga, gamedatas);
         const tooltips = new Tooltips(bga);
