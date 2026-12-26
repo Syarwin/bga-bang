@@ -30,6 +30,18 @@ test('a BANG! is answered with a Missed!, the next one costs a life point', asyn
     }
 });
 
+test('the one who attacked can reload while the attack is answered', async ({ table }) => {
+    const cards = await table.arrange({ hands: { 1: ['CARD_BANG', 'CARD_BEER'], 2: ['CARD_MISSED'] } });
+    const [sheriff, target] = await table.seats();
+
+    await sheriff.click(sheriff.game.locator(card(cards.hands[1][0])));
+    await sheriff.click(sheriff.game.locator(`${player(target.playerId)} .player-info`));
+    await sheriff.reload();
+    await target.click('Pass');
+
+    await expect(lives(sheriff, target)).toHaveAttribute('data-bullets', '3');
+});
+
 test('Slab the Killer: two Missed! stop his BANG!', async ({ table }) => {
     const cards = await table.arrange({
         characters: { 1: 'SLAB_THE_KILLER' },
