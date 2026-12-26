@@ -449,6 +449,28 @@ final class HighNoonTest extends TestCase
         $this->assertState('playCard', seat: 1);
     }
 
+    public function testADyingSheriffMayDrinkABeerAfterLosingADuelInTheSermon(): void
+    {
+        $this->table(CARD_SERMON);
+        [$duel, $beer] = $this->give(1, CARD_DUEL, CARD_BEER);
+        [$theirs] = $this->give(2, CARD_BANG);
+        $this->hp(1, 1);
+        $this->play(1, $duel, target: 2);
+
+        // A PHP warning fails the test: BGA can turn one into an error
+        set_error_handler(static fn(int $level, string $message) => throw new \ErrorException($message), E_WARNING);
+        try {
+            $this->react(2, $theirs);
+        } finally {
+            restore_error_handler();
+        }
+        $this->assertState('reactBeer', seat: 1);
+        $this->react(1, $beer);
+
+        $this->assertHp(1, 1);
+        $this->assertState('playCard', seat: 1);
+    }
+
     // ── Shootout ─────────────────────────────────────────────────────────────
 
     public function testShootoutAllowsASecondBangAndNoThird(): void
