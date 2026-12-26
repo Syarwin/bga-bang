@@ -499,18 +499,4 @@ final class CharactersATest extends TestCase
 
         return $cards;
     }
-
-    /** @return list<int> ids of the cards the last action named to the whole table as drawn */
-    private function cardsShownToEverybody(): array
-    {
-        $ids = [];
-        foreach ($this->sent as $notification) {
-            if ($notification['player'] === null && $notification['type'] === 'cardsGained') {
-                $cards = json_decode(json_encode($notification['args']['cards'] ?? []), true);
-                array_push($ids, ...array_column($cards, 'id'));
-            }
-        }
-
-        return $ids;
-    }
 }

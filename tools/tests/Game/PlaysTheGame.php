@@ -161,6 +161,34 @@ trait PlaysTheGame
     }
 
     /**
+     * @return list<int> the ids of the cards put on the discard pile, in the order asked: the last one is on top
+     */
+    protected function discard(int|string ...$cards): array
+    {
+        return $this->place($cards, fn(int $id) => Cards::discard($id));
+    }
+
+    /**
+     * From the Sheriff's turn, goes once round a table of four to have the card revealed as the next event.
+     *
+     * @param ?callable(): void $before arranges the table just before the reveal
+     */
+    protected function reveal(int $type, ?callable $before = null): void
+    {
+        $this->event($type);
+        $this->h->arrange(function (): void {
+            EventCards::insertOnTop(EventCards::getActive()->getId(), LOCATION_EVENTS_DECK);
+        });
+        foreach (range(1, 3) as $seat) {
+            $this->endTurn($seat);
+        }
+        if ($before !== null) {
+            $before();
+        }
+        $this->endTurn(4);
+    }
+
+    /**
      * Makes a card the active event, and gives the current turn its rules. What the card does on being revealed or at an
      * earlier moment of the turn doesn't happen: the next turn has it all, except what comes with the reveal.
      */
@@ -376,6 +404,20 @@ trait PlaysTheGame
     protected function selection(): array
     {
         return $this->h->read(fn() => array_values(Cards::getSelection()->getIds()));
+    }
+
+    /** @return list<int> ids of the cards the last action named to the whole table as drawn */
+    protected function cardsShownToEverybody(): array
+    {
+        $ids = [];
+        foreach ($this->sent as $notification) {
+            if ($notification['player'] === null && $notification['type'] === 'cardsGained') {
+                $cards = json_decode(json_encode($notification['args']['cards'] ?? []), true);
+                array_push($ids, ...array_column($cards, 'id'));
+            }
+        }
+
+        return $ids;
     }
 
     // ── Asserting ────────────────────────────────────────────────────────────
