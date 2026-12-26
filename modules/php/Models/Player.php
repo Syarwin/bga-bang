@@ -955,6 +955,9 @@ class Player extends \Bga\Games\Bang\Helpers\DB_Manager
 
     Notifications::playerEliminated($this);
 
+    // Remove all related nodes that could still be there (reactions/powers)
+    Stack::removePlayerAtoms($this->id);
+
     //handle rewards/penalties
     if ($byPlayer != null) {
       if ($this->getRole() == OUTLAW) {
@@ -966,8 +969,6 @@ class Player extends \Bga\Games\Bang\Helpers\DB_Manager
       }
     }
 
-    // Remove all related nodes that could still be there (reactions/powers)
-    Stack::removePlayerAtoms($this->id);
     return true;
   }
 

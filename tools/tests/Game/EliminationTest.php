@@ -92,6 +92,17 @@ final class EliminationTest extends TestCase
         $this->assertState('playCard', seat: 3);
     }
 
+    public function testADeadDeputysAbilityDoesNotOutliveThem(): void
+    {
+        $this->table(players: 5, roles: [2 => DEPUTY], characters: [2 => BART_CASSIDY]);
+
+        $this->shoot(2);
+        $this->actAs(1, 'actDefautDiscardVicePenalty');
+
+        $this->assertHand(2);
+        $this->assertState('playCard', seat: 3);
+    }
+
     public function testVultureSamTakesTheDeputysCardsAndTheSheriffStillLosesHisOwn(): void
     {
         $this->table(players: 5, roles: [2 => DEPUTY], characters: [3 => VULTURE_SAM]);
