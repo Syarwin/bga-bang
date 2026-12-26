@@ -1,0 +1,12 @@
+{
+  "name": "bang",
+  "private": true,
+  "scripts": {
+    "typecheck": "node tools/typecheck.mjs",
+    "build": "tsc",
+    "watch": "tsc --watch"
+  },
+  "devDependencies": {
+    "typescript": "^6.0.3"
+  }
+}

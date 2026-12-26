@@ -8,6 +8,7 @@ Everything here runs on your computer: no CI, and nothing under `tools/` is depl
 | `tests/` | PHPUnit tests: the harness's own (`Harness/`) and the game's (`Game/`) |
 | `bga-client/` | BGA's own client on the harness: the game in a browser, without Studio, and Playwright specs |
 | `phpstan/` | An extension that knows the magic methods of `Core/Globals` |
+| `typecheck.mjs` | Type-checks `src/ts/` without emitting: `composer typecheck`, after one `npm install` |
 
 ```bash
 brew install mysql@8.4        # once per computer

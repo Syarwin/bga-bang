@@ -27,6 +27,7 @@
     },
     "scripts": {
         "phpstan": "phpstan analyse --memory-limit=1G",
+        "typecheck": "npm run typecheck",
         "test": [
             "@putenv XDEBUG_MODE=off",
             "paratest -c tools/tests/phpunit.xml --functional --passthru-php=\"'-d' 'pcov.enabled=0'\""
