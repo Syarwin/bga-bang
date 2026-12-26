@@ -397,6 +397,23 @@ final class HighNoonTest extends TestCase
         $this->assertHp(2, 4);
     }
 
+    /** BGA report 228910 */
+    public function testSuzyLafayetteDrawsBeforeTheRouletteThatEndsTheHangover(): void
+    {
+        $this->table(second: SUZY_LAFAYETTE, options: [OPTION_EXPANSIONS => OPTION_HIGH_NOON_AND_FOC]);
+        $this->event(CARD_HANGOVER);
+
+        $this->reveal(CARD_RUSSIAN_ROULETTE, function (): void {
+            $this->emptyHand(1);
+            $this->emptyHand(2);
+            $this->give(1, CARD_MISSED);
+            $this->stackDeck([CARD_MISSED]);
+        });
+
+        $this->assertState('react', seat: 1);
+        $this->assertHand(2, CARD_MISSED);
+    }
+
     public function testHangoverLeavesSuzyLafayetteWithNoCards(): void
     {
         $this->table(CARD_HANGOVER, first: SUZY_LAFAYETTE, second: WILLY_THE_KID);

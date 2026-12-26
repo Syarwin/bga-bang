@@ -20,14 +20,14 @@ trait EventTrait
     $eventCard = EventCards::next();
     Notifications::newEvent($eventCard, EventCards::getNext());
     Rules::setNewTurnRules($player, $eventCard);
-    // Maybe Suzy has no cards in hand?
-    Players::getLivingPlayers()->map(function ($player) {
-      $player->checkHand();
-    });
 
     if ($eventCard->getEffect() === EFFECT_INSTANT) {
       $eventCard->resolveEffect($player);
     }
+    // Maybe Suzy has no cards in hand? Checked last, so that she draws before the new card takes effect
+    Players::getLivingPlayers()->map(function ($player) {
+      $player->checkHand();
+    });
     Notifications::updateDistances();
     Stack::finishState();
   }

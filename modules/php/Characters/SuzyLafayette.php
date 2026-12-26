@@ -19,7 +19,8 @@ class SuzyLafayette extends \Bga\Games\Bang\Models\Player
     if ($this->getHand()->count() == 0 && Rules::isAbilityAvailable() && $this->hp > 0) {
       $ctx = Stack::getCtx();
       $newAtom = Stack::newSimpleAtom(ST_TRIGGER_ABILITY, $this);
-      if ($ctx['state'] === ST_REACT && isset($ctx['missedNeeded']) && $ctx['missedNeeded'] > 1) {
+      $needsSecondMissed = $ctx['state'] === ST_REACT && isset($ctx['missedNeeded']) && $ctx['missedNeeded'] > 1;
+      if ($needsSecondMissed || $ctx['state'] === ST_NEW_EVENT) {
         Stack::insertOnTop($newAtom);
       } else {
         Stack::insertAfterCardResolution($newAtom, false);
