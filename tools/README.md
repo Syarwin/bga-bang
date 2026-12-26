@@ -138,18 +138,24 @@ for the specs (parallel workers add 100 each).
 ## The update test
 
 Today's code on tables made by the code production ran before the upgrade (`7c7f14f`). Run by hand; it is not part of
-`composer test`. So far it only parks the tables; bringing them up to today's code comes next.
+`composer test`. Server only: nothing here loads a browser.
 
 ```bash
-composer update-test -- --park             # all of them, about three minutes
-composer update-test -- --park '^react-'   # those whose name matches
+composer update-test                       # every table, parked first if it isn't yet
+composer update-test -- '^react-'          # those whose name matches
+composer update-test -- --park             # only park, about three minutes
 ```
 
-The old commit is unpacked into `update/cache/` (gitignored). Old code plays on the harness, through `action_bang`,
-until a table rests in each situation of `update/Situations.php`; its database is dumped to `update/cache/parked/`
-with a side file saying what it is. A table already parked is kept: delete that folder to park afresh, and after
-changing a situation. A situation no game gets to makes the run fail. What the old code needs beyond the fake
-framework is in `update/`, not in `harness/`.
+**Parking**: the old commit is unpacked into `update/cache/` (gitignored). Old code plays on the harness, through
+`action_bang`, until a table rests in each situation of `update/Situations.php`; its database is dumped to
+`update/cache/parked/` with a side file saying what it is. A table already parked is kept: delete that folder to park
+afresh. What the old code needs and the fake framework lacks is in `update/`, not in `harness/`.
+
+**Resuming** (`update/Resume.php`), for each table: `upgradeTableDb()` twice; the columns against a table of today;
+`Validate`; every player's page and a spectator's; the same state and active player; the request the old page would
+send; the bot plays on (to the end of the game for one table per situation); and on a copy the active player quits. A
+refusal of the old page's request is listed and does not fail. A PHP warning from today's code fails the table. A failure names the dump and the command that replays it;
+`HARNESS_KEEP_DB=1` leaves the table in `bga_harness_bang_upd_<name>`.
 
 ## The random-play bot
 

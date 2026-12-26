@@ -19,6 +19,12 @@ final class Park
         return OldTree::cache() . '/parked/' . OldTree::COMMIT . "/{$name}.sql";
     }
 
+    /** @return array{situation: string, seed: int, players: list<int>, options: array<int, int>, state: int, active: int} */
+    public static function side(string $name): array
+    {
+        return json_decode(file_get_contents(self::dump($name) . '.json'), true, flags: JSON_THROW_ON_ERROR);
+    }
+
     /** @return bool false: no seed got there */
     public static function one(string $tree, string $name): bool
     {
