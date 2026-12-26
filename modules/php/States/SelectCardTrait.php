@@ -5,6 +5,7 @@ use Bga\Games\Bang\Core\Stack;
 use Bga\Games\Bang\Managers\Players;
 use Bga\Games\Bang\Managers\Cards;
 use Bga\Games\Bang\Core\Log;
+use Bga\Games\Bang\Core\Snapshots;
 
 // Happens when playing a General Store
 trait SelectCardTrait
@@ -37,6 +38,7 @@ trait SelectCardTrait
 
   public function actSelect(string $cards = ''): void
   {
+    Snapshots::take();
     $ids = $this->parseIds($cards);
     $stackCtx = Stack::getCtx();
     $playerId = $stackCtx['pId'];

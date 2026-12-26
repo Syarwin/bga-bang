@@ -4,6 +4,7 @@ use Bga\Games\Bang\Core\Notifications;
 use Bga\Games\Bang\Managers\Cards;
 use Bga\Games\Bang\Managers\Players;
 use Bga\Games\Bang\Core\Stack;
+use Bga\Games\Bang\Core\Snapshots;
 
 trait RanchTrait
 {
@@ -19,6 +20,7 @@ trait RanchTrait
 
   public function actDiscardCardsRanch(string $cardIds = ''): void
   {
+    Snapshots::take();
     $currentPlayer = Players::getCurrent();
     $ids = $this->parseIds($cardIds);
     $handIds = $this->idsOf($this->argRanch()['_private']['active']['cards']);
@@ -31,6 +33,7 @@ trait RanchTrait
 
   public function actIgnoreRanch(): void
   {
+    Snapshots::take();
     Stack::finishState();
   }
 

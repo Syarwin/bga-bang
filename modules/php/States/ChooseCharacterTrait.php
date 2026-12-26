@@ -3,6 +3,7 @@ namespace Bga\Games\Bang\States;
 use Bga\Games\Bang\Core\Notifications;
 use Bga\Games\Bang\Managers\Cards;
 use Bga\Games\Bang\Managers\Players;
+use Bga\Games\Bang\Core\Snapshots;
 
 trait ChooseCharacterTrait
 {
@@ -58,6 +59,7 @@ trait ChooseCharacterTrait
    */
   public function actChooseCharacter(int $character): void
   {
+    Snapshots::take();
     $currentPlayer = Players::getCurrent();
     $currentPlayer->swapCharactersIfNeeded($character);
     $this->gamestate->setPlayerNonMultiactive($currentPlayer->getId(), ST_CHARACTER_SETUP);

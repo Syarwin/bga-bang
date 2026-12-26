@@ -5,6 +5,7 @@ use Bga\Games\Bang\Managers\EventCards;
 use Bga\Games\Bang\Managers\Players;
 use Bga\Games\Bang\Core\Stack;
 use Bga\Games\Bang\Core\Notifications;
+use Bga\Games\Bang\Core\Snapshots;
 
 trait EndOfLifeTrait
 {
@@ -63,6 +64,7 @@ trait EndOfLifeTrait
 
   public function actDiscardEliminate(string $cards = ''): void
   {
+    Snapshots::take();
     $player = Players::getActive();
     $cardIds = $this->parseIds($cards);
     $this->checkDiscardsEverything($cardIds);
@@ -73,6 +75,7 @@ trait EndOfLifeTrait
 
   public function actDefautDiscardExcess(): void
   {
+    Snapshots::take();
     $this->gamestate->jumpToState(ST_ELIMINATE);
   }
 
@@ -112,6 +115,7 @@ trait EndOfLifeTrait
 
   public function actDiscardVicePenalty(string $cards = ''): void
   {
+    Snapshots::take();
     $player = Players::getActive();
     $cardIds = $this->parseIds($cards);
     $this->checkDiscardsEverything($cardIds);
@@ -123,6 +127,7 @@ trait EndOfLifeTrait
 
   public function actDefautDiscardVicePenalty(): void
   {
+    Snapshots::take();
     $player = Players::getActive();
     $player->discardAllCards();
     Stack::finishState();

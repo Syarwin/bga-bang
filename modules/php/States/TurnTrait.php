@@ -11,6 +11,7 @@ use Bga\Games\Bang\Core\Notifications;
 use Bga\Games\Bang\Core\Stack;
 use Bga\Games\Bang\Managers\Rules;
 use Bga\Games\Bang\Game;
+use Bga\Games\Bang\Core\Snapshots;
 
 trait TurnTrait
 {
@@ -107,6 +108,7 @@ trait TurnTrait
    ****************************************/
   public function actEndTurn(): void
   {
+    Snapshots::take();
     if (Globals::getIsMustPlayCard()) {
       throw new \Bga\GameFramework\UserException(clienttranslate('You must play the highlighted card before ending your turn'));
     }
@@ -136,6 +138,7 @@ trait TurnTrait
 
   public function actCancelEndTurn(): void
   {
+    Snapshots::take();
     Stack::suspendCtx();
     Stack::insertOnTop(Stack::newAtom(ST_PLAY_CARD, [
       'pId' => Players::getActiveId(),
@@ -146,6 +149,7 @@ trait TurnTrait
 
   public function actDiscardExcess(string $cards = ''): void
   {
+    Snapshots::take();
     $player = Players::getActive();
     $cardIds = $this->parseIds($cards);
     $args = $this->argDiscardExcess();

@@ -3,6 +3,7 @@ namespace Bga\Games\Bang\States;
 use Bga\Games\Bang\Core\Notifications;
 use Bga\Games\Bang\Managers\Players;
 use Bga\Games\Bang\Core\Stack;
+use Bga\Games\Bang\Core\Snapshots;
 
 trait BloodBrothersTrait
 {
@@ -47,6 +48,7 @@ trait BloodBrothersTrait
 
   public function actReactBloodBrothers(?int $playerId = null): void
   {
+    Snapshots::take();
     $chosen = $playerId === null ? [] : [$playerId];
     $this->checkOffered($chosen, $this->argBloodBrothers()['_private']['active']['players'], 0);
     if ($playerId !== null) {

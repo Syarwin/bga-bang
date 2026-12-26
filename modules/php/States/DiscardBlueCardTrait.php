@@ -3,6 +3,7 @@ namespace Bga\Games\Bang\States;
 use Bga\Games\Bang\Managers\Players;
 use Bga\Games\Bang\Managers\Cards;
 use Bga\Games\Bang\Core\Stack;
+use Bga\Games\Bang\Core\Snapshots;
 
 trait DiscardBlueCardTrait
 {
@@ -33,6 +34,7 @@ trait DiscardBlueCardTrait
 
   public function actDiscardBlue(int $card): void
   {
+    Snapshots::take();
     $cardIds = array_map(function ($blueCard) {
       return $blueCard->getId();
     }, $this->argChooseAndDiscardBlueCard()['_private']['active']['cards']);

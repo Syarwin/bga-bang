@@ -3,6 +3,7 @@ namespace Bga\Games\Bang\States;
 use Bga\Games\Bang\Managers\Players;
 use Bga\Games\Bang\Core\Stack;
 use Bga\Games\Bang\Managers\Rules;
+use Bga\Games\Bang\Core\Snapshots;
 
 trait HardLiquorTrait
 {
@@ -17,6 +18,7 @@ trait HardLiquorTrait
 
   public function actHardLiquorGainHP(): void
   {
+    Snapshots::take();
     Players::getActive()->gainLife();
     Rules::amendRules([RULE_PHASE_ONE_CARDS_DRAW_BEGINNING => 0]);
     Stack::finishState();
@@ -24,6 +26,7 @@ trait HardLiquorTrait
 
   public function actDeclineHardLiquor(): void
   {
+    Snapshots::take();
     Rules::amendRules(Players::getActive()->getPhaseOneRules(2));
     Stack::finishState();
   }

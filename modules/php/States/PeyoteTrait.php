@@ -5,6 +5,7 @@ use Bga\Games\Bang\Managers\Cards;
 use Bga\Games\Bang\Core\Stack;
 use Bga\Games\Bang\Managers\EventCards;
 use Bga\Games\Bang\Managers\Players;
+use Bga\Games\Bang\Core\Snapshots;
 
 trait PeyoteTrait
 {
@@ -19,6 +20,7 @@ trait PeyoteTrait
 
   public function actPeyoteGuess(bool $isRed): void
   {
+    Snapshots::take();
     $flipped = Cards::drawForLocation(LOCATION_FLIPPED, 1)->first();
     $src = EventCards::getActive();
     $player = Players::getCurrent();

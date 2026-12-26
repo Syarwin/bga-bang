@@ -7,6 +7,7 @@ use Bga\Games\Bang\Managers\Cards;
 use Bga\Games\Bang\Core\Stack;
 use Bga\Games\Bang\Models\AbstractCard;
 use Bga\Games\Bang\Models\Player;
+use Bga\Games\Bang\Core\Snapshots;
 
 trait PlayCardTrait
 {
@@ -38,6 +39,7 @@ trait PlayCardTrait
     ?int $optionArg = null,
     ?int $secondCardId = null
   ): void {
+    Snapshots::take();
     $this->playCardAction($id, [
       'type' => $optionType,
       'player' => $player,

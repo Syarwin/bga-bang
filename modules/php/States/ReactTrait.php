@@ -7,6 +7,7 @@ use Bga\Games\Bang\Core\Stack;
 use Bga\Games\Bang\Managers\Rules;
 use Bga\Games\Bang\Managers\EventCards;
 use Bga\Games\Bang\Models\AbstractCard;
+use Bga\Games\Bang\Core\Snapshots;
 
 trait ReactTrait
 {
@@ -42,6 +43,7 @@ trait ReactTrait
 
   public function actPass(): void
   {
+    Snapshots::take();
     $this->doReact(null);
   }
 
@@ -62,6 +64,7 @@ trait ReactTrait
 
   public function actReact(string $cards = ''): void
   {
+    Snapshots::take();
     $ids = $this->parseIds($cards);
     $this->checkReaction($ids);
     $this->doReact($ids);
@@ -104,6 +107,7 @@ trait ReactTrait
 
   public function actUseAbility(string $cards = ''): void
   {
+    Snapshots::take();
     $player = Players::getActive();
     $this->checkOffered([$player->getCharacter()], [$this->offeredOptions()['character'] ?? '']);
     if ($player->getCharacter() === SID_KETCHUM) {
@@ -129,6 +133,7 @@ trait ReactTrait
 
   public function actPassEndRussianRoulette(): void
   {
+    Snapshots::take();
     $this->checkOffered([REACT_TYPE_RUSSIAN_ROULETTE], [$this->argReact()['type'] ?? '']);
     $this->doEndRussianRoulette();
   }

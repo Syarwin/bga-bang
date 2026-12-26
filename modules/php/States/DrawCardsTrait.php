@@ -3,6 +3,7 @@ namespace Bga\Games\Bang\States;
 use Bga\GameFramework\Actions\Types\StringParam;
 use Bga\Games\Bang\Managers\Players;
 use Bga\Games\Bang\Core\Stack;
+use Bga\Games\Bang\Core\Snapshots;
 
 trait DrawCardsTrait
 {
@@ -22,6 +23,7 @@ trait DrawCardsTrait
 
   public function actDraw(#[StringParam(alphanum: true)] string $selected): void
   {
+    Snapshots::take();
     $this->checkOffered([$selected], $this->argDrawCard()['_private']['active']['options']);
     Players::getActive()->useAbility(['selected' => $selected]);
     Stack::finishState();
