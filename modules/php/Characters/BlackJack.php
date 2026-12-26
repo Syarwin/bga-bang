@@ -29,8 +29,10 @@ class BlackJack extends \Bga\Games\Bang\Models\Player
     $card = $cards->first();
     $suitOverrideInfo = Rules::getSuitOverrideInfo($card, ['H', 'D']);
     if ($suitOverrideInfo['eventChangedResult']) {
-      $msg = $suitOverrideInfo['flipSuccessful'] ? 'Black Jack effect was successful${flipEventMsg}' : 'Black Jack effect failed${flipEventMsg}';
-      Notifications::tell(clienttranslate($msg), $suitOverrideInfo);
+      $msg = $suitOverrideInfo['flipSuccessful']
+        ? clienttranslate('Black Jack effect was successful because of ${event_name}')
+        : clienttranslate('Black Jack effect failed because of ${event_name}');
+      Notifications::tell($msg, $suitOverrideInfo);
     }
 
     if ($suitOverrideInfo['flipSuccessful']) {

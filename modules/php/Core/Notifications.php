@@ -104,7 +104,6 @@ class Notifications
 
   public static function lostLife($player, $amount = 1)
   {
-    // TODO: Fix wording "...loses -X life points". Should be "...loses X life points"
     $msg = clienttranslate('${player_name} loses ${amount} life points');
     $msgYou = clienttranslate('${You} lose ${amount} life points');
     if ($amount == 1) {
@@ -115,7 +114,7 @@ class Notifications
     self::notifyAll('updateHP', $msg, [
       'player' => $player,
       'hp' => $player->getHp(),
-      'amount' => -$amount,
+      'amount' => $amount,
       'msgYou' => $msgYou,
     ]);
   }
@@ -336,6 +335,12 @@ class Notifications
     self::notifyAll('debug', $msg, $args);
   }
 
+  /** $msgByEvent is told instead when the active event turned the flip around */
+  public static function flipResult($suitOverrideInfo, $msg, $msgByEvent, $args = [])
+  {
+    self::tell($suitOverrideInfo['eventChangedResult'] ? $msgByEvent : $msg, $args + $suitOverrideInfo);
+  }
+
   /**
    * drawing a card for cards like barrel, jail, etc.
    */
@@ -521,13 +526,13 @@ class Notifications
       }, $data['ignore']);
     }
 
+    // The plain flip messages still carry it, and have their translations with it
+    $data['flipEventMsg'] = '';
     if (isset($data['eventChangedResult']) && $data['eventChangedResult']) {
-      $eventName = $data['eventChangedResult']['eventName'];
-      $data['flipEventMsg'] = " because of $eventName";
+      $data['event_name'] = $data['eventChangedResult']['eventName'];
+      $data['i18n'][] = 'event_name';
       $data['eventColorOverride'] = $data['eventChangedResult']['eventSuitOverride'];
       $data['preserve'][] = 'eventColorOverride';
-    } else {
-      $data['flipEventMsg'] = '';
     }
 
     if (isset($data['msgYou'])) {

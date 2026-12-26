@@ -84,6 +84,7 @@ final class CharactersATest extends TestCase
 
         $this->assertHp(2, 1);
         $this->assertEqualsCanonicalizing($drawn, $this->hand(2));
+        $this->assertLog('loses 3 life points');
     }
 
     public function testBartCassidyDrawsForALastLifePointThatABeerSaves(): void

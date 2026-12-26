@@ -63,11 +63,21 @@ class Jail extends BlueCard
     if (!$isIgnoreCardsInPlay) $player->discardCard($this, true); // Discard Jail itself
 
     $suitOverrideInfo = Rules::getSuitOverrideInfo($card, 'H');
-    $args = array_merge($suitOverrideInfo, ['player' => $player]);
+    $args = ['player' => $player];
     if ($suitOverrideInfo['flipSuccessful'] || Rules::isIgnoreCardsInPlay()) {
-      Notifications::tell(clienttranslate('${player_name} can make his turn${flipEventMsg}'), $args);
+      Notifications::flipResult(
+        $suitOverrideInfo,
+        clienttranslate('${player_name} can make his turn${flipEventMsg}'),
+        clienttranslate('${player_name} can make his turn because of ${event_name}'),
+        $args
+      );
     } else {
-      Notifications::tell(clienttranslate('${player_name} is skipped${flipEventMsg}'), $args);
+      Notifications::flipResult(
+        $suitOverrideInfo,
+        clienttranslate('${player_name} is skipped${flipEventMsg}'),
+        clienttranslate('${player_name} is skipped because of ${event_name}'),
+        $args
+      );
       Stack::clearAllLeaveLast();
     }
   }

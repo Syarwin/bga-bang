@@ -40,10 +40,18 @@ class Barrel extends \Bga\Games\Bang\Models\BlueCard
 
     $suitOverrideInfo = Rules::getSuitOverrideInfo($card, 'H');
     if ($suitOverrideInfo['flipSuccessful']) {
-      Notifications::tell(clienttranslate('Barrel was successful${flipEventMsg}'), $suitOverrideInfo);
+      Notifications::flipResult(
+        $suitOverrideInfo,
+        clienttranslate('Barrel was successful${flipEventMsg}'),
+        clienttranslate('Barrel was successful because of ${event_name}')
+      );
       $missedNeeded -= 1;
     } else {
-      Notifications::tell(clienttranslate('Barrel failed${flipEventMsg}'), $suitOverrideInfo);
+      Notifications::flipResult(
+        $suitOverrideInfo,
+        clienttranslate('Barrel failed${flipEventMsg}'),
+        clienttranslate('Barrel failed because of ${event_name}')
+      );
     }
     Stack::updateAttackAtomAfterAction($missedNeeded, $this->type);
   }

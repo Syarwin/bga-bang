@@ -18,7 +18,7 @@ trait PreferencesTrait
       case OPTION_GENERAL_STORE_LAST_CARD:
         $player->setGeneralStorePref($value);
         if (!$silent) {
-          Notifications::showMessage((int) $player->getId(), toTranslate('Preference is successfully updated'));
+          Notifications::showMessage((int) $player->getId(), clienttranslate('Preference is successfully updated'));
         }
         break;
       default:

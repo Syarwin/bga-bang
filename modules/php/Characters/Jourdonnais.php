@@ -46,10 +46,18 @@ class Jourdonnais extends \Bga\Games\Bang\Models\Player
 
     $suitOverrideInfo = Rules::getSuitOverrideInfo($card, 'H');
     if ($suitOverrideInfo['flipSuccessful']) {
-      Notifications::tell(clienttranslate('Jourdonnais effect was successful${flipEventMsg}'), $suitOverrideInfo);
+      Notifications::flipResult(
+        $suitOverrideInfo,
+        clienttranslate('Jourdonnais effect was successful${flipEventMsg}'),
+        clienttranslate('Jourdonnais effect was successful because of ${event_name}')
+      );
       $missedNeeded -= 1;
     } else {
-      Notifications::tell(clienttranslate('Jourdonnais effect failed${flipEventMsg}'), $suitOverrideInfo);
+      Notifications::flipResult(
+        $suitOverrideInfo,
+        clienttranslate('Jourdonnais effect failed${flipEventMsg}'),
+        clienttranslate('Jourdonnais effect failed because of ${event_name}')
+      );
     }
 
     Stack::updateAttackAtomAfterAction($missedNeeded, $this->character);

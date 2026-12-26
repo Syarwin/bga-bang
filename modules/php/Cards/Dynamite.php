@@ -42,7 +42,11 @@ class Dynamite extends \Bga\Games\Bang\Models\BlueCard
     $suitOverrideInfo = Rules::getSuitOverrideInfo($card, 'S');
     // Between 2 & 9 of spades ? => kaboom
     if ($suitOverrideInfo['flipSuccessful'] && is_numeric($copyValue) && intval($copyValue) < 10) {
-      Notifications::tell(clienttranslate('Dynamite explodes${flipEventMsg}'), $suitOverrideInfo);
+      Notifications::flipResult(
+        $suitOverrideInfo,
+        clienttranslate('Dynamite explodes${flipEventMsg}'),
+        clienttranslate('Dynamite explodes because of ${event_name}')
+      );
       $player->discardCard($this, true); // Discard Dynamite itself
       $player->loseLife(3);
     } else {

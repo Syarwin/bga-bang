@@ -536,6 +536,7 @@ final class HighNoonTest extends TestCase
         $this->assertHp(1, 4);
         $this->assertContains($mine, $this->hand(1));
         $this->assertState('playCard', seat: 1);
+        $this->assertLog('automatically loses in a Duel because of The Sermon');
     }
 
     public function testADyingSheriffMayDrinkABeerAfterLosingADuelInTheSermon(): void

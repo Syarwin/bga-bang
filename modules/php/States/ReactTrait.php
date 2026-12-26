@@ -36,7 +36,10 @@ trait ReactTrait
       $activeEvent->isBangStrictlyForbidden() &&
       Rules::getCurrentPlayerId() === $player->getId() &&
       ($args['src']['type'] ?? null) === CARD_DUEL) {
-      Notifications::tell('${player_name} automatically loses in a Duel because of The Sermon event card rules', ['player' => $player]);
+      Notifications::tell(
+        clienttranslate('${player_name} automatically loses in a Duel because of The Sermon event card rules'),
+        ['player' => $player]
+      );
       $this->doReact(null);
     }
   }
