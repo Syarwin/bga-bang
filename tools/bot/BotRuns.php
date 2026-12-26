@@ -5,7 +5,8 @@ namespace BgaTools\Bot;
 
 /**
  * What the bot keeps in `tools/bot-runs/` (gitignored): `runs.jsonl`, one line
- * per game, and `failures/`, one file per failed game.
+ * per game, and `failures/`, one file per failed game. On the farm the server
+ * writes both, from {@see entry()}.
  *
  * A seed replays the same game only on the same code, so every game is filed
  * under the code it ran on: the commit, plus a hash of what is not committed.
@@ -166,7 +167,7 @@ final class BotRuns
     }
 
     /**
-     * How to play the game again, alone.
+     * How to play the game again, alone. The farm reads the variables in front of the command.
      *
      * @param array<string, int> $knobs each knob => 1 when the game was picked for it, else 0
      */
@@ -174,8 +175,7 @@ final class BotRuns
     {
         $env = implode('', array_map(fn(string $knob, int $on) => " {$knob}={$on}", array_keys($knobs), $knobs));
 
-        return "BOT_SEEDS={$seed}{$env} XDEBUG_MODE=off vendor/bin/phpunit -c tools/tests/phpunit.xml --group bot --filter "
-            . escapeshellarg(preg_quote($name, '/') . '$');
+        return "BOT_SEEDS={$seed}{$env} composer bot-farm -- --only " . escapeshellarg('^' . preg_quote($name, '/') . '$');
     }
 
     private static function failurePath(string $name): string

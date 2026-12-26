@@ -104,14 +104,23 @@ characters dealt or chosen. The shared part is in `bot/`, free of game code like
 next to this repository. Not in `composer test`.
 
 ```bash
-BOT_SEEDS=1-6 composer bot-coverage      # also `7`, `3,9`; `new:6`: seeds not in the log. With code coverage
+BOT_SEEDS=1-20 composer bot-farm         # on the farm; also `7`, `3,9`; `new:20`: seeds the farm has never played
+composer bot-farm -- --only '^7p'        # some of the games; extra arguments go to `farm run`
 composer bot-report                      # every game in the log, by code; what resolved under 20 times
-BOT_SEEDS=1-6 XDEBUG_MODE=off vendor/bin/paratest -c tools/tests/phpunit.xml --functional --group bot   # without coverage
+BOT_SEEDS=1-6 composer bot-coverage      # plays here, with code coverage and a list of what never ran
+BOT_SEEDS=1-6 XDEBUG_MODE=off vendor/bin/paratest -c tools/tests/phpunit.xml --functional --group bot   # here, without coverage
 ```
+
+The farm (`~/BGA/bga-botfarm`) gets the working tree as it is, committed or not. Before the first run:
+`farm project add .`, then compare the run's peak memory with `worker_budget_mb` and its longest game with
+`job_timeout_s` in `botfarm.json`. After a change there: `farm project refresh bang`. It groups the same failure of many
+games into one cluster (`farm failures bang`); `farm cluster replay <id>` plays its games again on the working tree.
 
 The log is `bot-runs/` (gitignored): `runs.jsonl`, a line per game, and `failures/`, a file per failed game with every move
 and the line that plays it again. A seed replays the same game only on the same code. Create `bot-runs/stop` to end a
-coverage run early and still get its report.
+coverage run early and still get its report. The `Replay:` line runs on the farm; to debug one game here, take its
+variables and keep the game out of the log:
+`BOT_RUNS_DIR=/tmp/bot BOT_SEEDS=7 XDEBUG_MODE=off vendor/bin/phpunit -c tools/tests/phpunit.xml --group bot --filter '7p base random, seed 7$'`.
 
 `tests/Game/RandomPlayer.php` picks each move among those the client offers: a move it offers and the server refuses is a
 bug in the game. A new state, action or way to target gets its move there (`BotCompletenessTest` fails until it has one).

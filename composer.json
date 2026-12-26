@@ -35,6 +35,10 @@
             "@putenv XDEBUG_MODE=off",
             "@php -d pcov.enabled=0 vendor/bin/phpunit -c tools/tests/phpunit.xml"
         ],
+        "bot-farm": [
+            "Composer\\Config::disableProcessTimeout",
+            "@php tools/bot.php --farm"
+        ],
         "bot-report": "@php tools/bot.php --report",
         "bot-coverage": [
             "Composer\\Config::disableProcessTimeout",

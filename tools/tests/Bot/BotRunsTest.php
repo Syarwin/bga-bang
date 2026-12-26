@@ -56,7 +56,7 @@ final class BotRunsTest extends TestCase
     public function testTheReplayLine(): void
     {
         $this->assertSame(
-            "BOT_SEEDS=7 BOT_BRANCH=1 BOT_QUIT=0 XDEBUG_MODE=off vendor/bin/phpunit -c tools/tests/phpunit.xml --group bot --filter '2p \\(solo\\), seed 7$'",
+            "BOT_SEEDS=7 BOT_BRANCH=1 BOT_QUIT=0 composer bot-farm -- --only '^2p \\(solo\\), seed 7$'",
             BotRuns::replayCommand('2p (solo), seed 7', 7, ['BOT_BRANCH' => 1, 'BOT_QUIT' => 0]),
         );
     }

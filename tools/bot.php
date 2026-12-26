@@ -2,12 +2,17 @@
 declare(strict_types=1);
 
 /**
- * The random-play bot (RandomPlayTest): plays it here, reads its log.
+ * The random-play bot (RandomPlayTest): plays it on the farm, reads its log.
  *
- *   BOT_SEEDS=1-5 composer bot-coverage      seeds 1 to 5 (also `7`, `3,9`, `new:20`), with code coverage (BotCoverage)
+ *   composer bot-farm                        seed 1, on the farm's computers
+ *   BOT_SEEDS=1-20 composer bot-farm         seeds 1 to 20 (also `7`, `3,9`)
+ *   BOT_SEEDS=new:20 composer bot-farm       20 seeds the farm has never played
+ *   composer bot-farm -- --only '^3p'        extra arguments go to `farm run` (`farm --help`)
  *   composer bot-report                      every game in the log, by code
+ *   BOT_SEEDS=1-5 composer bot-coverage      plays here, with code coverage (BotCoverage)
  *
- * No game code here.
+ * The farm is ~/BGA/bga-botfarm. Its server writes each game into tools/bot-runs/
+ * (gitignored) as it comes in. No game code here: what differs is in botfarm.json.
  */
 
 use BgaTools\Bot\BotCoverage;
@@ -21,22 +26,48 @@ require $root . '/vendor/autoload.php';
 const COUNTED = ['cards', 'characters', 'events'];
 const RARE    = 20;
 
-$args = array_slice($argv, 1);
-$mode = array_shift($args);
+$args     = array_slice($argv, 1);
+$mode     = array_shift($args);
+$manifest = json_decode((string) file_get_contents($root . '/botfarm.json'), true, flags: JSON_THROW_ON_ERROR);
 
 try {
     exit(match ($mode) {
+        '--farm'     => farm($root, $manifest, $args),
         '--report'   => report(BotRuns::games()),
-        '--coverage' => coverage($root, $args),
-        default      => throw new \InvalidArgumentException('composer bot-report or bot-coverage: see the top of tools/bot.php'),
+        '--coverage' => coverage($root, $manifest, $args),
+        default      => throw new \InvalidArgumentException('composer bot-farm, bot-report or bot-coverage: see the top of tools/bot.php'),
     });
 } catch (\InvalidArgumentException $e) {
     fwrite(STDERR, $e->getMessage() . "\n");
     exit(2);
 }
 
+/**
+ * `farm run`: the working tree as it is now, the seeds of `BOT_SEEDS`, and those
+ * variables of botfarm.json's `env_allowed` that are set here.
+ *
+ * @param list<string> $args for `farm run`
+ */
+function farm(string $root, array $manifest, array $args): int
+{
+    Share::checkAll();
+    $farm = dirname($root) . '/bga-botfarm/bin/farm';
+    if (!is_file($farm)) {
+        throw new \InvalidArgumentException("No farm at {$farm}: bga-botfarm must sit next to this repository");
+    }
+    $command = [PHP_BINARY, $farm, 'run', $manifest['name'], '--seeds', getenv('BOT_SEEDS') ?: '1'];
+    foreach ($manifest['bot']['env_allowed'] as $name) {
+        if ((string) getenv($name) !== '') {
+            array_push($command, '--env', "{$name}=" . getenv($name));
+        }
+    }
+    passthru(implode(' ', array_map('escapeshellarg', [...$command, ...$args])), $status);
+
+    return $status;
+}
+
 /** @param list<string> $args for ParaTest */
-function coverage(string $root, array $args): int
+function coverage(string $root, array $manifest, array $args): int
 {
     if (BotCoverage::driver() === null) {
         throw new \InvalidArgumentException('No coverage driver: load pcov or Xdebug');
@@ -53,7 +84,7 @@ function coverage(string $root, array $args): int
     putenv("BOT_RUN={$run}");
     putenv('XDEBUG_MODE=' . (BotCoverage::driver() === 'xdebug' ? 'coverage' : 'off'));
     // A schema apart from the tests', so a bot run and `composer test` can share the server
-    foreach (['HARNESS_TRACE' => '0', 'HARNESS_DB_SCHEMA' => 'bga_harness_bang_bot'] as $name => $default) {
+    foreach (['HARNESS_TRACE' => '0', 'HARNESS_DB_SCHEMA' => $manifest['bot']['schema_prefix']] as $name => $default) {
         if (getenv($name) === false) {
             putenv("{$name}={$default}");
         }

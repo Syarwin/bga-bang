@@ -55,6 +55,8 @@ class RandomPlayTest extends BotTestCase
 
     protected static function gamesOf(int $seed): iterable
     {
+        // The farm lists the games without the test bootstrap
+        require_once dirname(__DIR__, 3) . '/modules/php/constants.inc.php';
         foreach ([4, 5, 6, 7] as $players) {
             foreach (array_keys(self::EXPANSIONS) as $expansion) {
                 foreach (['random', 'choose'] as $choice) {

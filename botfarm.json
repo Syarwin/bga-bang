@@ -1,0 +1,25 @@
+{
+  "name": "bang",
+  "title": "BANG!",
+  "requires": { "php": ">=8.4", "extensions": ["mysqli", "mbstring"], "mysql": "8.4" },
+  "bundle": { "exclude": ["img/", "doc/", "src/", "tools/bot-runs/", "tools/bga-client/", "node_modules/"] },
+  "bot": {
+    "list": ["php", "vendor/bin/botfarm-kit", "list", "--test", "BgaTools\\Tests\\Game\\RandomPlayTest", "--provider", "games", "--seed-arg", "0"],
+    "worker": ["php", "-d", "pcov.enabled=0", "vendor/bin/phpunit", "-c", "tools/tests/phpunit.xml", "--group", "bot", "--filter", "RandomPlayTest", "--do-not-cache-result", "--no-progress"],
+    "batch_size": 10,
+    "job_timeout_s": 1800,
+    "worker_budget_mb": 300,
+    "schema_prefix": "bga_harness_bang_bot",
+    "env": { "HARNESS_TRACE": "0", "XDEBUG_MODE": "off" },
+    "env_allowed": ["BOT_BRANCH", "BOT_CANT_LOSE", "BOT_QUIT", "BOT_FULL_DIFF", "HARNESS_SNAPSHOTS", "HARNESS_KEEP_DB"]
+  },
+  "results": {
+    "export_dir": "tools/bot-runs",
+    "tally": ["round", "end"],
+    "splits": {
+      "A player quit": "quit == true"
+    },
+    "import": { "name": "{players}p {expansion} {choice}, seed {seed}", "data": ["seed", "players", "expansion", "choice"] }
+  },
+  "replay": "BOT_SEEDS={seed} {env} composer bot-farm -- --only '{name}'"
+}
