@@ -1043,30 +1043,6 @@ div.bang-character-tooltip div.bang-character-tooltip-sizing .player-character-p
 .player-info[data-hand="20"] .player-cards .player-handcount::before, .player-board .bang-player-board[data-hand="20"] .player-cards .player-handcount::before {
   content: "x 20";
 }
-.player-info[data-bullets="0"] .player-cards .player-maxhand::before, .player-board .bang-player-board[data-bullets="0"] .player-cards .player-maxhand::before {
-  content: "0";
-}
-.player-info[data-bullets="1"] .player-cards .player-maxhand::before, .player-board .bang-player-board[data-bullets="1"] .player-cards .player-maxhand::before {
-  content: "1";
-}
-.player-info[data-bullets="2"] .player-cards .player-maxhand::before, .player-board .bang-player-board[data-bullets="2"] .player-cards .player-maxhand::before {
-  content: "2";
-}
-.player-info[data-bullets="3"] .player-cards .player-maxhand::before, .player-board .bang-player-board[data-bullets="3"] .player-cards .player-maxhand::before {
-  content: "3";
-}
-.player-info[data-bullets="4"] .player-cards .player-maxhand::before, .player-board .bang-player-board[data-bullets="4"] .player-cards .player-maxhand::before {
-  content: "4";
-}
-.player-info[data-bullets="5"] .player-cards .player-maxhand::before, .player-board .bang-player-board[data-bullets="5"] .player-cards .player-maxhand::before {
-  content: "5";
-}
-.player-info[data-bullets="6"] .player-cards .player-maxhand::before, .player-board .bang-player-board[data-bullets="6"] .player-cards .player-maxhand::before {
-  content: "6";
-}
-.player-info[data-bullets="7"] .player-cards .player-maxhand::before, .player-board .bang-player-board[data-bullets="7"] .player-cards .player-maxhand::before {
-  content: "7";
-}
 .player-info[data-bullets="0"][data-hand="1"] .player-cards, .player-board .bang-player-board[data-bullets="0"][data-hand="1"] .player-cards {
   color: red;
 }
@@ -1538,7 +1514,7 @@ div.bang-card.selectable:hover .card-front {
   transform: scale(1.05);
   transform-origin: center center;
 }
-div.bang-card.preselected .card-front, div.bang-card.selected .card-front {
+div.bang-card.selected .card-front {
   border: 2px solid red;
   margin-left: -2px;
   margin-top: -2px;
@@ -2006,7 +1982,7 @@ div.bang-card.mustplay {
   font-size: 21.25px;
 }
 
-#logs_wrap .card-copy-color, #logs_wrap .card-color-override {
+#logs_wrap .card-copy-color {
   font-size: 17px;
   margin-left: 1px;
 }
@@ -2404,34 +2380,20 @@ html[data-theme=dark] #role-card {
   display: flex;
   justify-content: space-around;
 }
-#player_config #player_info_row {
-  display: flex;
-  justify-content: space-around;
-  align-items: center;
-  margin-bottom: 10px;
-}
-#player_config #show-help,
-#player_config #show-settings,
-#player_config #show-scores {
+#player_config #show-settings {
   height: 40px;
   width: 50px;
   display: flex;
   justify-content: center;
   align-items: center;
 }
-#player_config #show-help:hover,
-#player_config #show-settings:hover,
-#player_config #show-scores:hover {
+#player_config #show-settings:hover {
   color: grey;
 }
-#player_config #show-help,
-#player_config #show-settings,
-#player_config #show-scores {
+#player_config #show-settings {
   cursor: pointer;
 }
-#player_config #show-help svg,
-#player_config #show-settings svg,
-#player_config #show-scores svg {
+#player_config #show-settings svg {
   width: auto;
   height: 40px;
 }

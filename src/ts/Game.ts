@@ -3,7 +3,6 @@ import { Actions } from './actions.js';
 import { Cards } from './cards.js';
 import { IGNORABLE_NOTIFICATIONS } from './constants.js';
 import { showGhostTownDisclaimer } from './disclaimer.js';
-import { byId } from './dom.js';
 import { Hand } from './hand.js';
 import { showPlayersHelp } from './help.js';
 import { formatLog } from './logFormat.js';
@@ -35,9 +34,7 @@ export class Game {
     private model: Model | undefined;
     private players: Players | undefined;
 
-    constructor(private readonly bga: BangBga) {
-        bga.gameui.default_viewport = 'width=840';
-    }
+    constructor(private readonly bga: BangBga) {}
 
     setup(gamedatas: BangGamedatas): void {
         const { bga } = this;
@@ -112,10 +109,7 @@ export class Game {
     /** BGA reads these two from its own object only, not from this class */
     private takeOverLayout(hand: Hand, settings: Settings): void {
         const { gameui } = this.bga;
-        gameui.onScreenWidthChange = () => {
-            ['page-content', 'page-title', 'right-side-first-part'].forEach((id) => byId(id)?.style.removeProperty('zoom'));
-            hand.center();
-        };
+        gameui.onScreenWidthChange = () => hand.center();
         // It has been called once already
         gameui.onScreenWidthChange();
 

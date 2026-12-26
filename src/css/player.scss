@@ -88,10 +88,6 @@ div.bang-character-tooltip {
 }
 
 .bang-player {
-  &.turn .bang-player-container {
-    //      border:1px solid blue;
-  }
-
   &.inactive {
     .player-info {
       opacity: 0.6;
@@ -273,12 +269,6 @@ div.bang-character-tooltip {
       content: 'x #{$i}';
     }
   }
-  @for $i from 0 through 7 {
-    &[data-bullets='#{$i}'] .player-cards .player-maxhand::before {
-      content: '#{$i}';
-    }
-  }
-
   @for $i from 0 through 7 {
     @for $j from $i + 1 through 20 {
       &[data-bullets='#{$i}'][data-hand='#{$j}'] .player-cards {

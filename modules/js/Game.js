@@ -3,7 +3,6 @@ import { Actions } from './actions.js';
 import { Cards } from './cards.js';
 import { IGNORABLE_NOTIFICATIONS } from './constants.js';
 import { showGhostTownDisclaimer } from './disclaimer.js';
-import { byId } from './dom.js';
 import { Hand } from './hand.js';
 import { showPlayersHelp } from './help.js';
 import { formatLog } from './logFormat.js';
@@ -33,7 +32,6 @@ import { tplBoard } from './tpls.js';
 export class Game {
     constructor(bga) {
         this.bga = bga;
-        bga.gameui.default_viewport = 'width=840';
     }
     setup(gamedatas) {
         const { bga } = this;
@@ -96,10 +94,7 @@ export class Game {
     }
     takeOverLayout(hand, settings) {
         const { gameui } = this.bga;
-        gameui.onScreenWidthChange = () => {
-            ['page-content', 'page-title', 'right-side-first-part'].forEach((id) => byId(id)?.style.removeProperty('zoom'));
-            hand.center();
-        };
+        gameui.onScreenWidthChange = () => hand.center();
         gameui.onScreenWidthChange();
         const orderPanels = gameui.updatePlayerOrdering.bind(gameui);
         gameui.updatePlayerOrdering = () => {

@@ -55,7 +55,7 @@ div.bang-card {
       transform-origin: center center;
     }
   }
-  &.preselected, &.selected {
+  &.selected {
     .card-front {
       border: 2px solid red;
       margin-left:-2px;
@@ -206,7 +206,7 @@ div.bang-card {
 }
 
 #logs_wrap {
-  .card-copy-color,.card-color-override {
+  .card-copy-color {
     font-size: 17px;
     margin-left: 1px;
   }

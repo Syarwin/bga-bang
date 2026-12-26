@@ -6,16 +6,7 @@
     justify-content: space-around;
   }
 
-  #player_info_row {
-    display: flex;
-    justify-content: space-around;
-    align-items: center;
-    margin-bottom: 10px;
-  }
-
-  #show-help,
-  #show-settings,
-  #show-scores {
+  #show-settings {
     height: 40px;
     width: 50px;
     display: flex;
