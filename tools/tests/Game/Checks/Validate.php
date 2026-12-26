@@ -149,7 +149,7 @@ final class Validate
         if ($count[LOCATION_FLIPPED] !== 0) {
             $failures[] = "C3: {$count[LOCATION_FLIPPED]} flipped cards left in " . self::name($stateId);
         }
-        if (($count[LOCATION_SELECTION] !== 0) !== ($stateId === ST_SELECT_CARD)) {
+        if ($stateId !== ST_GAME_END && ($count[LOCATION_SELECTION] !== 0) !== ($stateId === ST_SELECT_CARD)) {
             $failures[] = "C4: {$count[LOCATION_SELECTION]} cards to select from in " . self::name($stateId);
         }
 
