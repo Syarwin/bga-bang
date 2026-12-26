@@ -149,7 +149,7 @@ class Game extends Table
       return 0;
     } else {
       $bulletsSum = (int)$this->getUniqueValueFromDB('SELECT SUM(player_bullets) FROM player');
-      $currentHpSum = (int)$this->getUniqueValueFromDB('SELECT SUM(player_hp) FROM player');
+      $currentHpSum = (int)$this->getUniqueValueFromDB('SELECT SUM(GREATEST(player_hp, 0)) FROM player');
       $lostBullets = $bulletsSum - $currentHpSum;
       return $lostBullets / $bulletsSum * 100;
     }

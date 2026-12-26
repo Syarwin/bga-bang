@@ -134,6 +134,26 @@ final class RegressionTest extends TestCase
         return ['Panic!' => [CARD_PANIC], 'Cat Balou' => [CARD_CAT_BALOU]];
     }
 
+    /** Found by the bot: the game was at 106 percent. */
+    public function testLifePointsLostBelowZeroDoNotCountForTheProgression(): void
+    {
+        $this->newGame(characters: [2 => SID_KETCHUM]);
+        foreach (range(1, 4) as $seat) {
+            $this->emptyHand($seat);
+        }
+        $this->stackDeck(['2S']);
+        $this->give(1, CARD_MISSED);
+        $this->give(2, CARD_MISSED, CARD_MISSED, CARD_BANG, CARD_BANG, CARD_DUEL, CARD_JAIL);
+        $this->inPlay(2, CARD_DYNAMITE);
+        $this->hp(2, 1);
+
+        $this->endTurn(1);
+
+        $this->assertState('reactBeer', seat: 2);
+        $bullets = array_map(fn(int $seat) => $this->player($seat, fn($player) => $player->getBullets()), range(1, 4));
+        $this->assertEquals($bullets[1] / array_sum($bullets) * 100, $this->h->read(fn($game) => $game->getGameProgression()));
+    }
+
     /** @return list<int> the cards to pick from; seat 1, whose turn it is, is first, with a Beer in hand, the others with nothing */
     private function openTheGeneralStore(): array
     {
