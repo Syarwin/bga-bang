@@ -70,8 +70,7 @@ trait PlaysTheGame
 
         $this->placed = [];
         $this->sent = [];
-        $this->h = new Harness(dirname(__DIR__, 3), 'Bga\\Games\\Bang', $this->environment);
-        Watch::over($this->h);
+        $this->h = $this->openHarness();
         // The choice of characters comes before any card is dealt: roles and characters can still change there
         $this->h->createTable(array_map($this->playerId(...), $seats), [OPTION_CHOOSE_CHARACTERS => CHARACTERS_CHOOSE] + $options, $seed);
         $this->h->arrange(function (Game $game) use ($seats, $roles, $characters, $everyCharacter): void {
@@ -88,6 +87,15 @@ trait PlaysTheGame
                 $game->gamestate->setPlayerNonMultiactive($this->playerId($seat), ST_CHARACTER_SETUP);
             }
         });
+    }
+
+    /** The harness a new table is set up on; the local client's arranger has its own (tools/bga-client). */
+    protected function openHarness(): Harness
+    {
+        $h = new Harness(dirname(__DIR__, 3), 'Bga\\Games\\Bang', $this->environment);
+        Watch::over($h);
+
+        return $h;
     }
 
     /**

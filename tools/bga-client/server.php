@@ -20,12 +20,20 @@
  * As in the PHP tests, `Validate` and `Payloads` check every request, and
  * `Secrets` every page load and every action's notifications; a failure is
  * logged and kept in `failures.json`.
+ *
+ * The browser tests (tests/, `npm test`) run their own server, apart from
+ * this one: `BGA_CLIENT_SCHEMA` is its database, `BGA_CLIENT_STATE` the
+ * folder of its table.json, prefs.json, failures.json and rand.json, and
+ * `BGA_CLIENT_TEST=1` opens the `/harness/*` calls they set tables up with,
+ * and `BGA_CLIENT_ENV=prod` makes it a production table, as in the PHP tests
+ * (the default is a Studio one).
  */
 declare(strict_types=1);
 
 use Bga\GameFramework\NotificationMessage;
 use Bga\GameFramework\Table;
 use Bga\GameFramework\UserException;
+use BgaTools\Client\Arranger;
 use BgaTools\Client\Capture;
 use BgaTools\Client\Packets;
 use BgaTools\Client\Prefs;
@@ -76,7 +84,12 @@ function under(string $base, string $rel): ?string
     return $file !== false && str_starts_with($file, realpath($base) . '/') ? $file : null;
 }
 
-/** The harness on the table, with the PHP tests' checks after every request ({@see failed()}). */
+/**
+ * The harness on the table, with the PHP tests' checks after every request
+ * ({@see failed()}), and the `bga_rand()` values a test queued
+ * (`/harness/queueRand`): each request is its own process, so what one
+ * leaves unused is kept for the next.
+ */
 function harness(string $root, string $stateDir): Harness
 {
     require_once $root . '/tools/harness/bootstrap.php';
@@ -96,10 +109,17 @@ function harness(string $root, string $stateDir): Harness
     $table          = is_file("{$stateDir}/table.json") ? json_decode((string) file_get_contents("{$stateDir}/table.json"), true) : null;
     $h->requestSeed = isset($table['seed']) ? (int) $table['seed'] : null;
 
+    $randFile = "{$stateDir}/rand.json";
+    $queued   = is_file($randFile) ? (json_decode((string) file_get_contents($randFile), true) ?: []) : [];
+    if ($queued !== []) {
+        $h->queueRand(...$queued);
+        register_shutdown_function(fn() => file_put_contents($randFile, json_encode($h->unusedRand())));
+    }
+
     return $h;
 }
 
-/** A check's failures: logged, and added to `failures.json`. */
+/** A check's failures: logged, and added to `failures.json`, which the browser tests read. */
 function failed(string $stateDir, string $when, array $failures): void
 {
     if ($failures === []) {
@@ -310,14 +330,32 @@ function playerIds(string $root, int $count): array
     return range(FIRST_PLAYER, FIRST_PLAYER - 1 + (in_array($count, $counts, true) ? $count : min($counts)));
 }
 
+/**
+ * Gives every player of a table the same preferences.
+ *
+ * @param list<int> $players
+ * @param array<int|string, int|string> $values preference id => value
+ */
+function savePrefs(string $stateDir, array $players, array $values): void
+{
+    $prefs = new Prefs("{$stateDir}/prefs.json");
+    foreach ($players as $pid) {
+        foreach ($values as $id => $value) {
+            $prefs->set($pid, ctype_digit((string) $id) ? (int) $id : (string) $id, (int) $value);
+        }
+    }
+}
+
 /** Deletes what the previous table left. */
 function forgetTable(string $stateDir): void
 {
     @unlink("{$stateDir}/failures.json");
+    @unlink("{$stateDir}/rand.json");
 }
 
 /**
- * A new table of `$count` players, who keep their saved preferences. Its check failures start empty.
+ * A new table of `$count` players, who keep their saved preferences. Its check failures and
+ * queued rand values start empty.
  *
  * @param array<int|string, int|string> $options option id => value, over the defaults
  * @return list<int> the players, in table order
@@ -347,6 +385,80 @@ if ($path === '/new') {
         return;
     }
     header('Location: /tableview?as=' . $players[0]);
+
+    return;
+}
+
+// ── Test set-ups: the browser tests' way into the harness (tests/fixtures.ts) ─
+
+if (str_starts_with($path, '/harness/')) {
+    if (getenv('BGA_CLIENT_TEST') !== '1') {
+        http_response_code(404);
+
+        return;
+    }
+    $body = json_decode((string) file_get_contents('php://input'), true) ?: [];
+    try {
+        switch (substr($path, strlen('/harness/'))) {
+            case 'new':
+                // Preferences first: the game reads some at setup
+                savePrefs($stateDir, playerIds($root, (int) ($body['players'] ?? 0)), (array) ($body['prefs'] ?? []));
+                json(['players' => newTable($root, $stateDir, (int) ($body['players'] ?? 0), (array) ($body['options'] ?? []), (int) ($body['seed'] ?? 1))]);
+                break;
+            case 'arrange':
+                // A table with chosen characters, roles and cards, as the PHP tests arrange one (Arranger.php)
+                forgetTable($stateDir);
+                $seed = (int) ($body['seed'] ?? 1);
+                file_put_contents("{$stateDir}/table.json", json_encode(['players' => [], 'seed' => $seed]));
+                $h = harness($root, $stateDir);
+                require_once __DIR__ . '/Arranger.php';
+                $players = playerIds($root, (int) ($body['players'] ?? 0));
+                savePrefs($stateDir, $players, (array) ($body['prefs'] ?? []));
+                $h->cacheSetups     = false;
+                $h->userPreferences = (new Prefs("{$stateDir}/prefs.json"))->gamePrefs($players);
+                $made = (new Arranger($h))->arrange($body);
+                file_put_contents("{$stateDir}/table.json", json_encode(['players' => $made['players'], 'seed' => $seed]));
+                json($made);
+                break;
+            case 'debug':
+                // A Studio debug function, as the PHP tests' `$h->debug()` runs it
+                $h = harness($root, $stateDir);
+                $h->attachTable();
+                $h->debug((int) $body['pid'], (string) $body['function'], array_map('strval', $body['args'] ?? []));
+                json(['ok' => true]);
+                break;
+            case 'queueRand':
+                $file = "{$stateDir}/rand.json";
+                $queued = is_file($file) ? (json_decode((string) file_get_contents($file), true) ?: []) : [];
+                file_put_contents($file, json_encode([...$queued, ...array_map('intval', $body['values'] ?? [])]));
+                json(['ok' => true]);
+                break;
+            case 'lastPacket':
+                // What a tab of `pid` has once every packet has reached it
+                $h = harness($root, $stateDir);
+                $h->attachTable();
+                json(['packetId' => (new Packets($capture->tableId))->lastFor((int) ($_GET['pid'] ?? 0))]);
+                break;
+            case 'page':
+                // What a page load gets, and the state the table is in: for a test's checks
+                $h = harness($root, $stateDir);
+                $h->attachTable();
+                $pid = (int) ($_GET['pid'] ?? 0);
+                // At 99, BGA's own end of the game, there is no state to build a page's args from
+                json(['stateId' => $h->stateId()] + ($h->stateId() === 99
+                    ? ['gamedatas' => json_decode(json_encode($h->read(fn(Table $game) => (new \ReflectionMethod($game, 'getAllDatas'))->invoke($game, $pid), $pid)), true), 'args' => null]
+                    : $h->loadPage($pid)));
+                break;
+            case 'failures':
+                json(['failures' => is_file("{$stateDir}/failures.json") ? json_decode((string) file_get_contents("{$stateDir}/failures.json"), true) : []]);
+                break;
+            default:
+                http_response_code(404);
+        }
+    } catch (\Throwable $e) {
+        http_response_code(500);
+        json(['error' => $e::class . ': ' . $e->getMessage()]);
+    }
 
     return;
 }

@@ -6,7 +6,7 @@ Everything here runs on your computer: no CI, and nothing under `tools/` is depl
 |---|---|
 | `harness/` | A fake of BGA's framework on a real MySQL: runs the real game code, one simulated request at a time |
 | `tests/` | PHPUnit tests: the harness's own (`Harness/`) and the game's (`Game/`) |
-| `bga-client/` | BGA's own client on the harness: the game in a browser, without Studio |
+| `bga-client/` | BGA's own client on the harness: the game in a browser, without Studio, and Playwright specs |
 | `phpstan/` | An extension that knows the magic methods of `Core/Globals` |
 
 ```bash
@@ -108,6 +108,9 @@ tools/harness/start-db.sh
 cd tools/bga-client
 npm install                               # once
 npm run serve                             # play by hand: http://127.0.0.1:8098/, one tab per player
+npm test                                  # the specs in tests/ (-- --grep General for one)
+BGA_CLIENT_WORKERS=4 npm test             # four specs at once, each on a server and database of its own
+BGA_CLIENT_SLOW=1 npm test -- --headed    # with animations, to watch
 ```
 
 **It needs a capture of BGA's client files** in `cache/<release>/`. That is BGA's code: gitignored, never committed.
@@ -119,7 +122,13 @@ The game's `.js` and `.css` come from the working tree, so F5 shows a change. `v
 in the XHR response, as on Studio. The bar under the page reloads the CSS, opens other players' tabs and runs `debug_*`
 functions.
 
-The ports are per project, so two games can run at once: `serve.sh` (and `server.php`'s docblock) for playing.
+A spec sets its table up through `tests/fixtures.ts` (`arrange()` names the characters, roles and cards) and waits
+with `idle()`, never with a timeout. It also fails on console errors, uncaught exceptions, server errors, requests off
+localhost, and `Validate`, `Payloads` or `Secrets` failures. It keeps `gameui.instantaneousMode` off: the dojo client
+selects cards only once their flight has ended, so `idle()` counts those timers instead.
+
+The ports are per project, so two games can run at once: `serve.sh` (and `server.php`'s docblock) for playing, `tests/fixtures.ts`
+for the specs (parallel workers add 100 each).
 
 ## The random-play bot
 
