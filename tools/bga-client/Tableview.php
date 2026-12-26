@@ -24,7 +24,7 @@ final class Tableview
         private readonly Capture $capture,
     ) {}
 
-    public function page(int $playerId): string
+    public function page(int $playerId, bool $isOld = false, bool $canGoBack = false): string
     {
         $players = $this->h->read(fn() => Db::rows('SELECT `player_id` AS id, `player_name` AS name, `player_color` AS color FROM `player` ORDER BY `player_id`'));
         $buttons = implode('', array_map(fn(array $p) => sprintf(
@@ -37,6 +37,8 @@ final class Tableview
 
         return strtr(self::TEMPLATE, [
             '{release}'   => $this->capture->release,
+            '{old}'       => $isOld ? '' : 'hidden',
+            '{back}'      => $canGoBack ? '' : 'hidden',
             '{game}'      => $this->gameName,
             '{table}'     => (string) $this->capture->tableId,
             '{player}'    => (string) $playerId,
@@ -74,6 +76,7 @@ final class Tableview
     #functions form { display: flex; align-items: center; gap: 8px; margin: 4px 0; }
     #functions form b { flex: 1; margin-right: 16px; }
     #functions input { width: 90px; }
+    #old-code { align-self: center; color: #fbbf24; font-weight: bold; }
     #error { color: #b91c1c; white-space: normal; max-width: 480px; }
 </style>
 </head>
@@ -82,6 +85,9 @@ final class Tableview
 <div id="debug-tools">
     <div id="functions" hidden><div id="error"></div></div>
     <div class="row">
+        <span id="old-code" {old}>old code</span>
+        <button type="button" class="button" id="update" title="Upgrade the table; open tabs stay as they are" {old}>Update</button>
+        <button type="button" class="button" id="back" title="The table as before the update, on the old code. Reload every tab after it" {back}>Back</button>
         <button type="button" class="button" id="reload-css" title="Reload CSS"><i class="fa fa-rotate-right fa-repeat"></i> CSS</button>
         {players}
         <button type="button" class="button" id="open-functions" title="Debug functions" aria-label="Debug functions"><i class="fa fa-bug"></i></button>
@@ -143,6 +149,18 @@ final class Tableview
         error.textContent = reply.status == 1 ? '' : reply.error;
         panel.hidden = reply.status == 1;
     });
+
+    for (const id of ['update', 'back']) {
+        document.getElementById(id).addEventListener('click', async () => {
+            const reply = await (await fetch('/local/' + id, {method: 'POST'})).json();
+            error.textContent = reply.error ?? '';
+            panel.hidden = !reply.error;
+            if (reply.error) return;
+            document.getElementById('old-code').hidden = id === 'update';
+            document.getElementById('update').hidden = id === 'update';
+            document.getElementById('back').hidden = id === 'back';
+        });
+    }
 
     document.getElementById('reload-css').addEventListener('click', () => {
         const doc = document.getElementById('game').contentDocument;

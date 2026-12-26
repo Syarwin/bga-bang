@@ -1121,6 +1121,9 @@ final class Harness
     {
         if ($args !== null && isset($args['_private'])) {
             $args['_private'] = $args['_private'][$playerId] ?? ($isActive ? $args['_private']['active'] ?? null : null);
+            if ($args['_private'] === null) {
+                unset($args['_private']);
+            }
         }
 
         return $args;

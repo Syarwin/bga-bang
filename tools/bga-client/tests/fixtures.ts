@@ -76,6 +76,8 @@ export interface Parked {
     players: number[];
     state: number;
     moves: number;
+    /** Who was to move when it was parked. */
+    active: number;
 }
 
 /** Sent at any time: not a move. */
@@ -221,6 +223,8 @@ export class Table {
     players: number[] = [];
     /** The moves the server has accepted from any tab. */
     moves = 0;
+    /** The moves it has refused or failed on. */
+    refused = 0;
     /** Server check failures a test expects. */
     tolerated: RegExp | null = null;
     /** Console errors a test expects. */
@@ -245,11 +249,17 @@ export class Table {
     }
 
     /** A parked table of the update test, brought to the served code by `upgradeTableDb()`. */
-    async parked(name: string): Promise<Parked> {
-        const reply = await this.post('parked', { name });
+    async parked(name: string, { old = false } = {}): Promise<Parked> {
+        const reply = await this.post('parked', { name, old });
         this.players = reply.players;
 
         return reply;
+    }
+
+    /** A deploy: the table is upgraded and served by the working copy, open tabs stay as they are. */
+    async update(): Promise<void> {
+        const reply = await fetch(`${this.baseURL}/local/update`, { method: 'POST' });
+        if (!reply.ok) throw new Error(`/local/update: ${(await reply.json()).error}`);
     }
 
     /** The tab of a seat: seats are in turn order, from 1. Opens every player's tab first. */
@@ -354,6 +364,7 @@ export class Table {
             if (!/\/act\w+\.html/.test(response.url())) return;
             const reply = await response.json().catch(() => null);
             if (reply?.status == 1 && !ASIDE.test(response.url())) this.moves++;
+            if (reply?.status == 0) this.refused++;
             if (reply?.status == 0 && reply.expected != 1) {
                 this.problems.push(`${tab}, server error on ${new URL(response.url()).pathname}: ${reply.error}`);
             }

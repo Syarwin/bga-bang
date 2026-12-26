@@ -11,6 +11,11 @@
  * (tools/harness/start-db.sh). Nothing is fetched from BGA. See
  * tools/README.md.
  *
+ * A table may run on the code production had before the upgrade (`code` in
+ * table.json, unpacked by tools/update/OldTree.php): PHP, JS and CSS then come
+ * from that tree, and the PHP tests' checks, written for today's, are off. The
+ * bar under the page updates it, open tabs as they are, and takes it back.
+ *
  * A player's actions run through the harness (`Harness::act()`). Their
  * notifications reach the acting tab in the action's own reply, and every tab
  * through a server-sent event stream (`/local/events`), which holds one of
@@ -39,9 +44,11 @@ use BgaTools\Client\Packets;
 use BgaTools\Client\Prefs;
 use BgaTools\Client\Shell;
 use BgaTools\Client\Tableview;
+use BgaTools\Harness\Db;
 use BgaTools\Harness\Harness;
 use BgaTools\Harness\Jsonc;
 use BgaTools\Update\Dump;
+use BgaTools\Update\OldHarness;
 use BgaTools\Update\OldTree;
 use BgaTools\Update\Park;
 use BgaTools\Tests\Game\Checks\Payloads;
@@ -60,6 +67,32 @@ $game     = 'bang';
 /** The id of the first seat, as the PHP tests' players (PlaysTheGame). */
 const FIRST_PLAYER = 2001;
 $path     = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+
+/** The commit the table runs on; null: the working copy. */
+function codeOf(string $stateDir): ?string
+{
+    $file = "{$stateDir}/table.json";
+
+    return is_file($file) ? (json_decode((string) file_get_contents($file), true)['code'] ?? null) : null;
+}
+
+/** @param list<int> $players */
+function saveTableFile(string $stateDir, array $players, int $seed, ?string $code): void
+{
+    file_put_contents("{$stateDir}/table.json", json_encode(['players' => $players, 'seed' => $seed] + ($code === null ? [] : ['code' => $code])));
+}
+
+function schema(): string
+{
+    return getenv('BGA_CLIENT_SCHEMA') ?: 'bga_harness_bang_client';
+}
+
+function updateClasses(string $root): void
+{
+    foreach (['OldTree', 'OldHarness', 'Park', 'Dump'] as $class) {
+        require_once "{$root}/tools/update/{$class}.php";
+    }
+}
 
 /** A file from one of the allowed folders, with a type the browser accepts for ES modules. */
 function serveFile(string $file): void
@@ -95,18 +128,33 @@ function under(string $base, string $rel): ?string
  */
 function harness(string $root, string $stateDir): Harness
 {
-    require_once $root . '/tools/harness/bootstrap.php';
+    // Old and new code define the same constants: a request boots one of them only
+    $old = codeOf($stateDir) !== null;
+    if ($old) {
+        updateClasses($root);
+        $tree = OldTree::unpack($root);
+        OldHarness::boot($root, $tree);
+    } else {
+        require_once $root . '/tools/harness/bootstrap.php';
+    }
     require_once __DIR__ . '/Shell.php';
     require_once __DIR__ . '/Tableview.php';
     require_once __DIR__ . '/Packets.php';
     putenv('HARNESS_TRACE=0');
 
-    $h = new Harness($root, 'Bga\\Games\\Bang', getenv('BGA_CLIENT_ENV') ?: 'studio', getenv('BGA_CLIENT_SCHEMA') ?: 'bga_harness_bang_client');
+    $h = new Harness(
+        $old ? $tree : $root,
+        $old ? 'BANG' : 'Bga\\Games\\Bang',
+        getenv('BGA_CLIENT_ENV') ?: 'studio',
+        schema(),
+    );
     $h->keepNotifications = false;
-    $h->afterRequest      = fn(string $request) => failed($stateDir, "Validate after {$request}", Validate::failures($h));
-    $h->afterPageLoad     = fn(int $playerId, array $page) => failed($stateDir, "Secrets on player {$playerId}'s page", Secrets::of($h)->inPage($playerId, $page));
+    if (!$old) {
+        $h->afterRequest  = fn(string $request) => failed($stateDir, "Validate after {$request}", Validate::failures($h));
+        $h->afterPageLoad = fn(int $playerId, array $page) => failed($stateDir, "Secrets on player {$playerId}'s page", Secrets::of($h)->inPage($playerId, $page));
+    }
     // Every request, the table's setup included
-    $h->beforeFlush       = fn(Table $game, array $pending) => sends($stateDir, $game, $pending);
+    $h->beforeFlush       = fn(Table $game, array $pending) => $old ? asBgaSends($game, $pending) : sends($stateDir, $game, $pending);
 
     // The same game whatever runs it: each request seeded from the table's seed and move number
     $table          = is_file("{$stateDir}/table.json") ? json_decode((string) file_get_contents("{$stateDir}/table.json"), true) : null;
@@ -296,6 +344,20 @@ if ($path === '/local/shim.js') {
 if (preg_match('#^/game/+(.+)$#', $path, $m)) {
     // A dojo client's module (an old tree's bang.js) loads by its own name, beside the stylesheet
     $allowed = preg_match('#^(modules/|img/|' . $game . '\.(css|js)$)#', $m[1]) === 1;
+    if ($allowed && codeOf($stateDir) !== null) {
+        updateClasses($root);
+        // The old tree is unpacked without its images: today's serve, and git for one deleted since
+        if (!str_starts_with($m[1], 'img/')) {
+            serveFile(under(OldTree::unpack($root), $m[1]) ?? '');
+        } elseif (under($root, $m[1]) === null) {
+            header('Content-Type: image/' . (str_ends_with($m[1], '.png') ? 'png' : 'jpeg'));
+            passthru('git -C ' . escapeshellarg($root) . ' show ' . escapeshellarg(OldTree::COMMIT . ":{$m[1]}"));
+        } else {
+            serveFile(under($root, $m[1]));
+        }
+
+        return;
+    }
     serveFile($allowed ? (under($clientDir, $m[1]) ?? '') : '');
 
     return;
@@ -308,7 +370,7 @@ if ($path === '/' || $path === '/index.html') {
     echo '<!doctype html><meta charset="utf-8"><title>BGA client (local)</title><h1>Local BGA client</h1>'
         . '<form action="/new"><label>Players <select name="players">'
         . implode('', array_map(fn(int $n) => "<option>{$n}</option>", playerCounts($root)))
-        . '</select></label> <button>New table</button></form>'
+        . '</select></label> <label><input type="checkbox" name="code" value="old"> on the old code</label> <button>New table</button></form>'
         . '<p>Options at another value than their default: <code>/new?players=2&amp;options[100]=2</code></p>';
     if (is_file("{$stateDir}/table.json")) {
         foreach (json_decode(file_get_contents("{$stateDir}/table.json"), true)['players'] as $pid) {
@@ -356,6 +418,7 @@ function forgetTable(string $stateDir): void
 {
     @unlink("{$stateDir}/failures.json");
     @unlink("{$stateDir}/rand.json");
+    @unlink("{$stateDir}/before-update.sql");
 }
 
 /**
@@ -365,23 +428,29 @@ function forgetTable(string $stateDir): void
  * @param array<int|string, int|string> $options option id => value, over the defaults
  * @return list<int> the players, in table order
  */
-function newTable(string $root, string $stateDir, int $count, array $options, int $seed): array
+function newTable(string $root, string $stateDir, int $count, array $options, int $seed, ?string $code = null): array
 {
     forgetTable($stateDir);
+    saveTableFile($stateDir, [], $seed, $code);
     $h       = harness($root, $stateDir);
     $players = playerIds($root, $count);
     $h->cacheSetups     = false;
     $h->requestSeed     = null;
     $h->userPreferences = (new Prefs("{$stateDir}/prefs.json"))->gamePrefs($players);
     $h->createTable($players, array_map('intval', $options), $seed);
-    file_put_contents("{$stateDir}/table.json", json_encode(['players' => $players, 'seed' => $seed]));
+    saveTableFile($stateDir, $players, $seed, $code);
 
     return $players;
 }
 
 if ($path === '/new') {
     try {
-        $players = newTable($root, $stateDir, (int) ($_GET['players'] ?? 0), (array) ($_GET['options'] ?? []), random_int(1, PHP_INT_MAX));
+        $code = null;
+        if (isset($_GET['code'])) {
+            updateClasses($root);
+            $code = OldTree::COMMIT;
+        }
+        $players = newTable($root, $stateDir, (int) ($_GET['players'] ?? 0), (array) ($_GET['options'] ?? []), random_int(1, PHP_INT_MAX), $code);
     } catch (UserException $e) {
         // A table BGA's lobby would refuse (gameoptions.jsonc `startcondition`)
         header('Content-Type: text/html; charset=utf-8');
@@ -390,6 +459,37 @@ if ($path === '/new') {
         return;
     }
     header('Location: /tableview?as=' . $players[0]);
+
+    return;
+}
+
+// ── Update and back: a deploy under open tabs ───────────────────────────────
+
+if ($path === '/local/update' || $path === '/local/back') {
+    $table  = json_decode((string) file_get_contents("{$stateDir}/table.json"), true);
+    $backup = "{$stateDir}/before-update.sql";
+    try {
+        require_once $root . '/tools/harness/bootstrap.php';
+        updateClasses($root);
+        if ($path === '/local/back') {
+            Dump::load($backup, schema());
+            saveTableFile($stateDir, $table['players'], $table['seed'], OldTree::COMMIT);
+            unlink($backup);
+        } elseif (($table['code'] ?? null) !== null) {
+            Db::query('USE `' . schema() . '`');
+            Dump::save($backup);
+            saveTableFile($stateDir, $table['players'], $table['seed'], null);
+            $h = harness($root, $stateDir);
+            $h->attachTable();
+            // BGA sends nothing for an upgrade
+            $h->beforeFlush = null;
+            $h->arrange(fn(Table $game) => $game->upgradeTableDb(OldTree::VERSION));
+        }
+        json(['ok' => true]);
+    } catch (\Throwable $e) {
+        http_response_code(500);
+        json(['error' => $e::class . ': ' . $e->getMessage()]);
+    }
 
     return;
 }
@@ -427,21 +527,22 @@ if (str_starts_with($path, '/harness/')) {
                 break;
             case 'parked':
                 // A table the update test parked with the old code, upgraded as a deploy would
-                require_once $root . '/tools/harness/bootstrap.php';
-                require_once $root . '/tools/update/OldTree.php';
-                require_once $root . '/tools/update/Park.php';
-                require_once $root . '/tools/update/Dump.php';
+                // `old`: left on the old code, for /local/update
+                updateClasses($root);
+                $code = empty($body['old']) ? null : OldTree::COMMIT;
                 $name = basename((string) ($body['name'] ?? ''));
                 $side = Park::side($name);
                 forgetTable($stateDir);
                 @unlink("{$stateDir}/prefs.json");
-                file_put_contents("{$stateDir}/table.json", json_encode(['players' => $side['players'], 'seed' => $side['seed']]));
+                saveTableFile($stateDir, $side['players'], $side['seed'], $code);
                 $h = harness($root, $stateDir);
-                Dump::load(Park::dump($name), getenv('BGA_CLIENT_SCHEMA'));
+                Dump::load(Park::dump($name), schema());
                 $h->attachTable();
-                // BGA sends nothing for an upgrade
-                $h->beforeFlush = null;
-                $h->arrange(fn(Table $game) => $game->upgradeTableDb(OldTree::VERSION));
+                if ($code === null) {
+                    // BGA sends nothing for an upgrade
+                    $h->beforeFlush = null;
+                    $h->arrange(fn(Table $game) => $game->upgradeTableDb(OldTree::VERSION));
+                }
                 json($side);
                 break;
             case 'debug':
@@ -499,8 +600,10 @@ if ($path === '/tableview' || $path === '/table') {
         return;
     }
     header('Content-Type: text/html; charset=utf-8');
-    $shell = new Shell($h, $capture, $game, $clientDir, new Prefs("{$stateDir}/prefs.json"));
-    echo $path === '/table' ? $shell->page($playerId) : (new Tableview($h, $shell, $game, $capture))->page($playerId);
+    $shell = new Shell($h, $capture, $game, codeOf($stateDir) === null ? $clientDir : $h->gameDir, new Prefs("{$stateDir}/prefs.json"));
+    echo $path === '/table'
+        ? $shell->page($playerId)
+        : (new Tableview($h, $shell, $game, $capture))->page($playerId, codeOf($stateDir) !== null, is_file("{$stateDir}/before-update.sql"));
 
     return;
 }
@@ -546,7 +649,8 @@ if (preg_match("#^/{$game}/{$game}/((?:act|debug_)\\w+)\\.html$#", $path, $m)) {
         return $lock === '' ? $pending : lockingLast($pending, $playerId, $lock);
     };
     try {
-        $secrets = Secrets::of($h);
+        $old     = codeOf($stateDir) !== null;
+        $secrets = $old ? null : Secrets::of($h);
         if (str_starts_with($m[1], 'debug_')) {
             // The Debug button sends arguments by name; the harness takes them in order
             $ordered = [];
@@ -557,17 +661,23 @@ if (preg_match("#^/{$game}/{$game}/((?:act|debug_)\\w+)\\.html$#", $path, $m)) {
                 $ordered[] = $args[$param->getName()];
             }
             $h->debug($playerId, $m[1], $ordered);
+        } elseif ($old) {
+            // Through `action_bang`, as the old client calls it
+            $h->beforeFlush = fn(Table $game, array $pending) => $lock === '' ? asBgaSends($game, $pending) : lockingLast(asBgaSends($game, $pending), $playerId, $lock);
+            OldHarness::act($h, $playerId, $m[1], $args);
         } else {
             $h->act($playerId, $m[1], $args);
         }
-        $after = Secrets::of($h);
-        failed($stateDir, "Secrets after {$m[1]}", Secrets::inNotifications($sent, $secrets, $after));
-        // A spectator's page too: the acting tab can't show what its args tell the others
-        $h->loadPage(Secrets::SPECTATOR);
+        if (!$old) {
+            $after = Secrets::of($h);
+            failed($stateDir, "Secrets after {$m[1]}", Secrets::inNotifications($sent, $secrets, $after));
+            // A spectator's page too: the acting tab can't show what its args tell the others
+            $h->loadPage(Secrets::SPECTATOR);
+        }
     } catch (\Throwable $e) {
         // As BGA answers: a UserException is the player's mistake, anything else is "Unexpected error"
         error_log("ERROR {$m[1]} by {$playerId}: " . $e::class . ': ' . $e->getMessage());
-        json(['status' => 0, 'error' => $e->getMessage(), 'expected' => $e instanceof UserException ? 1 : 0, 'code' => $e->getCode() ?: 100]);
+        json(['status' => 0, 'error' => $e->getMessage(), 'expected' => $e instanceof UserException || $e instanceof \BgaUserException ? 1 : 0, 'code' => $e->getCode() ?: 100]);
 
         return;
     }

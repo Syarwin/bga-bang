@@ -170,6 +170,13 @@ controls of the state, the state played through by random clicks, 20 clicks more
 shows differently after F5 is printed and does not fail: a player can reload. `cache/update-shots/` gets a picture of each table, to look at. One thing is let through, as the old code
 wrote it: after a reload, "stole your ${card_name}" has lost the card's name.
 
+**A page left open over the update** (`tests/update/OpenPage.spec.ts`, the same config): tabs opened on the old code, the
+table updated under them, a move made without F5. That move must bring up "Update needed!"; its button reloads the page,
+and after that the game goes on. What the old tab complains of is listed, not failed.
+
+To play that by hand: `npm run serve`, tick "on the old code" on the start page, then **Update** in the bar under the
+page. **Back** returns the table as it was before the update, on the old code: reload every tab after it.
+
 ## The random-play bot
 
 Whole games of random moves, one per seed and kind of game: 4 to 7 players × base, High Noon, A Fistful of Cards or both ×

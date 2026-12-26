@@ -554,7 +554,7 @@ final class HarnessTest extends TestCase
 
         $this->assertSame(['mine' => 'a'], Harness::argsFor($args, self::A, true)['_private']);
         $this->assertSame(['mine' => 'active'], Harness::argsFor($args, self::B, true)['_private']);
-        $this->assertNull(Harness::argsFor($args, self::B, false)['_private']);
+        $this->assertSame(['n' => 1], Harness::argsFor($args, self::B, false));
     }
 
     public function testOptionDisplayConditions(): void

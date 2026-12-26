@@ -1,5 +1,8 @@
 /* What a tab offers to click, for the specs that play by clicking at random. */
-import type { PlayerTab } from './fixtures';
+import { expect, type PlayerTab, type Table } from './fixtures';
+
+const SPECTATOR = 0;
+const ST_END_GAME = 99;
 
 /** Labels clicked only when nothing else is left: what takes a move back. Never: what only shows a window. */
 const BACK = /^(undo|cancel)/i;
@@ -54,4 +57,25 @@ export async function clickable(tab: PlayerTab) {
 
     // The client offers a BANG! with nobody in range, and then only takes it back
     return candidates(tab, BOARD, [SHOWS]);
+}
+
+/** Clicks what an active player is offered, `while` there is something left to do. */
+export async function play(table: Table, random: () => number, limit: number, done: () => boolean): Promise<void> {
+    const pick = <T>(items: T[]): T => items[Math.floor(random() * items.length)]!;
+    for (let clicks = 0, idle = 0; clicks < limit && !done(); ) {
+        const { stateId, active } = await table.page(SPECTATOR);
+        if (stateId === ST_END_GAME) return;
+        const playerId = pick(active);
+        const tab = table.tabs.find((open) => open.playerId === playerId) ?? (await table.open(playerId));
+        const targets = await clickable(tab);
+        if (targets.length === 0) {
+            expect(++idle, `nothing to click in state ${stateId}: "${await tab.title().innerText()}"`).toBeLessThan(20);
+            await tab.page.waitForTimeout(250);
+            continue;
+        }
+        idle = 0;
+        clicks++;
+        await pick(targets).locator.click({ timeout: 2_000 }).catch(() => {});
+        await table.idle();
+    }
 }
