@@ -71,7 +71,8 @@ final class Secrets
     /**
      * A request may name a card that was hidden before it (now played) or is hidden after it (now taken from in front
      * of somebody), not one that is hidden from the receiver both before and after, but for what General Store lays face
-     * up and {@see self::isShownByTheRules()}. A role stays shown once it was, also when Dead Man brings its player back.
+     * up, a card played earlier in the request and {@see self::isShownByTheRules()}. A role stays shown once it was,
+     * also when Dead Man brings its player back.
      *
      * @param list<array{player: ?int, type: string, log: string, args: array}> $notifications one request's
      * @return list<string>
@@ -91,6 +92,8 @@ final class Secrets
             } elseif ($n['type'] === 'gameStateMultipleActiveUpdate') {
                 // BGA's own list of players
                 $args = [];
+            } elseif ($n['type'] === 'cardPlayed') {
+                $laidOut[$args['card']['id']] = $args['card']['id'];
             }
             $receivers = [$n['player'] ?? self::SPECTATOR => array_diff_key($args, ['_private' => true])];
             foreach ($args['_private'] ?? [] as $pId => $slice) {

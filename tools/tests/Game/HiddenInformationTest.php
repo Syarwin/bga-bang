@@ -70,6 +70,28 @@ final class HiddenInformationTest extends TestCase
         $this->assertNotSame(ST_CHOOSE_CHARACTER, $this->h->stateId());
     }
 
+    public function testACardAGhostPlayedMayBeNamedWhenVultureSamTakesIt(): void
+    {
+        $this->newGame(
+            options: [OPTION_EXPANSIONS => OPTION_HIGH_NOON_ONLY, OPTION_HIGH_NOON_EXPANSION => OPTION_HIGH_NOON_WITH_GHOST_TOWN],
+            characters: [1 => VULTURE_SAM],
+        );
+        $this->emptyHand(2);
+        [$bang] = $this->give(1, CARD_BANG);
+        $this->hp(2, 1);
+        $this->play(1, $bang, target: 2);
+        $this->event(CARD_GHOST_TOWN);
+        $this->emptyHand(1);
+        $this->endTurn(1);
+        $this->emptyHand(2);
+        [$barrel] = $this->give(2, CARD_BARREL);
+        $this->watchSecrets(4);
+
+        $this->play(2, $barrel);
+
+        $this->assertContains($barrel, $this->hand(1));
+    }
+
     /** Looks at what every request sends, and at the page of a spectator and of one player after it. */
     private function watchSecrets(int $players, bool $everyPage = false): void
     {
