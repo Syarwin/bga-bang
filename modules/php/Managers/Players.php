@@ -273,6 +273,17 @@ class Players extends \Bga\Games\Bang\Helpers\DB_Manager
     return self::getGame()->getUniqueValueFromDB('SELECT player_id FROM player WHERE player_role = ' . SHERIFF);
   }
 
+  /** The Sheriff who has quit the table and is still in the game */
+  public static function getQuitSheriffId(): ?int
+  {
+    $ids = QueryBuilder::cachedColumn(
+      'player',
+      'SELECT player_id FROM player WHERE player_zombie = 1 AND player_eliminated = 0 AND player_unconscious != 1 AND player_role = ' . SHERIFF
+    );
+
+    return empty($ids) ? null : (int) $ids[0];
+  }
+
   public static function getSheriff()
   {
     return self::get(self::getSheriffId());

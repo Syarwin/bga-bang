@@ -166,31 +166,45 @@ class Game extends Table
    */
   public function zombieTurn($state, $activePlayer): void
   {
-    // Character choice happens before the first turn sets up the Stack, so eliminating here would crash
-    // with "Stack engine is empty". The zombie simply keeps its default character (the first one dealt).
-    if ($state['name'] === 'chooseCharacter') {
-      $this->gamestate->setPlayerNonMultiactive($activePlayer, ST_CHARACTER_SETUP);
-      return;
-    }
     if ($state['name'] === 'studioGameOver') {
       $this->gamestate->jumpToState(ST_GAME_END);
       return;
     }
-    // Sheriff who killed a Deputy must discard everything first; eliminating right here breaks the framework
-    // ("Can't manage zombie player in this game state"). Discard as on timeout, the next state will eliminate them.
-    if ($state['name'] === 'vicePenalty') {
-      Players::get($activePlayer)->discardAllCards();
+    $player = Players::get($activePlayer);
+    $isSheriff = $player->getRole() == SHERIFF;
+    // Character choice happens before the first turn sets up the Stack, so eliminating here would crash
+    // with "Stack engine is empty". The zombie simply keeps its default character (the first one dealt).
+    if ($state['name'] === 'chooseCharacter' && !$isSheriff) {
+      $this->gamestate->setPlayerNonMultiactive($activePlayer, ST_CHARACTER_SETUP);
+      return;
+    }
+    // The game is over without its Sheriff. In these two states they cannot be eliminated, which would end it
+    if ($isSheriff && in_array($state['name'], ['chooseCharacter', 'vicePenalty'])) {
+      // Sheriff who killed a Deputy: eliminating them right here breaks the framework
+      // ("Can't manage zombie player in this game state"). Discard as on timeout.
+      if ($state['name'] === 'vicePenalty') {
+        $player->discardAllCards();
+      }
+      $this->setWinners(true);
       Stack::finishState();
       return;
     }
-    $player = Players::get($activePlayer);
     if (!$player->isEliminated()) {
+      $ctx = Stack::getCtx();
+      if ($state['name'] === 'selectCard') {
+        $player->abandonSelection($ctx);
+      }
+      // Already dying: whoever brought them down still gets the reward, or pays for the Deputy
+      $isDying = in_array($ctx['type'] ?? null, ['beer', 'eliminate']) && $ctx['pId'] == $activePlayer;
       $atom = Stack::newAtom(ST_ELIMINATE, [
         'type' => 'eliminate',
         'src' => '',
-        'attacker' => $activePlayer,
+        'attacker' => $isDying ? $ctx['attacker'] ?? null : $activePlayer,
         'pId' => $activePlayer,
       ]);
+      if ($isDying) {
+        Stack::removeCtx();
+      }
       Stack::insertOnTop($atom);
       Stack::resolve();
     }

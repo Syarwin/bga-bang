@@ -38,9 +38,6 @@ class RandomPlayTest extends BotTestCase
     /** One request in this many is checked for secrets told: it takes two page loads. */
     private const SECRETS_SAMPLE = 10;
 
-    /** A known bug: quitting here leaves cards in the selection or the game without an end. */
-    private const NO_ZOMBIE = [ST_SELECT_CARD, ST_REACT_BEER, ST_PRE_ELIMINATE, ST_VICE_PENALTY];
-
     /**
      * How often each card was played or flipped, and how many turns each character and event saw.
      *
@@ -158,11 +155,6 @@ class RandomPlayTest extends BotTestCase
     protected function isSilent(string $action): bool
     {
         return $action === 'actAgreedToDisclaimer';
-    }
-
-    protected function quitterStillPlays(int $stateId): bool
-    {
-        return in_array($stateId, self::NO_ZOMBIE, true);
     }
 
     private static function winners(): string

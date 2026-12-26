@@ -55,6 +55,16 @@ class KitCarlson extends \Bga\Games\Bang\Models\Player
     }
   }
 
+  public function abandonSelection(array $ctx): void
+  {
+    if (($ctx['src']['characterId'] ?? null) !== KIT_CARLSON) {
+      parent::abandonSelection($ctx);
+      return;
+    }
+    $cards = array_reverse(Cards::getSelection()->toArray());
+    $this->putCardsBack($cards, Rules::getDrawOrDiscardCardsLocation(LOCATION_DECK));
+  }
+
   private function putCardsBack($cards, $location)
   {
     foreach ($cards as $card) {

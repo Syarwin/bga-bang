@@ -47,12 +47,15 @@ final class Secrets
 
     public static function of(Harness $h): self
     {
-        return $h->read(function (): self {
+        // A Sheriff who quits ends the game and stays in it
+        $isFinished = in_array($h->stateId(), [ST_STUDIO_GAME_OVER, ST_GAME_END], true);
+
+        return $h->read(function () use ($isFinished): self {
             $places = array_column(Db::rows('SELECT `card_id`, `card_location` FROM `card`'), 'card_location', 'card_id');
             $ctx = json_decode((string) Db::value("SELECT `value` FROM `global_variables` WHERE `name` = 'stackCtx'"), true) ?? [];
             // What Lucky Duke chooses from has been flipped in front of everybody
             $isPrivate = ($ctx['isPrivate'] ?? false) && !($ctx['toResolveFlipped'] ?? false);
-            $isOver = Players::isEndOfGame();
+            $isOver = $isFinished || Players::isEndOfGame();
             $players = [];
             foreach (Db::rows('SELECT * FROM `player`') as $row) {
                 $isShown = (int) $row['player_role'] === SHERIFF || (int) $row['player_eliminated'] === 1 || (int) $row['player_unconscious'] !== FULLY_ALIVE;

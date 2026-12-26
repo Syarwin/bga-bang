@@ -10,11 +10,15 @@ trait EndOfGameTrait
   /*
    * setWinners : attribute score to players according to end of game trigger
    */
-  public function setWinners()
+  public function setWinners(bool $hasSheriffQuit = false)
   {
     $living = Players::getLivingPlayers();
     $endState = self::getBgaEnvironment() === 'studio' && count($living) > 0 ? ST_STUDIO_GAME_OVER : ST_GAME_END;
-    if (Players::countRoles([SHERIFF]) == 0) {
+    if ($hasSheriffQuit) {
+      // A Sheriff who quits counts as one who was killed
+      $living = $living->filter(fn($player) => $player->getRole() != SHERIFF);
+    }
+    if ($hasSheriffQuit || Players::countRoles([SHERIFF]) == 0) {
 
       // That not's really possible, is it ?
       if (count($living) == 0) {

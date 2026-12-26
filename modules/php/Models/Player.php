@@ -1006,6 +1006,24 @@ class Player extends \Bga\Games\Bang\Helpers\DB_Manager
   {
   }
 
+  /** The player leaves the game while choosing from the selection */
+  public function abandonSelection(array $ctx): void
+  {
+    $cards = Cards::getSelection()->toArray();
+    if ($ctx['toResolveFlipped'] ?? false) {
+      // Lucky Duke: both cards have been shown
+      foreach ($cards as $card) {
+        Cards::discard($card);
+        Notifications::discardedCard($this, $card, true);
+      }
+    } elseif (!empty($cards)) {
+      // General Store: their pick leaves with them
+      $card = Utils::shuffle($cards)[0];
+      Cards::discard($card);
+      Notifications::discardedCard($this, $card);
+    }
+  }
+
   /**
    * called whenever the hand of player change
    * atm just for Suzy

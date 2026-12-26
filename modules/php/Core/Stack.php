@@ -74,6 +74,12 @@ class Stack
       throw new \Bga\GameFramework\VisibleSystemException('Stack engine is empty !');
     }
 
+    if (self::isSheriffGone($atom)) {
+      self::getGame()->setWinners(true);
+      $atom = self::getNextState(); // The end of the game, which setWinners() queued
+      self::set([$atom]);
+    }
+
     Stack::setCtx($atom);
 
     $pId = self::getGame()->getActivePlayerId();
@@ -84,6 +90,27 @@ class Stack
     }
 
     self::getGame()->gamestate->jumpToState($atom['state']);
+  }
+
+  /** A Sheriff who quits while waiting for their turn is not noticed by the framework until it comes */
+  private static function isSheriffGone($atom): bool
+  {
+    if (in_array($atom['state'], [ST_GAME_END, ST_STUDIO_GAME_OVER])) {
+      return false;
+    }
+    $sheriffId = Players::getQuitSheriffId();
+
+    return $sheriffId !== null && ($atom['pId'] ?? null) != $sheriffId;
+  }
+
+  public static function removeCtx()
+  {
+    $uid = Stack::getCtx()['uid'];
+    $stack = Stack::get();
+    Utils::filter($stack, function ($atom) use ($uid) {
+      return $atom['uid'] !== $uid;
+    });
+    Stack::set($stack);
   }
 
   // TODO: Try to merge with insertAfter(). After Stack refactoring they might not differ

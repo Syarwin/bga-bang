@@ -39,19 +39,17 @@ final class ZombieTest extends TestCase
         $seat ??= $sheriff;
 
         $this->h->zombie($this->playerId($seat));
+        if ($seat === $sheriff) {
+            $this->assertState('gameEnd');
+
+            return;
+        }
         foreach (array_diff(range(1, 4), [$seat]) as $other) {
             $character = $this->player($other, fn($player) => $player->getCharacter());
             $this->actAs($other, 'actChooseCharacter', ['character' => $character]);
         }
 
         $this->assertNotSame(ST_CHOOSE_CHARACTER, $this->h->stateId());
-        if ($seat === $sheriff) {
-            // The first turn is theirs: BGA calls zombie again
-            $this->h->zombie($this->playerId($seat));
-            $this->assertState('gameEnd');
-
-            return;
-        }
         for ($moves = 0; $moves < 20 && !$this->player($seat, fn($player) => $player->isEliminated()); $moves++) {
             $this->rest();
         }
@@ -153,8 +151,26 @@ final class ZombieTest extends TestCase
 
         $this->quit();
 
-        $this->markTestIncomplete('B1: nobody is rewarded for an Outlaw who quits while dying');
         $this->assertCount($held + 3, $this->hand(4));
+    }
+
+    public function testTheSheriffStillPaysForADyingDeputyWhoQuits(): void
+    {
+        $this->quitter = 2;
+        $this->newGame(5, roles: [1 => SHERIFF, 2 => DEPUTY]);
+        foreach (range(1, 5) as $each) {
+            $this->emptyHand($each);
+        }
+        [$bang] = $this->give(1, CARD_BANG, CARD_SALOON);
+        $this->give(2, CARD_BEER);
+        $this->hp(2, 1);
+        $this->play(1, $bang, target: 2);
+        $this->pass(2);
+        $this->assertState('reactBeer', seat: 2);
+
+        $this->quit();
+
+        $this->assertState('vicePenalty', seat: 1);
     }
 
     #[DataProvider('quitters')]
@@ -191,7 +207,6 @@ final class ZombieTest extends TestCase
 
         $this->quit();
 
-        $this->markTestIncomplete('B1: nobody is rewarded for an Outlaw who quits while dying');
         $this->assertCount($held + 3, $this->hand(4));
     }
 
@@ -215,7 +230,6 @@ final class ZombieTest extends TestCase
         $this->assertSame([], $this->cardsInPlay($seat));
         // BGA cannot take out the player who is paying the penalty (af8032d)
         $this->assertFalse($this->player($seat, fn($player) => $player->isEliminated()));
-        $this->markTestIncomplete('B1: the game goes on after a Sheriff who quits during the vice penalty');
         $this->assertState('gameEnd');
     }
 
@@ -227,9 +241,6 @@ final class ZombieTest extends TestCase
     #[DataProvider('quitters')]
     public function testQuitWhilePickingFromTheGeneralStore(int $quitter, int $sheriff): void
     {
-        if ($quitter !== $sheriff) {
-            $this->markTestIncomplete('B1: the card a quitter would have picked from the General Store stays in the selection');
-        }
         $this->table($quitter, $sheriff);
         [$store] = $this->give($sheriff, CARD_GENERAL_STORE, CARD_BEER);
         $this->play($sheriff, $store);
@@ -251,7 +262,6 @@ final class ZombieTest extends TestCase
 
     public function testTheCardsKitCarlsonWasChoosingFromDoNotStayBehind(): void
     {
-        $this->markTestIncomplete('B1: the three cards Kit Carlson was choosing from stay in the selection when he quits');
         $this->table(2, 1, character: KIT_CARLSON);
         $this->beginTheQuittersTurn();
         $this->assertState('selectCard', seat: 2);
@@ -320,6 +330,23 @@ final class ZombieTest extends TestCase
         $this->quit();
 
         $this->assertGoneAndThen('playCard', $this->after($quitter));
+    }
+
+    /** The framework doesn't call a player who quits while another one is to act */
+    public function testTheGameEndsAtTheNextMoveAfterAWaitingSheriffQuits(): void
+    {
+        $this->table(1, 1);
+        $attacker = $this->beginTheAttackersTurn();
+        [$stagecoach] = $this->give($attacker, CARD_STAGECOACH);
+        $this->h->arrange(fn() => Players::DB()->update(['player_zombie' => 1], $this->playerId(1)));
+
+        $this->play($attacker, $stagecoach);
+
+        $this->assertState('gameEnd');
+        foreach (range(1, 4) as $seat) {
+            [$role, $score] = $this->player($seat, fn($player) => [$player->getRole(), $player->getUiData()['score']]);
+            $this->assertSame($role === OUTLAW ? 1 : 0, $score, "Score of seat {$seat}");
+        }
     }
 
     public function testTheOtherPlayersOfAGatlingAreStillShotAt(): void
