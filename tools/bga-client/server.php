@@ -376,6 +376,20 @@ function caller(): int
     return (int) ($_GET['testuser'] ?? $_POST['testuser'] ?? throw new \RuntimeException('No testuser in the call'));
 }
 
+/**
+ * The acting client unlocks its interface once it has played the notification with its lock. BGA puts it on the last
+ * one only: a public one if there is any, as those are dispatched after the private ones.
+ */
+function lockingLast(array $pending, int $playerId, string $lock): array
+{
+    $seen = array_filter($pending, fn(array $n) => $n['player'] === null) ?: array_filter($pending, fn(array $n) => $n['player'] === $playerId);
+    if ($seen !== []) {
+        $pending[array_key_last($seen)]['lock_uuid'] = $lock;
+    }
+
+    return $pending;
+}
+
 if (preg_match("#^/{$game}/{$game}/((?:act|debug_)\\w+)\\.html$#", $path, $m)) {
     $h        = harness($root, $stateDir);
     $playerId = caller();
@@ -388,12 +402,11 @@ if (preg_match("#^/{$game}/{$game}/((?:act|debug_)\\w+)\\.html$#", $path, $m)) {
     $before         = $packets->last();
     // What the game sent, before it turns into what BGA sends: what Secrets reads
     $sent           = [];
-    $h->beforeFlush = function (Table $game, array $pending) use ($stateDir, $lock, &$sent): array {
+    $h->beforeFlush = function (Table $game, array $pending) use ($stateDir, $playerId, $lock, &$sent): array {
         array_push($sent, ...$pending);
         $pending = sends($stateDir, $game, $pending);
 
-        // The acting client unlocks its interface on the first notification with its lock
-        return $lock === '' ? $pending : array_map(fn(array $n) => $n + ['lock_uuid' => $lock], $pending);
+        return $lock === '' ? $pending : lockingLast($pending, $playerId, $lock);
     };
     try {
         $secrets = Secrets::of($h);
