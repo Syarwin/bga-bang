@@ -53,14 +53,16 @@ div#board-wrapper {
 
 div#board {
   order: 2;
+}
+#ebd-body[data-hand="1"] div#board {
+  order: 1;
+}
+div#board {
   width: 100%;
   min-height: 800px;
   position: relative;
   display: grid;
   grid-template-columns: repeat(12, 1fr);
-}
-#ebd-body[data-hand="1"] div#board {
-  order: 1;
 }
 div#board .bang-player,
 div#board #table {
@@ -402,6 +404,11 @@ div#board[data-players="7"] .bang-player[data-no="6"] {
 
 div#hand {
   order: 1;
+}
+#ebd-body[data-hand="1"] div#hand {
+  order: 2;
+}
+div#hand {
   background-color: rgba(255, 255, 255, 0.5);
   border-radius: 5px;
   grid-row: 1;
@@ -410,9 +417,6 @@ div#hand {
   display: flex;
   flex-flow: row;
   width: 100%;
-}
-#ebd-body[data-hand="1"] div#hand {
-  order: 2;
 }
 div#hand div#role-container {
   flex-grow: 0;
@@ -2414,12 +2418,16 @@ html[data-theme=dark] #role-card {
   display: flex;
   justify-content: center;
   align-items: center;
-  cursor: pointer;
 }
 #player_config #show-help:hover,
 #player_config #show-settings:hover,
 #player_config #show-scores:hover {
   color: grey;
+}
+#player_config #show-help,
+#player_config #show-settings,
+#player_config #show-scores {
+  cursor: pointer;
 }
 #player_config #show-help svg,
 #player_config #show-settings svg,
@@ -2480,6 +2488,90 @@ html[data-theme=dark] #role-card {
 #help-icon svg {
   width: 100%;
   height: 100%;
+}
+
+.bangPopup {
+  display: none;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--popin-width);
+  height: var(--popin-height);
+}
+.bangPopup.open {
+  display: block;
+}
+.bangPopup .bang_popin_underlay {
+  position: absolute;
+  inset: 0;
+  z-index: 949;
+  background-color: white;
+  opacity: 0.7;
+}
+.bangPopup .bang_popin_wrapper {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: min(100%, 100vw);
+  height: 100vh;
+  z-index: 950;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transform-origin: top left;
+}
+.bangPopup.alignTop .bang_popin_wrapper {
+  align-items: flex-start;
+  padding-top: 125px;
+}
+.bangPopup.opening .bang_popin_underlay {
+  animation: bangPopupShade 0.5s;
+}
+.bangPopup.opening .bang_popin_wrapper {
+  animation: bangPopupGrow 0.7s;
+}
+.bangPopup.closing .bang_popin_underlay {
+  animation: bangPopupShade 0.7s reverse forwards;
+}
+.bangPopup.closing .bang_popin_wrapper {
+  animation: bangPopupGrow 0.5s reverse forwards;
+}
+
+@keyframes bangPopupShade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes bangPopupGrow {
+  from {
+    opacity: 0;
+    left: var(--from-x);
+    top: var(--from-y);
+    transform: scale(0);
+  }
+}
+.bang-setting-select {
+  display: block;
+}
+
+html div.bang-card.stacked {
+  z-index: var(--stack-order);
+}
+
+html div.bang-card.discarded {
+  transform-style: initial;
+}
+
+html div#hand div#hand-cards.centered {
+  justify-content: center;
+}
+
+html div.bang-player-container.turn-framed {
+  border: 1px solid rgba(50, 50, 50, 0.8);
+}
+
+html div.bang-player-container.turn-current {
+  border: 2px solid var(--turn-color);
 }
 
 /*# sourceMappingURL=bang.css.map */

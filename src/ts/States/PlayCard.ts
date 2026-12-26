@@ -1,0 +1,200 @@
+import { CARD_CAT_BALOU, CARD_JAIL, CARD_PANIC, TARGET_ALL_CARDS, TARGET_CARD, TARGET_NONE, TARGET_PLAYER } from '../constants.js';
+import { all, byId, waitForDisappearance } from '../dom.js';
+import type { SelectableCard } from '../selection.js';
+import { State } from './State.js';
+
+type PlayableCard = BangHandCard & SelectableCard;
+
+interface Choice {
+    player?: number;
+    optionType?: 'player' | 'inPlay';
+    optionArg?: number;
+}
+
+export class PlayCard extends State<BangPlayCardArgs> {
+    private card: PlayableCard | null = null;
+    private secondCard: PlayableCard | null = null;
+    private isToSelectSecondCard = false;
+
+    protected override enter(): void {
+        if (!this.isActive) return;
+
+        all('#hand .bang-card').forEach((card) => card.classList.remove('selected'));
+        const cards = this.args._private!.cards.filter((card) => card.options != null);
+        waitForDisappearance('.slide').then(() => this.offer(cards));
+    }
+
+    protected override buttons(): void {
+        if (!this.isActive) return;
+
+        const character = this.args._private?.character;
+        if (character != null && !this.card) this.context.abilities.button(character, () => this.restart());
+        this.context.actions.button('buttonEndTurn', _('End of turn'), () => this.context.actions.perform('actEndTurn'));
+    }
+
+    protected override reset(): void {
+        this.resetChoice();
+        super.reset();
+    }
+
+    private resetChoice(): void {
+        this.card = null;
+        this.secondCard = null;
+        this.isToSelectSecondCard = false;
+    }
+
+    private offer(cards: PlayableCard[]): void {
+        this.context.selection.makeCards(cards, (card) => this.onCard(card));
+        this.context.actions.title(_('You can play a card'));
+    }
+
+    private onCard(card: PlayableCard): void {
+        const confirmation = card.options.confirmationMsg;
+        if (confirmation) {
+            this.context.actions.confirm(_(confirmation), () => this.pick(card));
+        } else {
+            this.pick(card);
+        }
+    }
+
+    private pick(card: PlayableCard): void {
+        const { selection } = this.context;
+        const { options } = card;
+        // A card is already chosen, so this click can only pick the second card to play with it
+        if (this.card && !this.card.options.with_another_card?.cards.some(({ id }) => id === card.id)) return;
+
+        all('#hand .bang-card').forEach((element) => {
+            element.classList.remove('selectable', 'mustplay');
+            element.classList.add('unselectable');
+        });
+        this.markSelected(card);
+        if (this.card) {
+            this.markSelected(this.card);
+        } else {
+            this.card = card;
+        }
+
+        if (options.with_another_card?.strict && !this.isToSelectSecondCard) {
+            selection.highlightCards(options.with_another_card.cards);
+            this.startChoice(_('You must choose a second card to play with'));
+            this.isToSelectSecondCard = true;
+            return;
+        }
+
+        selection.forgetPlayers();
+        if (options.target_types.includes(TARGET_NONE)) this.send({});
+        if (options.target_types.includes(TARGET_PLAYER)) {
+            if (this.isToSelectSecondCard) {
+                this.offerPlayers(options.with_another_card?.targets ?? options.targets!);
+                selection.forgetCards();
+                this.isToSelectSecondCard = false;
+                this.secondCard = card;
+            } else {
+                this.offerPlayers(options.targets!);
+                if (options.with_another_card) {
+                    selection.highlightCards(options.with_another_card.cards);
+                    this.isToSelectSecondCard = true;
+                } else if (!options.target_types.includes(TARGET_ALL_CARDS)) {
+                    selection.forgetCards();
+                }
+            }
+        }
+        if (options.target_types.includes(TARGET_CARD)) {
+            this.offerCardsOf(options.targets!, false, options.status_bar_message);
+        }
+        if (options.target_types.includes(TARGET_ALL_CARDS)) {
+            const others = this.context.model
+                .players()
+                .map((player) => player.id)
+                .filter((id) => id !== this.context.model.playerId);
+            this.offerCardsOf(others, true, options.status_bar_message);
+        }
+    }
+
+    private markSelected(card: PlayableCard): void {
+        const element = byId(`bang-card-${card.id}`)!;
+        element.classList.remove('unselectable');
+        element.classList.add('selected');
+    }
+
+    /** A new title and an Undo button instead of the others */
+    private startChoice(title?: string): void {
+        const { actions, selection } = this.context;
+        if (title) actions.title(title);
+        actions.removeButtons();
+        const offered = [...selection.cards] as PlayableCard[];
+        actions.button(
+            'buttonCancel',
+            _('Undo'),
+            () => {
+                this.reset();
+                this.redraw();
+                this.offer(offered);
+            },
+            'secondary',
+        );
+    }
+
+    private offerPlayers(players: number[]): void {
+        const { actions, model, selection } = this.context;
+        this.startChoice(_('You must choose a player'));
+        selection.makePlayers(players, (playerId) => this.onPlayer(playerId));
+        players.forEach((playerId) =>
+            actions.button(`buttonSelectPlayer${playerId}`, model.player(playerId).name, () => selection.clickPlayer(playerId)),
+        );
+    }
+
+    private offerCardsOf(playerIds: number[], cardsOnly: boolean, message?: string): void {
+        const { model, selection } = this.context;
+        this.startChoice(message ? _(message) : undefined);
+
+        if (!selection.hasPlayers && !cardsOnly) {
+            const withCards = playerIds.filter((playerId) => model.player(playerId).handCount > 0);
+            selection.makePlayers(withCards, (playerId) => this.onPlayer(playerId));
+        }
+        const cards = playerIds.flatMap((playerId) => {
+            if (!cardsOnly) selection.highlightPlayer(playerId);
+            return all(`#bang-player-${playerId} .bang-card`).map((element) => ({
+                id: Number(element.dataset['id']),
+                playerId,
+            }));
+        });
+        selection.makeCards(cards, (card) => this.onTargetCard(card));
+    }
+
+    private onPlayer(playerId: number): void {
+        const questions: Record<number, string> = {
+            [CARD_JAIL]: _('Are you sure you want to put yourself to Jail?'),
+            [CARD_PANIC]: _('Are you sure you want to use Panic! against yourself?'),
+            [CARD_CAT_BALOU]: _('Are you sure you want to use Cat balou against yourself?'),
+        };
+        this.sendUnlessRegretted({ player: playerId, optionType: 'player' }, playerId, questions);
+    }
+
+    private onTargetCard(card: { id: number; playerId: number }): void {
+        const questions: Record<number, string> = {
+            [CARD_PANIC]: _('Are you sure you want to use Panic! against your card?'),
+            [CARD_CAT_BALOU]: _('Are you sure you want to use Cat balou against your card?'),
+        };
+        this.sendUnlessRegretted({ player: card.playerId, optionType: 'inPlay', optionArg: card.id }, card.playerId, questions);
+    }
+
+    private sendUnlessRegretted(choice: Choice, targetId: number, questions: Record<number, string>): void {
+        const question = targetId === this.context.model.playerId ? questions[this.card?.type ?? -1] : undefined;
+        if (question) {
+            this.context.actions.confirm(question, () => this.send(choice));
+        } else {
+            this.send(choice);
+        }
+    }
+
+    private send(choice: Choice): void {
+        const data = { id: this.card!.id, ...choice, secondCardId: this.secondCard?.id ?? null };
+        const isSent = this.context.actions.perform('actPlayCard', data, () => this.restart());
+        this.resetChoice();
+        if (isSent) {
+            this.context.selection.forgetCards();
+            this.context.selection.forgetPlayers();
+        }
+    }
+}

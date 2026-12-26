@@ -1,0 +1,324 @@
+// What PHP sends to the client: getAllDatas(), state args and notification args.
+// An empty PHP map arrives as [], which reads like an empty object.
+
+type BangIdMap<T> = { [id: number]: T };
+
+// ---- Models ----
+
+/** AbstractCard::jsonSerialize() */
+interface BangCard {
+    id: number;
+    type: number;
+    /** Suit: H, D, S or C */
+    color?: string;
+    value?: string;
+}
+
+/** AbstractEventCard::jsonSerialize() */
+interface BangEventCard {
+    id: number;
+    type: number;
+    /** The suit every card counts as while this event is active */
+    colorOverride?: string | null;
+}
+
+/** getUiData() of a card or an event card: what is printed on every card of a type */
+interface BangCardType {
+    type: number;
+    name: string;
+    text: string;
+}
+
+/** Player::getUiCharacterSpecificData() */
+interface BangCharacter {
+    characterId: number;
+    /** English name */
+    character: string;
+    powers: string[];
+    bullets: number;
+    hp: number;
+}
+
+/** Player::getUiData() */
+interface BangPlayer extends Player {
+    id: number;
+    no: number;
+    eliminated: number;
+    unconscious: boolean;
+    /** Added by the framework for colours that need a background */
+    color_back?: string;
+    characterId: number | null;
+    /** English name, null until chosen */
+    character: string | null;
+    powers: string[];
+    hp: number | null;
+    bullets: number | null;
+    /** Empty for everyone but the viewer */
+    hand: BangCard[];
+    handCount: number;
+    /** null while hidden */
+    role: number | null;
+    inPlay: BangCard[];
+    /** Empty for everyone but the viewer */
+    preferences: BangIdMap<number>;
+}
+
+/** distances[from][to] */
+type BangDistances = BangIdMap<BangIdMap<number>>;
+
+interface BangGamedatas extends Gamedatas<BangPlayer> {
+    cards: BangCardType[];
+    deckCount: number;
+    discard: BangCard | null;
+    /** Whose turn it is, 0 before the first one */
+    playerTurn: number;
+    distances: BangDistances;
+    roundNumber: number;
+    /** The next four only with an event expansion */
+    eventsDeckCount?: number;
+    eventActive?: BangEventCard | null;
+    eventNext?: BangEventCard | null;
+    notAgreedToDisclaimer?: number[] | null;
+}
+
+// ---- State args ----
+
+/** What Player::addOptionsTo() and the cards' getPlayOptions() return */
+interface BangPlayOptions {
+    /** TARGET_* values */
+    target_types: number[];
+    targets?: number[];
+    status_bar_message?: string;
+    confirmationMsg?: string;
+    with_another_card?: {
+        /** The first card can't be played alone */
+        strict: boolean;
+        cards: { id: number }[];
+        targets?: number[];
+    };
+}
+
+interface BangHandCard {
+    id: number;
+    options: BangPlayOptions;
+    type?: number;
+    mustPlay?: boolean;
+}
+
+interface BangReactionCard {
+    id: number;
+    /** How many such cards it takes */
+    amount: number;
+    options: BangPlayOptions;
+    mustPlay?: boolean;
+}
+
+interface BangChooseCharacterArgs {
+    _private?: { characters: BangCharacter[] };
+}
+
+interface BangDrawCardArgs {
+    /** 'deck', 'discard' or the id of a player to draw from */
+    _private?: { options: (string | number)[] };
+}
+
+interface BangPlayCardArgs {
+    _private?: {
+        cards: BangHandCard[];
+        /** Set when the character's ability can be used now */
+        character: number | null;
+    };
+}
+
+/** The Stack atom */
+interface BangReactArgs {
+    type: 'attack' | 'duel' | 'russian_roulette' | string;
+    msgActive: string;
+    msgInactive: string;
+    src?: BangCard;
+    attacker?: number | null;
+    _private?: {
+        cards: BangReactionCard[];
+        character: number | null;
+    };
+}
+
+interface BangReactBeerArgs {
+    n: number;
+    _private?: {
+        cards: BangCard[];
+        /** Sid Ketchum only */
+        character?: number | null;
+    };
+}
+
+/** An empty array when there is nothing left to select */
+interface BangSelectCardArgs {
+    /** Empty when the pool is private */
+    cards?: BangCard[];
+    amount?: number;
+    amountToPick?: number;
+    src?: string;
+    _private?: { cards: BangCard[] };
+}
+
+interface BangDiscardExcessArgs {
+    amount: number;
+    _private?: BangCard[];
+}
+
+/** preEliminate and vicePenalty */
+interface BangDiscardEliminateArgs {
+    amount: number;
+    _private?: BangCard[];
+}
+
+interface BangDiscardBlueCardArgs {
+    amount: number;
+    _private?: { cards: BangCard[] };
+}
+
+interface BangBloodBrothersArgs {
+    _private?: { players: number[] };
+}
+
+/** hardLiquor and peyote: two button labels */
+interface BangTwoOptionsArgs {
+    options: string[];
+}
+
+interface BangRanchArgs {
+    _private?: { cards: BangCard[] };
+}
+
+// ---- Notification args ----
+
+interface BangPlayerNotifArgs {
+    player_id: number;
+    player_name: string;
+    msgYou?: string;
+}
+
+interface BangNotifArgs {
+    studioReload: Record<string, never>;
+    cardPlayed: BangPlayerNotifArgs & {
+        card: BangCard;
+        target: 'inPlay' | 'discard';
+        player_id2?: number;
+        target_card?: BangCard;
+    };
+    cardsGained: BangPlayerNotifArgs & {
+        /** One card, or cards. Neither for those who may not see them */
+        card?: BangCard;
+        cards?: BangCard[];
+        amount?: number;
+        /** A player id when the card is taken from that player */
+        src: 'deck' | 'discard' | number;
+        target: 'hand' | 'inPlay';
+        player_id2?: number;
+        deckCount?: number;
+        /** The new top of the discard pile */
+        nextCard?: BangCard | null;
+        isSelection?: boolean;
+        /** Players who got a message of their own */
+        ignore?: number[];
+    };
+    cardLost: BangPlayerNotifArgs & { card: BangCard };
+    cardLostToDeck: BangPlayerNotifArgs & {
+        card?: BangCard;
+        deckCount: number;
+        ignore?: number[];
+    };
+    flipCard: BangPlayerNotifArgs & {
+        card: BangCard;
+        src_name: string;
+        src_id: number;
+        deckCount: number;
+        event: BangEventCard | null;
+    };
+    reshuffle: { deckCount: number };
+    newEvent: {
+        eventActive: BangEventCard;
+        eventNext: BangEventCard | null;
+        eventActiveName: string;
+        eventsDeckCount: number;
+    };
+    updateHP: BangPlayerNotifArgs & { hp: number; amount: number };
+    updateHand: BangPlayerNotifArgs & {
+        total: number;
+        card?: BangCard;
+        ignore?: number[];
+    };
+    /** Sent by the framework */
+    playerEliminated: { who_quits: number };
+    playerUnconscious: BangPlayerNotifArgs;
+    updatePlayers: BangPlayerNotifArgs & {
+        players: BangIdMap<BangPlayer>;
+        role_name: string;
+    };
+    updateDistances: { distances: BangDistances };
+    updatePlayersRoles: BangPlayerNotifArgs & {
+        players: BangIdMap<BangPlayer>;
+        role_name: string;
+    };
+    showMessage: { showAsPopup?: boolean } & Record<string, unknown>;
+    characterChosen: BangPlayerNotifArgs & {
+        character: BangCharacter;
+        character_name: string;
+    };
+}
+
+// ---- Client ----
+
+type BangBga = Bga<BangPlayer, BangGamedatas>;
+
+/** A card as the templates draw it */
+interface BangCardView {
+    id: number;
+    /** Ends the element id, tells apart copies of one card */
+    uid: string;
+    type: number | 'back';
+    name: string;
+    text: string;
+    color: string | number;
+    value: string | number;
+    flipped: boolean;
+    enforceTooltip: boolean;
+    extraClass: string;
+    colorOverride: string;
+}
+
+interface BangRole {
+    role: number;
+    name: string;
+    text: string;
+}
+
+type BangButtonColor = 'primary' | 'secondary' | 'alert';
+
+/** What the state classes work with: built by Game */
+interface BangContext {
+    bga: BangBga;
+    model: import('./model.js').Model;
+    actions: import('./actions.js').Actions;
+    selection: import('./selection.js').Selection;
+    tooltips: import('./tooltips.js').Tooltips;
+    cards: import('./cards.js').Cards;
+    players: import('./players.js').Players;
+    dialogs: import('./popup.js').DialogManager;
+    abilities: import('./abilities.js').Abilities;
+}
+
+// bga-framework.d.ts leaves these out
+declare function __(site: 'lang_mainsite', text: string): string;
+
+interface Gamestate {
+    descriptionsingle?: string;
+    descriptionsinglemyturn?: string;
+    multiactive?: (number | string)[];
+}
+
+interface DojoAnimation {
+    /** Added by slideTemporaryObject() */
+    promise: Promise<void>;
+}

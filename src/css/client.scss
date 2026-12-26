@@ -1,0 +1,97 @@
+// Only for the classes the TypeScript client sets, which the dojo client set as inline styles
+
+.bangPopup {
+  display: none;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--popin-width);
+  height: var(--popin-height);
+
+  &.open {
+    display: block;
+  }
+
+  .bang_popin_underlay {
+    position: absolute;
+    inset: 0;
+    z-index: 949;
+    background-color: white;
+    opacity: 0.7;
+  }
+
+  .bang_popin_wrapper {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: min(100%, 100vw);
+    height: 100vh;
+    z-index: 950;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transform-origin: top left;
+  }
+
+  &.alignTop .bang_popin_wrapper {
+    align-items: flex-start;
+    padding-top: 125px;
+  }
+
+  &.opening {
+    .bang_popin_underlay {
+      animation: bangPopupShade .5s;
+    }
+
+    .bang_popin_wrapper {
+      animation: bangPopupGrow .7s;
+    }
+  }
+
+  &.closing {
+    .bang_popin_underlay {
+      animation: bangPopupShade .7s reverse forwards;
+    }
+
+    .bang_popin_wrapper {
+      animation: bangPopupGrow .5s reverse forwards;
+    }
+  }
+}
+
+@keyframes bangPopupShade {
+  from { opacity: 0; }
+}
+
+@keyframes bangPopupGrow {
+  from {
+    opacity: 0;
+    left: var(--from-x);
+    top: var(--from-y);
+    transform: scale(0);
+  }
+}
+
+.bang-setting-select {
+  display: block;
+}
+
+html div.bang-card.stacked {
+  z-index: var(--stack-order);
+}
+
+html div.bang-card.discarded {
+  transform-style: initial;
+}
+
+html div#hand div#hand-cards.centered {
+  justify-content: center;
+}
+
+html div.bang-player-container.turn-framed {
+  border: 1px solid rgba(50, 50, 50, 0.8);
+}
+
+html div.bang-player-container.turn-current {
+  border: 2px solid var(--turn-color);
+}
