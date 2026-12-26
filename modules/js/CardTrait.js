@@ -24,15 +24,23 @@ define(['dojo', 'dojo/_base/declare'], (dojo, declare) => {
         dojo.style(div, 'zIndex', dojo.query('#discard .bang-card').length);
         dojo.style(div, 'transformStyle', "initial");
       });
-      dojo.style('bang-card-' + ocard.uid, 'zIndex', dojo.query('#discard .bang-card').length);
+      this.setFlyingCardZIndex(ocard.uid, dojo.query('#discard .bang-card').length);
       this.centerCardsIfFew();
+    },
+
+    // A flight of 1 ms, as in replays, can be over before its caller's next line
+    setFlyingCardZIndex(uid, zIndex) {
+      const element = $('bang-card-' + uid);
+      if (element) dojo.style(element, 'zIndex', zIndex);
     },
 
     getCardAndDestroy(card, val) {
       var id = 'bang-card-' + card.id;
-      if ($(id)) {
+      const element = $(id);
+      if (element) {
         dojo.attr(id, 'data-type', 'empty');
-        setTimeout(() => dojo.destroy(id), 700);
+        // Not by id: by then a new copy of the card may be in the discard pile
+        setTimeout(() => dojo.destroy(element), 700);
         return id;
       } else {
         return val;
@@ -308,7 +316,7 @@ define(['dojo', 'dojo/_base/declare'], (dojo, declare) => {
 
         if (n.args.src === 'deck' || n.args.src === 'discard') {
           // Make sure it will pass in front of discard
-          dojo.style('bang-card-' + card.uid, 'zIndex', dojo.query('#discard .bang-card').length + i);
+          this.setFlyingCardZIndex(card.uid, dojo.query('#discard .bang-card').length + i);
         }
       });
 
@@ -340,7 +348,7 @@ define(['dojo', 'dojo/_base/declare'], (dojo, declare) => {
       } else {
         sourceId = this.getCardAndDestroy(card, 'player-character-' + n.args.player_id);
       }
-      this.slideTemporary('jstpl_card', card, 'board', sourceId, 'deck', 800, 120 * i)
+      this.slideTemporary('jstpl_card', card, 'board', sourceId, 'deck', 800, 0);
       this.notifqueue.setSynchronousDuration(n.args.player_id === this.player_id ? 800 : 1200);
       this.updateDeckCount(n);
     },

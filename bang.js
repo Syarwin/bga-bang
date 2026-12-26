@@ -261,7 +261,8 @@ define([
 
           // Button for barrel
           args._private.cards.forEach((card) => {
-            if ($('bang-card-' + card.id).parentNode.id !== 'hand-cards' && showBarrel) {
+            const element = $('bang-card-' + card.id);
+            if (element && element.parentNode.id !== 'hand-cards' && showBarrel) {
               this.addPrimaryActionButton('buttonUseBarrel', _('Use barrel'), () => this.onClickCardSelectReact(card));
             }
           });

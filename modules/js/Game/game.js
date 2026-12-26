@@ -377,19 +377,9 @@ define(['dojo', 'dojo/_base/declare', 'ebg/core/gamegui'], (dojo, declare) => {
      * slideTemporary: a wrapper of slideTemporaryObject using Promise
      */
     slideTemporary(template, data, container, sourceId, targetId, duration, delay) {
-      return new Promise((resolve, reject) => {
-        var animation = this.slideTemporaryObject(
-          this.format_block(template, data),
-          container,
-          sourceId,
-          targetId,
-          duration,
-          delay,
-        );
-        setTimeout(() => {
-          resolve();
-        }, duration + delay);
-      });
+      // Not a timer of the same length: what follows has to run even when animations are cut short, as in replays
+      return this.slideTemporaryObject(this.format_block(template, data), container, sourceId, targetId, duration, delay)
+        .promise;
     },
 
     forEachPlayer(callback) {
