@@ -3,6 +3,7 @@ namespace Bga\Games\Bang\Models;
 use Bga\Games\Bang\Core\Globals;
 use Bga\Games\Bang\Helpers\Collection;
 use Bga\Games\Bang\Helpers\GameOptions;
+use Bga\Games\Bang\Helpers\QueryBuilder;
 use Bga\Games\Bang\Helpers\Utils;
 use Bga\Games\Bang\Managers\Cards;
 use Bga\Games\Bang\Managers\EventCards;
@@ -275,6 +276,7 @@ class Player extends \Bga\Games\Bang\Helpers\DB_Manager
     $newHP = $eliminate && $this->hp < 0 ? 0 : $this->hp;
     $newHP = is_null($newHP) ? 0 : $newHP; // Sometimes when $this->hp is null, it was causing an infinite loop
     Game::get()->DbQuery("UPDATE player SET `player_hp` = {$newHP}{$unconsciousStatus} WHERE `player_id` = {$this->id}");
+    QueryBuilder::forget('player');
   }
 
   /*************************
@@ -945,6 +947,7 @@ class Player extends \Bga\Games\Bang\Helpers\DB_Manager
     $canReturn = $isLeavingGhost ? EventCards::isResurrectionToCome($this) : EventCards::isResurrectionPossible($this);
     if (!$canReturn) {
       Game::get()->eliminatePlayer($this->id);
+      QueryBuilder::forget('player');
       $this->eliminated = true;
     } else {
       if (Globals::getEliminatedFirstPId() === 0) {

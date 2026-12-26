@@ -4,6 +4,7 @@ namespace Bga\Games\Bang\Managers;
 use Bga\Games\Bang\Helpers\Utils;
 use Bga\Games\Bang\Core\Globals;
 use Bga\Games\Bang\Helpers\GameOptions;
+use Bga\Games\Bang\Helpers\QueryBuilder;
 use Bga\Games\Bang\Models\Player;
 use Bga\Games\Bang\Helpers\Collection;
 use Bga\Games\Bang\Game;
@@ -283,7 +284,7 @@ class Players extends \Bga\Games\Bang\Helpers\DB_Manager
   public static function getPlayerPositions()
   {
     return array_flip(
-      self::getGame()->getObjectListFromDB("SELECT player_id from player WHERE player_eliminated = 0 AND player_unconscious != 1 ORDER BY player_no", true)
+      QueryBuilder::cachedColumn('player', "SELECT player_id from player WHERE player_eliminated = 0 AND player_unconscious != 1 ORDER BY player_no")
     );
   }
 
@@ -312,9 +313,9 @@ class Players extends \Bga\Games\Bang\Helpers\DB_Manager
     }
     $orderByPlayer = $player ? "player_no < {$player->getNo()}, " : '';
     $includeGhostsSqlString = $includeGhosts ? '' : ' AND `player_unconscious` != 1';
-    $playerIds = self::getGame()->getObjectListFromDB(
-      "SELECT player_id FROM player WHERE player_eliminated = 0{$includeGhostsSqlString}{$and} ORDER BY {$orderByPlayer}player_no",
-      true
+    $playerIds = QueryBuilder::cachedColumn(
+      'player',
+      "SELECT player_id FROM player WHERE player_eliminated = 0{$includeGhostsSqlString}{$and} ORDER BY {$orderByPlayer}player_no"
     );
     return array_map(function ($pId) {
       return (int) $pId;

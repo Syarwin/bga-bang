@@ -4,6 +4,11 @@ use Bga\Games\Bang\Game;
 
 class QueryBuilder
 {
+  /** Read dozens of times in a request, and written seldom. Never kept past the request */
+  private const CACHED_TABLES = ['events', 'player', 'rules'];
+
+  private static array $cachedRows = [];
+
   private $table,
     $cast,
     $primary,
@@ -68,6 +73,7 @@ class QueryBuilder
     }
     $this->sql .= implode(',', $vals);
     Game::get()->DbQuery($this->sql);
+    self::forget($this->table);
     return Game::get()->DbGetLastId();
   }
 
@@ -122,7 +128,33 @@ class QueryBuilder
     }
     $this->assembleQueryClauses();
     Game::get()->DbQuery($this->sql);
+    self::forget($this->table);
     return Game::get()->DbAffectedRow();
+  }
+
+  /** To be called after any write that doesn't go through a QueryBuilder, the framework's ones included */
+  public static function forget(?string $table = null): void
+  {
+    if ($table === null) {
+      self::$cachedRows = [];
+    } else {
+      unset(self::$cachedRows[$table]);
+    }
+  }
+
+  /** The first column of a hand-written SELECT from a cached table */
+  public static function cachedColumn(string $table, string $sql): array
+  {
+    return self::$cachedRows[$table][$sql] ??= Game::get()->getObjectListFromDB($sql, true);
+  }
+
+  private function fetchRows(): array
+  {
+    if (!in_array($this->table, self::CACHED_TABLES)) {
+      return Game::get()->getObjectListFromDB($this->sql);
+    }
+
+    return self::$cachedRows[$this->table][$this->sql] ??= Game::get()->getObjectListFromDB($this->sql);
   }
 
   /*********************************
@@ -160,7 +192,7 @@ class QueryBuilder
     if ($debug) {
       throw new \Bga\GameFramework\VisibleSystemException($this->sql);
     }
-    $res = Game::get()->getObjectListFromDB($this->sql);
+    $res = $this->fetchRows();
     $oRes = [];
     foreach ($res as $row) {
       $id = $row['result_associative_index'];

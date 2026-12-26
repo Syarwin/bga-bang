@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace Bga\Games\Bang\Core;
 
 use Bga\Games\Bang\Game;
+use Bga\Games\Bang\Helpers\QueryBuilder;
 
 /*
  * The table as it was before each player action, for the Studio undo. Players are stored as seats:
@@ -98,6 +99,7 @@ class Snapshots
     }
     Game::get()->reloadPlayersBasicInfos();
     Globals::forget();
+    QueryBuilder::forget();
     Game::get()->DbQuery("DELETE FROM `bang_snapshot` WHERE `snapshot_id` >= {$oldest['snapshot_id']}");
 
     self::restoreState((int) $data['state'], (int) $data['active'], $multiactive);
