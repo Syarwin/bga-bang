@@ -5,45 +5,69 @@ declare(strict_types=1);
  * The update test: today's code on tables made by the code production ran before the plan. Run by hand, outside
  * `composer test`. Needs the harness's MySQL (tools/harness/start-db.sh).
  *
- *   composer update-test -- --spike    old code plays on the harness, and today's code opens its tables
+ *   composer update-test -- --park [<regex>]    old code plays until its tables rest in every situation, and dumps them
  *
- * Old and new code never share a PHP process: each step is a process of its own.
+ * A table already parked is kept: delete tools/update/cache/parked/ to park afresh. Old and new code never share a PHP
+ * process: each table is a process of its own.
  */
 
+use BgaTools\Update\OldHarness;
 use BgaTools\Update\OldTree;
+use BgaTools\Update\Park;
+use BgaTools\Update\Situations;
+
+const WORKERS = 8;
 
 $root = dirname(__DIR__);
-require __DIR__ . '/update/OldTree.php';
-
-if (array_slice($argv, 1) !== ['--spike']) {
-    fwrite(STDERR, "composer update-test -- --spike\n");
-    exit(2);
+foreach (['OldTree', 'OldHarness', 'Board', 'Situations', 'Park', 'Dump'] as $class) {
+    require __DIR__ . "/update/{$class}.php";
 }
 
 putenv('HARNESS_TRACE=0');
 putenv('HARNESS_DB_SCHEMA=' . (getenv('HARNESS_DB_SCHEMA') ?: 'bga_harness_bang_upd'));
 $tree = OldTree::unpack($root);
+[$command, $argument] = array_slice($argv, 1) + [null, null];
 
-/** @param list<string> $args */
-$php = function (string $script, array $args) use ($root): bool {
-    $command = [PHP_BINARY, "{$root}/tools/update/{$script}", ...$args];
-    passthru(implode(' ', array_map('escapeshellarg', $command)), $status);
+if ($command === '--park-one') {
+    OldHarness::boot($root, $tree);
+    exit(Park::one($tree, $argument) ? 0 : 1);
+}
+if ($command !== '--park') {
+    fwrite(STDERR, "composer update-test -- --park [<regex>]\n");
+    exit(2);
+}
 
-    return $status === 0;
-};
+// Constants only: the list of situations is built from them
+require $tree . '/modules/constants.inc.php';
+$names = preg_grep('~' . ($argument ?? '') . '~', array_keys(Situations::all()));
+$waiting = array_values(array_filter($names, fn(string $name) => !is_file(Park::dump($name) . '.json')));
+printf("%d situations, %d already parked\n", count($names), count($names) - count($waiting));
 
-// Option 110: characters; 111: events (1111 base, 1112 High Noon, 1113 A Fistful of Cards, 1114 both, 1115 one of them)
-$failed = [];
-foreach ([4, 7] as $players) {
-    foreach ([1111, 1112, 1113, 1114, 1115] as $events) {
-        $name = "{$players}p-{$events}";
-        echo "{$name}\n";
-        $dump = OldTree::cache() . "/spike/{$name}.sql";
-        $options = [110 => $players === 7 ? 1102 : 1101, 111 => $events];
-        if (!$php('spike-old.php', [$tree, (string) $players, json_encode($options), $dump]) || !$php('spike-open.php', [$dump])) {
-            $failed[] = $name;
+$running = [];
+$missing = [];
+while ($waiting !== [] || $running !== []) {
+    while ($waiting !== [] && count($running) < WORKERS) {
+        $name = array_shift($waiting);
+        $output = tmpfile();
+        $process = proc_open([PHP_BINARY, __FILE__, '--park-one', $name], [1 => $output, 2 => $output], $pipes);
+        $running[$name] = [$process, $output, microtime(true)];
+    }
+    usleep(100_000);
+    foreach ($running as $name => [$process, $output, $started]) {
+        $status = proc_get_status($process);
+        if ($status['running']) {
+            continue;
+        }
+        proc_close($process);
+        unset($running[$name]);
+        rewind($output);
+        printf("%-32s %s (%ds)\n", $name, trim(stream_get_contents($output)), microtime(true) - $started);
+        if ($status['exitcode'] !== 0) {
+            $missing[] = $name;
         }
     }
 }
-echo $failed === [] ? "\nSpike: go\n" : "\nSpike: failed for " . implode(', ', $failed) . "\n";
-exit($failed === [] ? 0 : 1);
+echo $missing === []
+    ? "\nAll " . count($names) . " parked\n"
+    : "\nNot parked: " . implode(', ', $missing) . "\n";
+exit($missing === [] ? 0 : 1);

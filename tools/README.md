@@ -138,15 +138,18 @@ for the specs (parallel workers add 100 each).
 ## The update test
 
 Today's code on tables made by the code production ran before the upgrade (`7c7f14f`). Run by hand; it is not part of
-`composer test`, and only the spike is built so far.
+`composer test`. So far it only parks the tables; bringing them up to today's code comes next.
 
 ```bash
-composer update-test -- --spike
+composer update-test -- --park             # all of them, about three minutes
+composer update-test -- --park '^react-'   # those whose name matches
 ```
 
-The old commit is unpacked into `update/cache/` (gitignored; delete it to start over). Old code plays on the harness,
-through `action_bang`, to its 100th move and dumps the table; a second process loads the dump, runs `upgradeTableDb()`
-and opens it on today's code. What the old code needs beyond the fake framework is in `update/`, not in `harness/`.
+The old commit is unpacked into `update/cache/` (gitignored). Old code plays on the harness, through `action_bang`,
+until a table rests in each situation of `update/Situations.php`; its database is dumped to `update/cache/parked/`
+with a side file saying what it is. A table already parked is kept: delete that folder to park afresh, and after
+changing a situation. A situation no game gets to makes the run fail. What the old code needs beyond the fake
+framework is in `update/`, not in `harness/`.
 
 ## The random-play bot
 
