@@ -147,8 +147,7 @@ export class Cards {
     }
 
     async notif_cardsGained(args: BangNotifArgs['cardsGained']): Promise<void> {
-        // Nothing but a private slice, which was someone else's
-        if (!args.player_id || args.ignore?.includes(this.model.playerId)) return;
+        if (args.ignore?.includes(this.model.playerId)) return;
 
         this.dialogs.remove('selectCard');
         const known = args.card ? [args.card] : (args.cards ?? []);

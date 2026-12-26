@@ -27,17 +27,6 @@ class Notifications
     Game::get()->bga->notify->player($pId, $name, $msg, $data);
   }
 
-  /** One public packet, as a silent private one costs the move its replay marker */
-  protected static function notifyAllWithPrivate($name, $msg, $data, $privateData)
-  {
-    $slices = [];
-    foreach ($privateData as $pId => $slice) {
-      self::updateArgs($slice);
-      $slices[$pId] = $slice;
-    }
-    self::notifyAll($name, $msg, $data + ['_private' => $slices, '_merge_private' => true]);
-  }
-
   /**
    * @param Player $player
    * @param string $msg
@@ -183,31 +172,40 @@ class Notifications
       $data['nextCard'] = Cards::getTopOf(LOCATION_DISCARD);
     }
 
-    $own = $data;
+    // Notify player
     if ($amount === 1) {
-      $own['msgYou'] = $silent ? '' : clienttranslate('You draw ${card_name} from ${src_name}');
-      $own['card'] = $cards->first();
-    } else {
-      $own['msgYou'] = $silent ? '' : clienttranslate('You draw ${amount} cards from ${src_name}');
-    }
-
-    if ($notifyTargetOnly) {
-      self::notifyAllWithPrivate('cardsGained', $own['msgYou'], [], [$player->getId() => $own]);
-      return;
-    }
-
-    if (!$public) {
-      unset($data['cards']);
-      $msg = $amount === 1
-        ? clienttranslate('${player_name} draws a card from ${src_name}')
-        : clienttranslate('${player_name} draws ${amount} cards from ${src_name}');
-    } else if ($amount === 1) {
+      $msg = $silent ? '' : clienttranslate('You draw ${card_name} from ${src_name}');
       $data['card'] = $cards->first();
-      $msg = clienttranslate('${player_name} draws ${card_name} from ${src_name}');
     } else {
-      $msg = clienttranslate('${player_name} draws ${amount} cards from ${src_name}');
+      $msg = $silent ? '' : clienttranslate('You draw ${amount} cards from ${src_name}');
     }
-    self::notifyAllWithPrivate('cardsGained', $silent ? '' : $msg, $data, [$player->getId() => $own]);
+    self::notify($player, 'cardsGained', $msg, $data);
+
+    // Notify everyone else
+    if (!$notifyTargetOnly) {
+      if (!$public) {
+        unset($data['card_name']);
+        unset($data['card']);
+        unset($data['cards']);
+        $msg =
+          $amount === 1
+            ?
+            clienttranslate('${player_name} draws a card from ${src_name}')
+            :
+            clienttranslate('${player_name} draws ${amount} cards from ${src_name}');
+      } else {
+        if ($amount === 1) {
+          $msg = clienttranslate('${player_name} draws ${card_name} from ${src_name}');
+        } else {
+          $msg = clienttranslate('${player_name} draws ${amount} cards from ${src_name}');
+        }
+      }
+      $data['ignore'] = [$player];
+      if ($silent) {
+        $msg = '';
+      }
+      Notifications::notifyAll('cardsGained', $msg, $data);
+    }
   }
 
   /**
@@ -256,20 +254,24 @@ class Notifications
    * @param Player $player
    * @param array $card
    * @param boolean $silent
+   * @param boolean $notifyTargetOnly
    * @return void
    */
-  public static function discardedCardToDeck($player, $card, $silent = false)
+  public static function discardedCardToDeck($player, $card, $silent = false, $notifyTargetOnly = false)
   {
     $data = [
       'player' => $player,
+      'card' => $card,
       'deckCount' => Cards::getDeckCount(),
       'total' => $player->getHand()->count(),
-    ];
-    $own = $data + [
-      'card' => $card,
       'msgYou' => $silent ? '' : clienttranslate('${You} discard ${card_name} face down on the deck'),
     ];
-    self::notifyAllWithPrivate('cardLostToDeck', '', $data, [$player->getId() => $own]);
+    self::notify($player, 'cardLostToDeck', '', $data);
+    if (!$notifyTargetOnly) {
+      $data['ignore'] = [$player];
+      unset($data['card']);
+      self::notifyAll('cardLostToDeck', '', $data);
+    }
     $msg = $silent ? '' : clienttranslate('${player_name} discards a card face down on the deck');
     self::updateHand($player, $msg, '', null, $player);
   }
@@ -309,18 +311,19 @@ class Notifications
       'deckCount' => Cards::getDeckCount(),
     ];
 
-    $slices = [
-      $receiver->getId() => $data + ['msgYou' => clienttranslate('You stole ${card_name} from ${player_name2}')],
-      $victim->getId() => $data + ['msgPrivate' => clienttranslate('${player_name} stole your ${card_name}')],
-    ];
+    // Notify receiver and victim
+    self::notify($receiver, 'cardsGained', clienttranslate('You stole ${card_name} from ${player_name2}'), $data);
+    self::notify($victim, 'cardsGained', clienttranslate('${player_name} stole your ${card_name}'), $data);
 
+    // Notify everyone else
+    $data['ignore'] = [$receiver, $victim];
     if ($equipped) {
-      $msg = clienttranslate('${player_name} stole ${card_name} from ${player_name2}');
+      Notifications::notifyAll('cardsGained', clienttranslate('${player_name} stole ${card_name} from ${player_name2}'), $data);
     } else {
+      unset($data['card_name']);
       unset($data['card']);
-      $msg = clienttranslate('${player_name} stole a card from ${player_name2}');
+      Notifications::notifyAll('cardsGained', clienttranslate('${player_name} stole a card from ${player_name2}'), $data);
     }
-    self::notifyAllWithPrivate('cardsGained', $msg, $data, $slices);
 
     self::updateHand($receiver);
     self::updateHand($victim);
@@ -529,10 +532,6 @@ class Notifications
 
     if (isset($data['msgYou'])) {
       $data['preserve'][4] = 'msgYou';
-    }
-
-    if (isset($data['msgPrivate'])) {
-      $data['preserve'][5] = 'msgPrivate';
     }
   }
 }

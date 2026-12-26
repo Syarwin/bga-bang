@@ -124,7 +124,7 @@ export class Cards {
         await this.wait(100 + duration);
     }
     async notif_cardsGained(args) {
-        if (!args.player_id || args.ignore?.includes(this.model.playerId))
+        if (args.ignore?.includes(this.model.playerId))
             return;
         this.dialogs.remove('selectCard');
         const known = args.card ? [args.card] : (args.cards ?? []);
