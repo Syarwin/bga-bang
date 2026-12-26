@@ -17,6 +17,7 @@
         "psr-4": {
             "BgaTools\\PHPStan\\": "tools/phpstan/",
             "BgaTools\\Harness\\": "tools/harness/",
+            "BgaTools\\Bot\\": "tools/bot/",
             "BgaTools\\Tests\\": "tools/tests/"
         }
     },

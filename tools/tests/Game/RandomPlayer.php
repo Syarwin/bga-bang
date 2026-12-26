@@ -1,0 +1,289 @@
+<?php
+declare(strict_types=1);
+
+namespace BgaTools\Tests\Game;
+
+use BgaTools\Bot\Bot;
+
+/**
+ * One random move among those the client offers (`modules/js/States/`, `bang.js`). A commit that adds a state, an
+ * action or a way to target adds its move here.
+ */
+final class RandomPlayer extends Bot
+{
+    /** The actions it sends. */
+    public const PLAYED = [
+        'actAgreedToDisclaimer',
+        'actCancelEndTurn',
+        'actChangePref',
+        'actChooseCharacter',
+        'actDeclineHardLiquor',
+        'actDefautDiscardExcess',
+        'actDefautDiscardVicePenalty',
+        'actDiscardBlue',
+        'actDiscardCardsRanch',
+        'actDiscardEliminate',
+        'actDiscardExcess',
+        'actDiscardVicePenalty',
+        'actDraw',
+        'actEndTurn',
+        'actHardLiquorGainHP',
+        'actIgnoreRanch',
+        'actPass',
+        'actPassEndRussianRoulette',
+        'actPeyoteGuess',
+        'actPlayCard',
+        'actReact',
+        'actReactBloodBrothers',
+        'actSelect',
+        'actUseAbility',
+    ];
+
+    /** The actions it never sends, each with why: `'actFoo' => 'reason'`. */
+    public const NOT_PLAYED = [];
+
+    /** The ways to target a card, each a branch of {@see waysToPlay()}. */
+    public const TARGET_TYPES = [\TARGET_NONE, \TARGET_CARD, \TARGET_PLAYER, \TARGET_ALL_CARDS];
+
+    private const END_TURN = 0.15;
+    private const CANCEL_END_TURN = 0.1;
+    private const PASS = 0.25;
+    private const SINGLE_MISSED = 0.2;
+    private const ABILITY = 0.25;
+    private const DEFAULT_ORDER = 0.3;
+    private const CHANGE_PREFERENCE = 0.005;
+    private const AGREE_TO_DISCLAIMER = 0.05;
+
+    public function next(int $stateId, array $active, \Closure $page): array
+    {
+        $playerId = $this->pick($active, 'a player to move');
+        $view = $page($playerId);
+
+        return $this->atAnyTime($view['gamedatas'])
+            ?? ['player' => $playerId] + $this->move($stateId, $view['args'] ?? [], $view['gamedatas']['players'], $playerId);
+    }
+
+    /** What the client sends whoever is to move. */
+    private function atAnyTime(array $gamedatas): ?array
+    {
+        if ($this->chance(self::CHANGE_PREFERENCE)) {
+            return [
+                'player' => (int) $this->pick(array_keys($gamedatas['players']), 'a player'),
+                'action' => 'actChangePref',
+                'args' => ['pref' => \OPTION_GENERAL_STORE_LAST_CARD, 'value' => $this->pick([0, 1], 'a value'), 'silent' => false],
+            ];
+        }
+        $reading = $gamedatas['notAgreedToDisclaimer'] ?? [];
+        if ($reading !== [] && $this->chance(self::AGREE_TO_DISCLAIMER)) {
+            return ['player' => (int) $this->pick($reading, 'a player'), 'action' => 'actAgreedToDisclaimer', 'args' => []];
+        }
+
+        return null;
+    }
+
+    /**
+     * @param array<int, array> $players the gamedatas of the players, as `$me` sees them
+     * @return array{action: string, args: array<string, mixed>}
+     */
+    private function move(int $stateId, array $args, array $players, int $me): array
+    {
+        $offered = $args['_private'] ?? [];
+        $handIds = array_column($players[$me]['hand'], 'id');
+
+        return match ($stateId) {
+            \ST_CHOOSE_CHARACTER => self::send('actChooseCharacter', [
+                'character' => $this->pick($offered['characters'], 'a character')['characterId'],
+            ]),
+            \ST_ACTIVE_DRAW_CARD => self::send('actDraw', ['selected' => (string) $this->pick($offered['options'], 'a place to draw from')]),
+            \ST_PLAY_CARD => $this->playCard($offered, $players, $me),
+            \ST_REACT => $this->react($args, $players[$me]),
+            \ST_REACT_BEER => $this->reactBeer($args, $handIds),
+            \ST_SELECT_CARD => self::send('actSelect', ['cards' => $this->someIds($args['cards'] ?: $offered['cards'], $args['amountToPick'])]),
+            \ST_DISCARD_EXCESS => $this->chance(self::CANCEL_END_TURN)
+                ? self::send('actCancelEndTurn')
+                : self::send('actDiscardExcess', ['cards' => $this->someIds($offered, $args['amount'])]),
+            \ST_PRE_ELIMINATE => $this->chance(self::DEFAULT_ORDER)
+                ? self::send('actDefautDiscardExcess')
+                : self::send('actDiscardEliminate', ['cards' => $this->someIds($offered, $args['amount'])]),
+            \ST_VICE_PENALTY => $this->chance(self::DEFAULT_ORDER)
+                ? self::send('actDefautDiscardVicePenalty')
+                : self::send('actDiscardVicePenalty', ['cards' => $this->someIds($offered, $args['amount'])]),
+            \ST_CHOOSE_AND_DISCARD_BLUE_CARD => self::send('actDiscardBlue', ['card' => $this->pick($offered['cards'], 'a blue card')['id']]),
+            \ST_BLOOD_BROTHERS => $this->chance(0.5) && $offered['players'] !== []
+                ? self::send('actReactBloodBrothers', ['playerId' => $this->pick($offered['players'], 'a blood brother')])
+                : self::send('actReactBloodBrothers'),
+            \ST_HARD_LIQUOR => self::send($this->pick(['actHardLiquorGainHP', 'actDeclineHardLiquor'], 'a button')),
+            \ST_RANCH => $this->ranch($offered['cards']),
+            \ST_PEYOTE => self::send('actPeyoteGuess', ['isRed' => $this->chance(0.5)]),
+            default => throw new \LogicException("The bot has no move for state {$stateId}"),
+        };
+    }
+
+    private function playCard(array $offered, array $players, int $me): array
+    {
+        $hand = $players[$me]['hand'];
+        if (($offered['character'] ?? null) === \SID_KETCHUM && count($hand) >= 2 && $this->chance(self::ABILITY)) {
+            return self::send('actUseAbility', ['cards' => $this->someIds($hand, 2)]);
+        }
+        $cards = array_column(array_filter($offered['cards'], fn(array $card) => $card['options'] !== null), null, 'id');
+        $mustPlay = array_find($cards, fn(array $card) => $card['mustPlay'] ?? false);
+        $ways = array_filter(array_map(
+            fn(array $card) => $this->waysToPlay($card, $cards, $players, $me),
+            array_column(self::highlightedFirst($cards, $players[$me]), null, 'id'),
+        ));
+        if ($ways === [] || ($mustPlay === null && $this->chance(self::END_TURN))) {
+            // The button is there with a highlighted card too, but it only says that the card comes first
+            if ($mustPlay === null) {
+                return self::send('actEndTurn');
+            }
+        }
+
+        return self::send('actPlayCard', $this->pick($this->pick($ways, 'a card to play'), 'a way to play it'));
+    }
+
+    /**
+     * Law Of The West: the server refuses another card of the highlighted card's kind, and says so.
+     *
+     * @return list<array{id: int}> the cards a player would click
+     */
+    private static function highlightedFirst(array $cards, array $player): array
+    {
+        $highlighted = array_find($cards, fn(array $card) => $card['mustPlay'] ?? false);
+
+        return array_values(array_filter($cards, fn(array $card) => $highlighted === null
+            || $card['id'] === $highlighted['id']
+            || self::kind($card['id'], $player) !== self::kind($highlighted['id'], $player)));
+    }
+
+    /** Calamity Janet's Missed! is a BANG! to the server. A card in play has no kind here. */
+    private static function kind(int $id, array $player): ?int
+    {
+        $type = array_column($player['hand'], 'type', 'id')[$id] ?? null;
+
+        return $player['characterId'] === \CALAMITY_JANET && $type === \CARD_MISSED ? \CARD_BANG : $type;
+    }
+
+    /**
+     * Everything the client can send after a click on this card.
+     *
+     * @param array<int, array> $cards the offered cards by id
+     * @return list<array<string, mixed>>
+     */
+    private function waysToPlay(array $card, array $cards, array $players, int $me): array
+    {
+        $options = $card['options'];
+        $types = $options['target_types'];
+        $id = $card['id'];
+        if (in_array(\TARGET_NONE, $types, true)) {
+            return [['id' => $id]];
+        }
+        $atPlayer = fn(int $target, array $more = []) => ['id' => $id, 'player' => $target, 'optionType' => 'player'] + $more;
+        $atCard = fn(int $target, int $cardId) => ['id' => $id, 'player' => $target, 'optionType' => \LOCATION_INPLAY, 'optionArg' => $cardId];
+
+        $ways = [];
+        $second = $options['with_another_card'] ?? null;
+        foreach ($second['cards'] ?? [] as $other) {
+            $otherOptions = $cards[$other['id']]['options'] ?? null;
+            if ($otherOptions === null) {
+                continue;
+            }
+            foreach ($otherOptions['with_another_card']['targets'] ?? $otherOptions['targets'] as $target) {
+                $ways[] = $atPlayer($target, ['secondCardId' => $other['id']]);
+            }
+        }
+        if ($second['strict'] ?? false) {
+            return $ways;
+        }
+        if (in_array(\TARGET_PLAYER, $types, true)) {
+            foreach ($options['targets'] as $target) {
+                $ways[] = $atPlayer($target);
+            }
+        }
+        if (in_array(\TARGET_CARD, $types, true)) {
+            foreach ($options['targets'] as $target) {
+                // The card being played still counts in the client; the server then says the hand is empty
+                if ($players[$target]['handCount'] > ($target === $me ? 1 : 0)) {
+                    $ways[] = $atPlayer($target);
+                }
+                foreach ($players[$target]['inPlay'] as $inPlay) {
+                    $ways[] = $atCard($target, $inPlay['id']);
+                }
+            }
+        }
+        if (in_array(\TARGET_ALL_CARDS, $types, true)) {
+            foreach ($players as $target => $player) {
+                foreach ($target === $me ? [] : $player['inPlay'] as $inPlay) {
+                    $ways[] = $atCard($target, $inPlay['id']);
+                }
+            }
+        }
+
+        return $ways;
+    }
+
+    private function react(array $args, array $player): array
+    {
+        $cards = self::highlightedFirst($args['_private']['cards'] ?? [], $player);
+        if (($args['_private']['character'] ?? null) !== null && $this->chance(self::ABILITY)) {
+            return self::send('actUseAbility', ['cards' => '']);
+        }
+        if ($cards === [] || $this->chance(self::PASS)) {
+            return self::send(($args['type'] ?? null) === \REACT_TYPE_RUSSIAN_ROULETTE ? 'actPassEndRussianRoulette' : 'actPass');
+        }
+        $first = $this->pick($cards, 'a card to react with');
+        $chosen = [$first['id']];
+        $others = array_filter($cards, fn(array $card) => $card['id'] !== $first['id']);
+        if ($first['amount'] > 1 && $others !== [] && !$this->chance(self::SINGLE_MISSED)) {
+            $chosen[] = $this->pick($others, 'a second card to react with')['id'];
+        }
+
+        return self::send('actReact', ['cards' => implode(';', $chosen)]);
+    }
+
+    /** @param list<int> $handIds */
+    private function reactBeer(array $args, array $handIds): array
+    {
+        $beers = $args['_private']['cards'] ?? [];
+        if (($args['_private']['character'] ?? null) === \SID_KETCHUM && count($handIds) >= 2 && $this->chance(0.5)) {
+            return self::send('actUseAbility', ['cards' => implode(';', array_slice($this->random->shuffleArray($handIds), 0, 2))]);
+        }
+        if ($beers === [] || $this->chance(0.1)) {
+            return self::send('actPass');
+        }
+        $enough = min($args['n'], count($beers));
+        $amount = $this->chance(0.8) ? $enough : $this->random->getInt(1, $enough);
+
+        return self::send('actReact', ['cards' => $this->someIds($beers, $amount)]);
+    }
+
+    private function ranch(array $cards): array
+    {
+        if ($cards === [] || $this->chance(0.3)) {
+            return self::send('actIgnoreRanch');
+        }
+
+        return self::send('actDiscardCardsRanch', ['cardIds' => $this->someIds($cards, $this->random->getInt(1, count($cards)))]);
+    }
+
+    /**
+     * @param list<array{id: int}> $cards
+     * @return string `$amount` of their ids, in random order, as the client sends them
+     */
+    private function someIds(array $cards, int $amount): string
+    {
+        if ($amount < 1 || $amount > count($cards)) {
+            throw new \LogicException("The client cannot pick {$amount} of " . count($cards) . ' cards');
+        }
+
+        return implode(';', array_slice($this->random->shuffleArray(array_column($cards, 'id')), 0, $amount));
+    }
+
+    /**
+     * @param array<string, mixed> $args
+     * @return array{action: string, args: array<string, mixed>}
+     */
+    private static function send(string $action, array $args = []): array
+    {
+        return ['action' => $action, 'args' => $args];
+    }
+}

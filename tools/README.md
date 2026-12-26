@@ -96,3 +96,14 @@ before a deploy still read them. After a change on purpose, review the diff of:
 ```bash
 UPDATE_SNAPSHOTS=1 composer test -- --filter GamedatasShapeTest
 ```
+
+## Random play
+
+Whole games of random moves, one per seed, with `Validate` and `Payloads` after every move. Not in `composer test`.
+
+```bash
+BOT_SEEDS=1 XDEBUG_MODE=off php -d pcov.enabled=0 vendor/bin/phpunit -c tools/tests/phpunit.xml --group bot   # also 1-20
+```
+
+`tests/Game/RandomPlayer.php` picks each move among those the client offers: a move it offers and the server refuses is a
+bug in the game. A new state, action or way to target gets its move there.
