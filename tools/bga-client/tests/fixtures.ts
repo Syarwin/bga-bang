@@ -89,9 +89,8 @@ export class PlayerTab {
     }
 
     /**
-     * Waits for BGA's client to be up. Notifications keep their pauses: the dojo client puts a drawn card in the
-     * hand on a timer, which `instantaneousMode` does not shorten, and the next state looks for it. Those timers
-     * show nowhere, so they are counted here for `idle()`.
+     * Waits for BGA's client to be up, then cuts its animations and pauses short. A card in flight shows in none of
+     * the notification queue's fields, so it is counted here for `idle()`.
      */
     async loaded(): Promise<void> {
         await this.frame.waitForFunction(() => (window as any).gameui?.notifqueue && (window as any).gameui.gamedatas?.gamestate);
@@ -118,6 +117,16 @@ export class PlayerTab {
                     this.delay = 0;
 
                     return play.apply(this, args);
+                };
+                // Nor do the waits after a notification, sized for those animations, need to be as long. Not 0: card
+                // moves of back-to-back notifications would overtake each other
+                const queue = w.gameui.notifqueue;
+                for (const type of Object.keys(queue.synchronous_notifs)) {
+                    queue.synchronous_notifs[type] = Math.min(queue.synchronous_notifs[type], 100);
+                }
+                const wait = queue.setSynchronousDuration;
+                queue.setSynchronousDuration = function (duration: number) {
+                    return wait.call(this, Math.min(duration, 100));
                 };
             }
         }, SLOW);
