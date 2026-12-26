@@ -352,9 +352,9 @@ class Stack
   public static function updatePhaseOneAtomAfterAction($cardsDrawnIds)
   {
     $stack = Stack::get();
-    $atom = array_splice($stack, 1, 1)[0];
-    $atom['cardsDrawnIds'] = $cardsDrawnIds;
-    array_splice($stack, 1, 0, [$atom]);
+    // Not always the next atom: the draw can queue others, Suzy Lafayette's when her last card is stolen
+    $atomIndex = Stack::findBy('subPhase', RULE_PHASE_ONE_EVENT_SPECIAL_DRAW);
+    $stack[$atomIndex]['cardsDrawnIds'] = $cardsDrawnIds;
     Stack::set($stack);
   }
 }

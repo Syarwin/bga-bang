@@ -45,10 +45,7 @@ class JesseJones extends \Bga\Games\Bang\Models\Player
   public function useAbility($args = null)
   {
     if (in_array($args['selected'], [LOCATION_DECK, LOCATION_DISCARD])) {
-      $location = Rules::getDrawOrDiscardCardsLocation(LOCATION_DECK);
-      $cards = Cards::deal($this->id, 1, $location);
-      Notifications::drawCards($this, $cards, $location === LOCATION_DISCARD, $location);
-      $card = $cards->first();
+      $card = $this->drawCards(1)->first();
     } else {
       // Stole the first card
       $victim = Players::get($args['selected']);

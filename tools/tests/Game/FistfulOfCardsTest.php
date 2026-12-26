@@ -79,14 +79,14 @@ final class FistfulOfCardsTest extends TestCase
 
     public function testJesseJonesDrawsFromTheDeckWhenTheAbandonedMineIsEmpty(): void
     {
-        $this->markTestIncomplete('B1: with an empty discard pile Jesse Jones does not draw his first card from the deck');
         $this->table(CARD_ABANDONED_MINE, second: JESSE_JONES);
         $this->emptyDiscardPile();
+        $top = $this->stackDeck([CARD_GATLING, CARD_SALOON]);
         $this->endTurn(1);
 
         $this->actAs(2, 'actDraw', ['selected' => LOCATION_DISCARD]);
 
-        $this->assertCount(2, $this->hand(2));
+        $this->assertEqualsCanonicalizing($top, $this->hand(2));
     }
 
     // ── Ambush ───────────────────────────────────────────────────────────────
@@ -534,6 +534,26 @@ final class FistfulOfCardsTest extends TestCase
 
         $this->assertEqualsCanonicalizing($top, $this->hand(2));
         $this->assertSame([$top[1]], $this->cardsShownToEverybody());
+    }
+
+    /** BGA report 167429 */
+    public function testJesseJonesDrawsTwoCardsUnderLawOfTheWestFromSuzyLafayettesLastOne(): void
+    {
+        $this->newGame(options: [OPTION_EXPANSIONS => OPTION_FISTFUL_OF_CARDS_ONLY], characters: [2 => JESSE_JONES, 3 => SUZY_LAFAYETTE]);
+        $this->event(CARD_LAW_OF_THE_WEST);
+        foreach (range(1, 4) as $seat) {
+            $this->emptyHand($seat);
+        }
+        $this->give(1, CARD_MISSED);
+        [$stolen] = $this->give(3, CARD_BEER);
+        [$suzys, $shown] = $this->stackDeck([CARD_SALOON, CARD_BANG]);
+        $this->endTurn(1);
+
+        $this->actAs(2, 'actDraw', ['selected' => (string) $this->playerId(3)]);
+
+        $this->assertEqualsCanonicalizing([$stolen, $shown], $this->hand(2));
+        $this->assertSame([$suzys], $this->hand(3));
+        $this->assertContains($shown, $this->cardsShownToEverybody());
     }
 
     // ── Peyote ───────────────────────────────────────────────────────────────
