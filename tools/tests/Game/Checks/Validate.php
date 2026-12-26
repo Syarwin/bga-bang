@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace BgaTools\Tests\Game\Checks;
 
 use Bga\GameFramework\StateType;
+use Bga\Games\Bang\Core\Snapshots;
 use Bga\Games\Bang\Game;
 use Bga\Games\Bang\Helpers\GameOptions;
 use Bga\Games\Bang\Managers\Cards;
@@ -87,8 +88,17 @@ final class Validate
                 ...self::lifePoints($players, $stack, $stateId),
                 ...self::eliminated($cards, $players, $stack, $ctx, $stateId),
                 ...self::flow($game, $players, $stack, $ctx, $stateId),
+                ...self::snapshots(),
             ];
         });
+    }
+
+    /** @return list<string> */
+    private static function snapshots(): array
+    {
+        $kept = (int) Db::value('SELECT COUNT(*) FROM `bang_snapshot`');
+
+        return $kept > Snapshots::KEPT ? ["U1: {$kept} snapshots are kept"] : [];
     }
 
     /** @return list<string> */

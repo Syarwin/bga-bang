@@ -48,6 +48,13 @@ class Globals extends \Bga\Games\Bang\Helpers\DB_Manager
     self::$initialized = true;
   }
 
+  /** The rows changed under the cache */
+  public static function forget(): void
+  {
+    self::$data = [];
+    self::$initialized = false;
+  }
+
   /*
    * Create and store a global variable declared in this file but not present in DB yet
    *  (only happens when adding globals while a game is running)

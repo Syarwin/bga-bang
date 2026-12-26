@@ -34,6 +34,9 @@ trait PlaysTheGame
 
     protected Harness $h;
 
+    /** What `getBgaEnvironment()` answers at the next table. */
+    private string $environment = 'prod';
+
     /** @var array<int, true> cards a test has put somewhere: {@see findCard()} leaves them there */
     private array $placed = [];
 
@@ -67,7 +70,7 @@ trait PlaysTheGame
 
         $this->placed = [];
         $this->sent = [];
-        $this->h = new Harness(dirname(__DIR__, 3), 'Bga\\Games\\Bang');
+        $this->h = new Harness(dirname(__DIR__, 3), 'Bga\\Games\\Bang', $this->environment);
         Watch::over($this->h);
         // The choice of characters comes before any card is dealt: roles and characters can still change there
         $this->h->createTable(array_map($this->playerId(...), $seats), [OPTION_CHOOSE_CHARACTERS => CHARACTERS_CHOOSE] + $options, $seed);

@@ -55,3 +55,9 @@ CREATE TABLE IF NOT EXISTS `global_variables` (
   `value` json,
   PRIMARY KEY (`name`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+CREATE TABLE IF NOT EXISTS `bang_snapshot` (
+  `snapshot_id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `data` mediumtext NOT NULL,
+  PRIMARY KEY (`snapshot_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;

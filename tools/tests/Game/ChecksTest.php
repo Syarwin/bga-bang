@@ -51,6 +51,7 @@ final class ChecksTest extends TestCase
         return [
             'in a game state' => [['S1'], 'UPDATE `global` SET `global_value` = ' . ST_NEXT_PLAYER . ' WHERE `global_id` = 1'],
             'a card lost' => [['C1'], "DELETE FROM `card` WHERE `card_location` = 'deck' LIMIT 1"],
+            'too many snapshots' => [['U1'], "INSERT INTO `bang_snapshot` (`data`) SELECT '' FROM `card` `a`, `card` `b` LIMIT 301"],
             'a card of another suit' => [['C1'], "UPDATE `card` SET `color` = 'H' WHERE `color` = 'S' LIMIT 1"],
             'a hand of nobody' => [['C2'], "UPDATE `card` SET `card_location` = 'hand' WHERE `card_location` = 'deck' LIMIT 1"],
             'a card left flipped' => [['C3'], "UPDATE `card` SET `card_location` = 'flipped' WHERE `card_location` = 'deck' LIMIT 1"],

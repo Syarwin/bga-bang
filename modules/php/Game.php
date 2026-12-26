@@ -200,7 +200,11 @@ class Game extends Table
    */
   public function upgradeTableDb($from_version)
   {
-    // if ($from_version <= 2612250000) $this->applyDbUpgradeToAllDB('ALTER TABLE DBPREFIX_player ADD `player_x` INT NOT NULL DEFAULT 0');
+    $this->applyDbUpgradeToAllDB('CREATE TABLE IF NOT EXISTS DBPREFIX_bang_snapshot (
+      `snapshot_id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+      `data` mediumtext NOT NULL,
+      PRIMARY KEY (`snapshot_id`)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8');
   }
 
   /**
