@@ -829,6 +829,27 @@ final class FistfulOfCardsTest extends TestCase
         $this->assertState('playCard', seat: 2);
     }
 
+    public function testDyingInTheSecondTurnGivesNoThird(): void
+    {
+        $this->table(CARD_VENDETTA, options: [OPTION_FISTFUL_OF_CARDS_EXPANSION => OPTION_FISTFUL_OF_CARDS_WITH_DEAD_MAN]);
+        $this->stackDeck(['2C']);
+        $this->endTurn(1);
+        $this->emptyHand(2);
+        $this->stackDeck(['7H']);
+        $this->endTurn(2);
+        $this->assertState('playCard', seat: 2);
+        $this->emptyHand(2);
+        $this->hp(2, 1);
+        [$duel] = $this->give(2, CARD_DUEL);
+        [$bang] = $this->give(1, CARD_BANG);
+        $this->play(2, $duel, target: 1);
+        // With no Bang! to answer with, seat 2 loses the duel at once
+        $this->react(1, $bang);
+
+        $this->assertState('playCard', seat: 3);
+        $this->assertCount(0, $this->hand(2));
+    }
+
     // ── Helpers ──────────────────────────────────────────────────────────────
 
     /** Every hand is empty but for a Missed! of seat 1, without which the turn would end by itself. */

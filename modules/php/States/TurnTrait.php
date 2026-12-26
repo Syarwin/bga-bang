@@ -25,10 +25,10 @@ trait TurnTrait
 
     if ($activeEvent && $activeEvent->nextPlayerCounterClockwise()) {
       $pId = Players::getPreviousId($activePlayer, true);
-    } else if (Globals::getVendettaWasUsed() && !$activePlayer->isEliminated()) {
+    } else if (Globals::getVendettaWasUsed() && !$activePlayer->isEliminated() && !$activePlayer->isUnconscious()) {
       $pId = $activePlayer->getId();
     } else {
-      // Player could be eliminated during their Vendetta extra turn, so the flag was never reset by the event
+      // Player could die during their Vendetta extra turn, so the flag was never reset by the event
       Globals::setVendettaWasUsed(false);
       $pId = Players::getNextId($activePlayer, true);
     }
