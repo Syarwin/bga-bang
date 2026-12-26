@@ -644,12 +644,13 @@ final class OfferedChoiceTest extends TestCase
         $this->assertAbilityRefused(1, $id, $id);
     }
 
-    public function testSidKetchumHasNoAbilityWhileReacting(): void
+    public function testSidKetchumCannotDiscardOtherPlayersCardsWhileReacting(): void
     {
         $this->attack(CARD_BANG, target: SID_KETCHUM);
-        $ids = $this->give(2, CARD_BEER, CARD_BEER);
+        [$mine] = $this->give(2, CARD_BEER, CARD_BEER);
+        [$theirs] = $this->give(1, CARD_SALOON);
 
-        $this->assertAbilityRefused(2, ...$ids);
+        $this->assertAbilityRefused(2, $mine, $theirs);
     }
 
     #[DataProvider('attacksABarrelAnswers')]

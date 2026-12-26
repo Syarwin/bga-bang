@@ -269,8 +269,10 @@ final class RandomPlayer extends Bot
     private function react(array $args, array $player): array
     {
         $cards = self::highlightedFirst($args['_private']['cards'] ?? [], $player);
-        if (($args['_private']['character'] ?? null) !== null && $this->chance(self::ABILITY)) {
-            return self::send('actUseAbility', ['cards' => '']);
+        $character = $args['_private']['character'] ?? null;
+        $canUse = $character !== null && ($character !== \SID_KETCHUM || count($player['hand']) >= 2);
+        if ($canUse && $this->chance(self::ABILITY)) {
+            return self::send('actUseAbility', ['cards' => $character === \SID_KETCHUM ? $this->someIds($player['hand'], 2) : '']);
         }
         if ($cards === [] || $this->chance(self::PASS)) {
             return self::send(($args['type'] ?? null) === \REACT_TYPE_RUSSIAN_ROULETTE ? 'actPassEndRussianRoulette' : 'actPass');

@@ -120,6 +120,11 @@ trait ReactTrait
       $ids = $this->parseIds($cards);
       $this->checkOffered($ids, $player->getHand()->getIds(), 2, 2);
       $player->useAbility($ids);
+      if ($this->gamestate->getCurrentMainStateId() === ST_REACT) {
+        // The attack is still to be answered: finishing the state would drop it
+        Stack::resolve();
+        return;
+      }
     } else {
       $player->useAbility();
     }

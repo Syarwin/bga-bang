@@ -261,9 +261,50 @@ final class CharactersBTest extends TestCase
         $this->assertState('playCard', seat: 1);
     }
 
-    public function testSidKetchumUsesHisAbilityAtAnyTime(): void
+    #[DataProvider('attacks')]
+    public function testSidKetchumUsesHisAbilityWhileAttacked(int $attack): void
     {
-        $this->markTestIncomplete('B1: in another player\'s turn Sid Ketchum is offered his ability only when dying');
+        $this->table(second: SID_KETCHUM);
+        [$card] = $this->give(1, $attack);
+        [$first, $second] = $this->give(2, CARD_SALOON, CARD_STAGECOACH, CARD_GENERAL_STORE);
+        $this->hp(2, 2);
+        $this->play(1, $card, target: in_array($attack, [CARD_GATLING, CARD_INDIANS], true) ? null : 2);
+
+        $this->useAbility(2, $first, $second);
+
+        $this->assertHp(2, 3);
+        $this->assertState('react', seat: 2);
+        $this->pass(2);
+        $this->assertHp(2, 2);
+    }
+
+    public static function attacks(): array
+    {
+        return [
+            'BANG!' => [CARD_BANG],
+            'Gatling' => [CARD_GATLING],
+            'Indians!' => [CARD_INDIANS],
+            'Duel' => [CARD_DUEL],
+        ];
+    }
+
+    public function testSidKetchumStillHasToAnswerTheBangWithWhatHeKept(): void
+    {
+        $this->table(second: SID_KETCHUM);
+        [$bang] = $this->give(1, CARD_BANG);
+        [$first, $second, $missed] = $this->give(2, CARD_SALOON, CARD_STAGECOACH, CARD_MISSED);
+        $this->hp(2, 2);
+        $this->play(1, $bang, target: 2);
+        $this->useAbility(2, $first, $second);
+
+        $this->react(2, $missed);
+
+        $this->assertHp(2, 3);
+        $this->assertState('playCard', seat: 1);
+    }
+
+    public function testSidKetchumTakesTheHitAfterDiscardingEverything(): void
+    {
         $this->table(second: SID_KETCHUM);
         [$bang] = $this->give(1, CARD_BANG);
         $cards = $this->give(2, CARD_SALOON, CARD_STAGECOACH);
@@ -272,7 +313,8 @@ final class CharactersBTest extends TestCase
 
         $this->useAbility(2, ...$cards);
 
-        $this->assertHp(2, 3);
+        $this->assertHp(2, 2);
+        $this->assertState('playCard', seat: 1);
     }
 
     // ── Slab the Killer ──────────────────────────────────────────────────────

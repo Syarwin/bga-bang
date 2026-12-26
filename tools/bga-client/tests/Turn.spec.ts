@@ -40,6 +40,36 @@ test('Sid Ketchum discards two cards for a life point', async ({ table }) => {
     await expect(sheriff.game.locator('#hand-cards .bang-card')).toHaveCount(0);
 });
 
+test('Sid Ketchum uses his ability while reacting, after cancelling it once, and still answers', async ({ table }) => {
+    const cards = await table.arrange({
+        characters: { 2: 'SID_KETCHUM' },
+        hands: { 1: ['CARD_BANG', 'CARD_BEER'], 2: ['CARD_MISSED', 'CARD_MISSED', 'CARD_STAGECOACH', 'CARD_SCOPE'] },
+        hp: { 2: 3 },
+    });
+    const [sheriff, sid] = await table.seats();
+    const [first, second, coach] = cards.hands[2];
+    const hand = sid.game.locator('#hand-cards .bang-card');
+    const lives = sid.game.locator(`#player-character-${sid.playerId}`);
+
+    await sheriff.click(sheriff.game.locator(card(cards.hands[1][0])));
+    await sheriff.click(sheriff.game.locator(`${player(sid.playerId)} .player-info`));
+    await sid.click('Use ability');
+    await sid.click(sid.game.locator(card(first)));
+    await sid.click('Cancel');
+    await expect(hand).toHaveCount(4);
+
+    await sid.click('Use ability');
+    await sid.click(sid.game.locator(card(first)));
+    await sid.click(sid.game.locator(card(coach)));
+    await sid.click('Confirm');
+    await expect(lives).toHaveAttribute('data-bullets', '4');
+    await expect(hand).toHaveCount(2);
+
+    await sid.click(sid.game.locator(card(second)));
+    await expect(hand).toHaveCount(1);
+    await expect(lives).toHaveAttribute('data-bullets', '4');
+});
+
 test('Kit Carlson keeps two of three cards', async ({ table }) => {
     await table.arrange({ characters: { 1: 'KIT_CARLSON' }, hands: { 1: [] } });
     const [sheriff] = await table.seats();

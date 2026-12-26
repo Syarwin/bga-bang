@@ -34,6 +34,16 @@ class SidKetchum extends \Bga\Games\Bang\Models\Player
     return $this->addAbility(parent::getBeerOptions());
   }
 
+  public function getDefensiveOptions()
+  {
+    return $this->addAbility(parent::getDefensiveOptions());
+  }
+
+  public function getBangCards($options = [])
+  {
+    return $this->addAbility(parent::getBangCards($options));
+  }
+
   public function useAbility($args = null)
   {
     Notifications::tell(
