@@ -313,8 +313,6 @@ interface BangContext {
 declare function __(site: 'lang_mainsite', text: string): string;
 
 interface Gamestate {
-    descriptionsingle?: string;
-    descriptionsinglemyturn?: string;
     multiactive?: (number | string)[];
 }
 

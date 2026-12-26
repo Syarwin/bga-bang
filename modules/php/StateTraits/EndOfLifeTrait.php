@@ -8,38 +8,6 @@ use Bga\Games\Bang\Core\Snapshots;
 
 trait EndOfLifeTrait
 {
-  /**
-   * BEER saving mode
-   */
-  public function argReactBeer()
-  {
-    $player = Players::getActive();
-
-    $needed = 1 - $player->getHp();
-    //  TODO auto kill if not enough cards
-    //    if (count($hand) >= $needed) {
-    return [
-      'n' => $needed,
-      '_private' => [
-        'active' => $player->getBeerOptions(),
-      ],
-    ];
-  }
-
-  private function doReactBeer(?array $ids): void
-  {
-    // Play the beer cards picked by player
-    $player = Players::getActive();
-    if (empty($ids)) {
-      $player->addAtomAfterCardResolution(ST_PRE_ELIMINATE_DISCARD, 'eliminate');
-    } else {
-      foreach (Cards::getMany($ids) as $card) {
-        $player->playCard($card, []);
-      }
-      $player->addRevivalAtomOrEliminate();
-    }
-  }
-
   public function argDiscardEliminate()
   {
     $player = Players::getActive();

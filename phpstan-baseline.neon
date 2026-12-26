@@ -10,7 +10,7 @@ parameters:
 			message: '#^Call to an undefined method Bga\\Games\\Bang\\Models\\Player\:\:argDrawCard\(\)\.$#'
 			identifier: method.notFound
 			count: 1
-			path: modules/php/Game.php
+			path: modules/php/States/DrawCard.php
 
 		-
 			message: '#^Call to an undefined method Bga\\Games\\Bang\\Models\\Player\:\:drawCardsPhaseOne\(\)\.$#'
@@ -304,4 +304,4 @@ parameters:
 			message: '#^Right side of \|\| is always false\.$#'
 			identifier: booleanOr.rightAlwaysFalse
 			count: 1
-			path: modules/php/StateTraits/ReactTrait.php
+			path: modules/php/StateTraits/ReactsTrait.php

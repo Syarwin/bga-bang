@@ -435,7 +435,7 @@ final class BrownCardsTest extends TestCase
         $args = null;
         $this->h->arrange(function () use (&$args): void {
             Cards::discardMany(Cards::getSelection());
-            $args = Game::get()->argSelect();
+            $args = Game::get()->gamestate->getCurrentMainState()->getArgs();
             Stack::resolve();
         });
 

@@ -7,10 +7,12 @@ export class SelectCard extends State {
         return this.args.cards?.length ? this.args.cards : this.args._private?.cards;
     }
     enter() {
-        const { actions, bga } = this.context;
+        const { actions } = this.context;
         if (this.args.amountToPick === 1) {
-            const { descriptionsingle, descriptionsinglemyturn } = bga.gameui.gamedatas.gamestate;
-            actions.title(_((this.isActive ? descriptionsinglemyturn : descriptionsingle)), this.args);
+            const title = this.isActive
+                ? _('${you} must select a card for the effect of ${src}')
+                : _('${actplayer} must select a card for the effect of ${src}');
+            actions.title(title, this.args);
         }
         if (this.pool())
             this.showDialog();

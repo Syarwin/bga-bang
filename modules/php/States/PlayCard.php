@@ -1,18 +1,40 @@
 <?php
-namespace Bga\Games\Bang\StateTraits;
+declare(strict_types=1);
+
+namespace Bga\Games\Bang\States;
+
+use Bga\GameFramework\States\GameState;
+use Bga\GameFramework\States\PossibleAction;
+use Bga\GameFramework\StateType;
 use Bga\Games\Bang\Core\Globals;
 use Bga\Games\Bang\Core\Notifications;
-use Bga\Games\Bang\Managers\Players;
-use Bga\Games\Bang\Managers\Cards;
-use Bga\Games\Bang\Managers\EventCards;
-use Bga\Games\Bang\Core\Stack;
-use Bga\Games\Bang\Models\AbstractCard;
-use Bga\Games\Bang\Models\Player;
 use Bga\Games\Bang\Core\Snapshots;
+use Bga\Games\Bang\Core\Stack;
+use Bga\Games\Bang\Game;
+use Bga\Games\Bang\Managers\Cards;
+use Bga\Games\Bang\Managers\Players;
+use Bga\Games\Bang\Models\Player;
+use Bga\Games\Bang\Rules\MustPlayCard;
+use Bga\Games\Bang\Rules\Zombie;
+use Bga\Games\Bang\StateTraits\UsesAbilityTrait;
 
-trait PlayCardTrait
+class PlayCard extends GameState
 {
-  public function argPlayCards()
+  use UsesAbilityTrait;
+
+  public function __construct(protected Game $game)
+  {
+    parent::__construct(
+      $game,
+      id: ST_PLAY_CARD,
+      type: StateType::ACTIVE_PLAYER,
+      name: 'playCard',
+      description: clienttranslate('${actplayer} can play a card'),
+      descriptionMyTurn: clienttranslate('${you} can play a card'),
+    );
+  }
+
+  public function getArgs(): array
   {
     return [
       '_private' => [
@@ -21,7 +43,7 @@ trait PlayCardTrait
     ];
   }
 
-  public function stPlayCard()
+  public function onEnteringState(): void
   {
     $player = Players::getActive();
     if ($player->getHand()->count() == 0) {
@@ -33,6 +55,7 @@ trait PlayCardTrait
     }
   }
 
+  #[PossibleAction]
   public function actPlayCard(
     int $id,
     ?int $player = null,
@@ -41,7 +64,7 @@ trait PlayCardTrait
     ?int $secondCardId = null,
     int $clientVersion = 0
   ): void {
-    $this->checkClientVersion($clientVersion);
+    $this->game->checkClientVersion($clientVersion);
     Snapshots::take();
     $this->playCardAction($id, [
       'type' => $optionType,
@@ -51,9 +74,22 @@ trait PlayCardTrait
     ]);
   }
 
+  #[PossibleAction]
+  public function actEndTurn(int $clientVersion = 0): void
+  {
+    $this->game->checkClientVersion($clientVersion);
+    Snapshots::take();
+    Players::getActive()->forgetLostMustPlayCard();
+    if (Globals::getIsMustPlayCard()) {
+      throw new \Bga\GameFramework\UserException(clienttranslate('You must play the highlighted card before ending your turn'));
+    }
+    Stack::unsuspendNext(ST_PLAY_CARD);
+    Stack::finishState();
+  }
+
   private function playCardAction(int $cardId, array $args): void
   {
-    $options = array_column($this->argPlayCards()['_private']['active']['cards'], 'options', 'id');
+    $options = array_column($this->getArgs()['_private']['active']['cards'], 'options', 'id');
     if (!isset($options[$cardId])) {
       throw new \Bga\GameFramework\VisibleSystemException('You cannot play this card!');
     }
@@ -61,9 +97,9 @@ trait PlayCardTrait
     $player = Players::getActive();
     $args = $this->checkPlayArgs($cardId, $args, $options[$cardId], $player);
     $card = Cards::get($cardId);
-    $this->checkForMustPlayCard($card, $player);
+    MustPlayCard::check($card, $player);
     $player->playCard($card, $args);
-    $this->giveExtraTime($player->getId());
+    $this->game->giveExtraTime($player->getId());
 
     Stack::finishState();
   }
@@ -94,55 +130,21 @@ trait PlayCardTrait
 
     $targets = $options['targets'];
     if (!is_null($args['secondCardId'])) {
-      $this->checkOffered([$args['secondCardId']], array_diff(array_column($secondCard['cards'] ?? [], 'id'), [$cardId]));
+      $this->game->checkOffered([$args['secondCardId']], array_diff(array_column($secondCard['cards'] ?? [], 'id'), [$cardId]));
       $targets = $secondCard['targets'];
     }
     if ($isCardInPlay && in_array(TARGET_ALL_CARDS, $targetTypes)) {
       $targets = Players::getLivingPlayers($player->getId())->getIds();
     }
-    $this->checkOffered([$args['player']], $targets);
+    $this->game->checkOffered([$args['player']], $targets);
     if ($isCardInPlay) {
-      $this->checkOffered([$args['arg']], Cards::getInPlay($args['player'])->getIds());
+      $this->game->checkOffered([$args['arg']], Cards::getInPlay($args['player'])->getIds());
     }
     return $args;
   }
 
-  public function checkForMustPlayCard(AbstractCard $card, Player $player)
+  public function zombie(int $playerId): void
   {
-    $mustPlayCardId = Globals::getMustPlayCardId();
-    if ($mustPlayCardId === 0) {
-      return;
-    }
-    if ($card->getId() === $mustPlayCardId) {
-      Globals::setMustPlayCardId(0);
-      Globals::setIsMustPlayCard(false);
-      return;
-    }
-
-    if (Globals::getIsMustPlayCard()) {
-      $cardType = $card->getType();
-      $mustPlayCardType = Cards::get($mustPlayCardId)->getType();
-      if ($player->getCharacter() === CALAMITY_JANET) {
-        if ($cardType === CARD_MISSED) {
-          $cardType = CARD_BANG;
-        }
-        if ($mustPlayCardType === CARD_MISSED) {
-          $mustPlayCardType = CARD_BANG;
-        }
-      }
-      if ($cardType === $mustPlayCardType) {
-        throw new \Bga\GameFramework\UserException(
-          clienttranslate(
-            'You must play the highlighted card first because of the Law Of The West event'
-          )
-        );
-      }
-    }
-
-    // The card being played can make the highlighted one playable, or take that away
-    $event = EventCards::getActive();
-    if ($event && $event->getEffect() === EFFECT_BEFORE_EACH_PLAY_CARD) {
-      Stack::insertOnTop(Stack::newSimpleAtom(ST_RESOLVE_BEFORE_PLAY_CARD_EFFECT, $player));
-    }
+    Zombie::eliminate($playerId);
   }
 }

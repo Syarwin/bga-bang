@@ -10,21 +10,6 @@ use Bga\Games\Bang\Core\Snapshots;
 
 trait TurnTrait
 {
-  /*****************************************
-   **** endOfTurn / discardExcess state ****
-   ****************************************/
-  public function actEndTurn(int $clientVersion = 0): void
-  {
-    $this->checkClientVersion($clientVersion);
-    Snapshots::take();
-    Players::getActive()->forgetLostMustPlayCard();
-    if (Globals::getIsMustPlayCard()) {
-      throw new \Bga\GameFramework\UserException(clienttranslate('You must play the highlighted card before ending your turn'));
-    }
-    Stack::unsuspendNext(ST_PLAY_CARD);
-    Stack::finishState();
-  }
-
   public function stDiscardExcess()
   {
     Stack::unsuspendNext(ST_DISCARD_EXCESS);

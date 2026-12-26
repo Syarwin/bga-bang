@@ -35,14 +35,9 @@ require_once __DIR__ . '/constants.inc.php';
 class Game extends Table
 {
   use StateTraits\TurnTrait;
-  use StateTraits\DrawCardsTrait;
-  use StateTraits\PlayCardTrait;
-  use StateTraits\ReactTrait;
-  use StateTraits\SelectCardTrait;
   use StateTraits\EndOfLifeTrait;
   use StateTraits\EndOfGameTrait;
   use StateTraits\PreferencesTrait;
-  use StateTraits\ChooseCharacterTrait;
   use StateTraits\EventTrait;
   use StateTraits\DiscardBlueCardTrait;
   use StateTraits\HardLiquorTrait;
@@ -166,26 +161,13 @@ class Game extends Table
       return;
     }
     $player = Players::get($activePlayer);
-    $isSheriff = $player->getRole() == SHERIFF;
-    // Character choice happens before the first turn sets up the Stack, so eliminating here would crash
-    // with "Stack engine is empty". The zombie simply keeps its default character (the first one dealt).
-    if ($state['name'] === 'chooseCharacter' && !$isSheriff) {
-      $this->gamestate->setPlayerNonMultiactive($activePlayer, ST_CHARACTER_SETUP);
-      return;
-    }
-    // The game is over without its Sheriff. In these two states they cannot be eliminated, which would end it
-    if ($isSheriff && in_array($state['name'], ['chooseCharacter', 'vicePenalty'])) {
-      // Sheriff who killed a Deputy: eliminating them right here breaks the framework
-      // ("Can't manage zombie player in this game state"). Discard as on timeout.
-      if ($state['name'] === 'vicePenalty') {
-        $player->discardAllCards();
-      }
+    // Sheriff who killed a Deputy: eliminating them right here breaks the framework
+    // ("Can't manage zombie player in this game state"). Discard as on timeout, the game is over without them
+    if ($state['name'] === 'vicePenalty' && $player->getRole() == SHERIFF) {
+      $player->discardAllCards();
       $this->setWinners(true);
       Stack::finishState();
       return;
-    }
-    if (!$player->isEliminated() && $state['name'] === 'selectCard') {
-      $player->abandonSelection(Stack::getCtx());
     }
     Zombie::eliminate((int) $activePlayer);
   }
@@ -215,7 +197,7 @@ class Game extends Table
   /**
    * @return int[]
    */
-  private function parseIds(string $ids): array
+  public function parseIds(string $ids): array
   {
     return array_map('intval', array_values(array_filter(explode(';', $ids), fn($id) => $id !== '')));
   }
@@ -224,7 +206,7 @@ class Game extends Table
    * @param AbstractCard[] $cards
    * @return int[]
    */
-  private function idsOf(array $cards): array
+  public function idsOf(array $cards): array
   {
     return array_values(array_map(fn($card) => $card->getId(), $cards));
   }

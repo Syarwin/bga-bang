@@ -11,6 +11,7 @@ use Bga\Games\Bang\Managers\Players;
 use Bga\Games\Bang\Core\Notifications;
 use Bga\Games\Bang\Core\Stack;
 use Bga\Games\Bang\Managers\Rules;
+use Bga\Games\Bang\Rules\MustPlayCard;
 use Bga\Games\Bang\Game;
 
 /*
@@ -876,7 +877,7 @@ class Player extends \Bga\Games\Bang\Helpers\DB_Manager
         $attackingCard->react($reactionCard, $this);
         // A General Store pick is gained, not played, so Law Of The West doesn't restrict it
         if ($this->getId() === Rules::getCurrentPlayerId() && $attackingCard->getType() !== CARD_GENERAL_STORE) {
-          Game::get()->checkForMustPlayCard($reactionCard, $this);
+          MustPlayCard::check($reactionCard, $this);
         }
         $this->onChangeHand();
         $this->notifyAboutAnotherMissed();
