@@ -159,6 +159,7 @@ define([
        */
       setup(gamedatas) {
         debug('SETUP', gamedatas);
+        this.bga.gameArea.getElement().insertAdjacentHTML('beforeend', jstpl_board);
         this.setupInfoPanel();
         this.inherited(arguments);
 

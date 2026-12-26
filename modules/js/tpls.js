@@ -1,4 +1,9 @@
 define([], () => {
+window.jstpl_board = `<div id="board-wrapper">
+  <div id="board"></div>
+</div>
+`;
+
 window.jstpl_hand = `<div id="hand">
 	<div id="role-container" data-role="\${role}">
 		<div id="role-card">

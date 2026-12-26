@@ -15,7 +15,8 @@ use BgaTools\Harness\Jsonc;
  * (`frame.html` of a capture, see capture.mjs; never committed) with the
  * harness's table in it instead of Studio's:
  * - BGA's files load from the local cache, the game's from the repository;
- * - the game's template (bang_bang.tpl) goes into the play area, as BGA's server puts it there;
+ * - the captured table's template goes from the play area, and the game's own (bang_bang.tpl) takes its place if
+ *   its tree has one, as BGA's server puts it there;
  * - analytics and the cookie banner go;
  * - the frame runs inside {@see Tableview}, as inside Studio's `/tableview`;
  * - `gameui.completesetup()` gets the harness's gamedatas for `$playerId`,
@@ -96,15 +97,15 @@ final class Shell
 
     /**
      * The game's template, in place of the captured table's: BGA's server puts it into the frame's play area, without
-     * the header and footer placeholders that stand for the rest of the frame.
+     * the header and footer placeholders that stand for the rest of the frame. A client that builds its board in
+     * `setup()` has none: the play area starts empty.
      */
     private function insertTemplate(string $html): string
     {
-        $template = str_replace(
-            ['{OVERALL_GAME_HEADER}', '{OVERALL_GAME_FOOTER}'],
-            '',
-            (string) file_get_contents("{$this->clientDir}/{$this->gameName}_{$this->gameName}.tpl"),
-        );
+        $file     = "{$this->clientDir}/{$this->gameName}_{$this->gameName}.tpl";
+        $template = is_file($file)
+            ? str_replace(['{OVERALL_GAME_HEADER}', '{OVERALL_GAME_FOOTER}'], '', (string) file_get_contents($file))
+            : '';
 
         // The captured game's own template, if it had one, is what stands between these two
         return preg_replace_callback(
