@@ -22,7 +22,7 @@ parameters:
 			message: '#^Parameter \#3 \$silent of static method Bga\\Games\\Bang\\Core\\Notifications\:\:drawCardFromDiscard\(\) expects string, true given\.$#'
 			identifier: argument.type
 			count: 1
-			path: modules/php/Game.php
+			path: modules/php/States/Peyote.php
 
 		-
 			message: '#^Comparison operation "\>" between int\<1, max\> and 0 is always true\.$#'

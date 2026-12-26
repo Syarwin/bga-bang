@@ -11,6 +11,7 @@ use Bga\Games\Bang\Managers\Players;
 use Bga\Games\Bang\Core\Notifications;
 use Bga\Games\Bang\Core\Stack;
 use Bga\Games\Bang\Managers\Rules;
+use Bga\Games\Bang\Rules\EndOfGame;
 use Bga\Games\Bang\Rules\MustPlayCard;
 use Bga\Games\Bang\Game;
 
@@ -960,7 +961,7 @@ class Player extends \Bga\Games\Bang\Helpers\DB_Manager
 
     // Check if game should end
     if (Stack::isItLastElimination() && Players::isEndOfGame()) {
-      Game::get()->setWinners();
+      EndOfGame::setWinners();
     }
 
     Notifications::playerEliminated($this);

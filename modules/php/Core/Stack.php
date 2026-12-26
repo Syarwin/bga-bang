@@ -4,6 +4,7 @@ use Bga\Games\Bang\Managers\Players;
 use Bga\Games\Bang\Managers\Rules;
 use Bga\Games\Bang\Game;
 use Bga\Games\Bang\Helpers\Utils;
+use Bga\Games\Bang\Rules\EndOfGame;
 
 /*
  * Stack: a class that handle resolution stack
@@ -75,7 +76,7 @@ class Stack
     }
 
     if (self::isSheriffGone($atom)) {
-      self::getGame()->setWinners(true);
+      EndOfGame::setWinners(true);
       $atom = self::getNextState(); // The end of the game, which setWinners() queued
       self::set([$atom]);
     }

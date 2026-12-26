@@ -18,31 +18,22 @@
 
 namespace Bga\Games\Bang;
 
+use Bga\GameFramework\Actions\CheckAction;
 use Bga\GameFramework\Table;
 use Bga\Games\Bang\Core\Globals;
 use Bga\Games\Bang\Core\Log;
+use Bga\Games\Bang\Core\Notifications;
 use Bga\Games\Bang\Helpers\GameOptions;
 use Bga\Games\Bang\Managers\Players;
 use Bga\Games\Bang\Managers\Cards;
 use Bga\Games\Bang\Managers\EventCards;
-use Bga\Games\Bang\Core\Stack;
 use Bga\Games\Bang\Managers\Rules;
-use Bga\Games\Bang\Rules\Zombie;
 use Bga\Games\Bang\Models\AbstractCard;
 
 require_once __DIR__ . '/constants.inc.php';
 
 class Game extends Table
 {
-  use StateTraits\TurnTrait;
-  use StateTraits\EndOfLifeTrait;
-  use StateTraits\EndOfGameTrait;
-  use StateTraits\PreferencesTrait;
-  use StateTraits\EventTrait;
-  use StateTraits\DiscardBlueCardTrait;
-  use StateTraits\HardLiquorTrait;
-  use StateTraits\RanchTrait;
-  use StateTraits\PeyoteTrait;
   use Core\DebugTrait;
 
   public static $instance = null;
@@ -86,6 +77,7 @@ class Game extends Table
     // Initialize round counter
     Globals::setRoundNumber(0);
     $this->gamestate->changeActivePlayer($sheriff);
+    return ST_PRE_CHOOSE_CHARACTER;
   }
 
   /*
@@ -146,30 +138,33 @@ class Game extends Table
   }
 
 
-  ////////////////////////////////////
-  ////////////   Zombie   ////////////
-  ////////////////////////////////////
-  /*
-   * zombieTurn:
-   *   This method is called each time it is the turn of a player who has quit the game (= "zombie" player).
-   *   You can do whatever you want in order to make sure the turn of this player ends appropriately
-   */
-  public function zombieTurn($state, $activePlayer): void
+  /////////////////////////////////////
+  ///////   Sent from any state   /////
+  /////////////////////////////////////
+  #[CheckAction(false)]
+  public function actAgreedToDisclaimer(int $clientVersion = 0): void
   {
-    if ($state['name'] === 'studioGameOver') {
-      $this->gamestate->jumpToState(ST_GAME_END);
-      return;
+    $this->checkClientVersion($clientVersion);
+    Players::getCurrent()->agreeToDisclaimer();
+  }
+
+  #[CheckAction(false)]
+  public function actChangePref(int $pref, int $value, bool $silent = false, int $clientVersion = 0): void
+  {
+    $this->checkClientVersion($clientVersion);
+    $player = Players::getCurrent();
+    switch ($pref) {
+      case OPTION_GENERAL_STORE_LAST_CARD:
+        $player->setGeneralStorePref($value);
+        if (!$silent) {
+          Notifications::showMessage((int) $player->getId(), clienttranslate('Preference is successfully updated'));
+        }
+        break;
+      default:
+        throw new \Bga\GameFramework\VisibleSystemException(
+          "Unexpected preference '$pref' with value '$value'"
+        );
     }
-    $player = Players::get($activePlayer);
-    // Sheriff who killed a Deputy: eliminating them right here breaks the framework
-    // ("Can't manage zombie player in this game state"). Discard as on timeout, the game is over without them
-    if ($state['name'] === 'vicePenalty' && $player->getRole() == SHERIFF) {
-      $player->discardAllCards();
-      $this->setWinners(true);
-      Stack::finishState();
-      return;
-    }
-    Zombie::eliminate((int) $activePlayer);
   }
 
   /////////////////////////////////////

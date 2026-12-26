@@ -751,6 +751,7 @@ namespace Bga\GameFramework {
                 $this->states[$id] = new LegacyState($this->table, $id, $state);
             }
             $this->loadStateClasses();
+            $this->states[99] ??= new LegacyState($this->table, 99, ['name' => 'gameEnd', 'type' => 'manager', 'description' => 'End of game']);
         }
 
         /**

@@ -1,19 +1,23 @@
 <?php
-namespace Bga\Games\Bang\StateTraits;
-use Bga\Games\Bang\Managers\Players;
+declare(strict_types=1);
+
+namespace Bga\Games\Bang\Rules;
+
+use Bga\Games\Bang\Core\Globals;
 use Bga\Games\Bang\Core\Notifications;
 use Bga\Games\Bang\Core\Stack;
-use Bga\Games\Bang\Core\Globals;
+use Bga\Games\Bang\Game;
+use Bga\Games\Bang\Managers\Players;
 
-trait EndOfGameTrait
+final class EndOfGame
 {
   /*
    * setWinners : attribute score to players according to end of game trigger
    */
-  public function setWinners(bool $hasSheriffQuit = false)
+  public static function setWinners(bool $hasSheriffQuit = false)
   {
     $living = Players::getLivingPlayers();
-    $endState = self::getBgaEnvironment() === 'studio' && count($living) > 0 ? ST_STUDIO_GAME_OVER : ST_GAME_END;
+    $endState = Game::getBgaEnvironment() === 'studio' && count($living) > 0 ? ST_STUDIO_GAME_OVER : ST_GAME_END;
     if ($hasSheriffQuit) {
       // A Sheriff who quits counts as one who was killed
       $living = $living->filter(fn($player) => $player->getRole() != SHERIFF);

@@ -21,7 +21,6 @@ final class Validate
 {
     /** Tables are parked in these: an id or a name never changes. */
     public const STATES = [
-        ST_GAME_SETUP => 'gameSetup',
         ST_PRE_CHOOSE_CHARACTER => 'preChooseCharacter',
         ST_CHOOSE_CHARACTER => 'chooseCharacter',
         ST_CHARACTER_SETUP => 'characterSetup',

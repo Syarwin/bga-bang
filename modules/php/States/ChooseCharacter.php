@@ -10,6 +10,7 @@ use Bga\Games\Bang\Core\Snapshots;
 use Bga\Games\Bang\Core\Stack;
 use Bga\Games\Bang\Game;
 use Bga\Games\Bang\Managers\Players;
+use Bga\Games\Bang\Rules\EndOfGame;
 use Bga\Games\Bang\Rules\Zombie;
 
 class ChooseCharacter extends GameState
@@ -72,7 +73,7 @@ class ChooseCharacter extends GameState
   public function zombie(int $playerId): void
   {
     if (Players::get($playerId)->getRole() == SHERIFF) {
-      $this->game->setWinners(true);
+      EndOfGame::setWinners(true);
       Stack::finishState();
       return;
     }
