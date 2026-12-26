@@ -125,8 +125,9 @@ functions.
 
 A spec sets its table up through `tests/fixtures.ts` (`arrange()` names the characters, roles and cards) and waits
 with `idle()`, never with a timeout. It also fails on console errors, uncaught exceptions, server errors, requests off
-localhost, and `Validate`, `Payloads` or `Secrets` failures. It keeps `gameui.instantaneousMode` off: the dojo client
-selects cards only once their flight has ended, so `idle()` counts those timers instead.
+localhost, and `Validate`, `Payloads` or `Secrets` failures. It keeps `gameui.instantaneousMode` off
+and counts the flights of cards in `idle()` instead. The client is loaded as BGA loads it: as an ES module when the
+served tree has `modules/js/Game.js`, else as a dojo module.
 
 `RandomGame.spec.ts` plays a whole game by clicking at random, some ten minutes of it: `RANDOM_SEED`, `RANDOM_PLAYERS`,
 `RANDOM_EXPANSION` (option 111's value) choose the game, `RANDOM_LOG=1` prints every click.

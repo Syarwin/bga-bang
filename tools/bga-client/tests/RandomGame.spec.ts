@@ -39,7 +39,7 @@ const BACK = /^(undo|cancel)/i;
 const SHOWS = /^show /i;
 
 /** What a click can hit. With a dialog open, only what is in it. */
-const BOARD = ['#generalactions .bgabutton', '#customActions .bgabutton', '#board .selectable', '#hand .selectable', '#deck.selectable', '#discard.selectable .bang-card'];
+const BOARD = ['#generalactions .bgabutton', '#board .selectable', '#hand .selectable', '#deck.selectable', '#discard.selectable .bang-card'];
 const DIALOG = ['[id^="popin_"] .selectable', '[id^="popin_"] .bgabutton', '#popin_chooseCharacter .player-info'];
 const CONFIRM = '.standard_popin .bgabutton';
 

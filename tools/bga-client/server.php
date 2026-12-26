@@ -289,7 +289,7 @@ if ($path === '/local/shim.js') {
     return;
 }
 if (preg_match('#^/game/+(.+)$#', $path, $m)) {
-    // The legacy dojo module (bang.js) loads by its own name, beside the stylesheet
+    // A dojo client's module (an old tree's bang.js) loads by its own name, beside the stylesheet
     $allowed = preg_match('#^(modules/|img/|' . $game . '\.(css|js)$)#', $m[1]) === 1;
     serveFile($allowed ? (under($clientDir, $m[1]) ?? '') : '');
 

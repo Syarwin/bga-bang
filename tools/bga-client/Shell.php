@@ -51,7 +51,7 @@ final class Shell
         $html = $this->rewriteUrls($html);
         // A capture of another game's table works too: its name becomes ours
         $html = str_replace($this->capture->game, $this->gameName, $html);
-        $this->requireLegacyClient($html);
+        $html = $this->chooseClientKind($html);
         $html = $this->dropScripts($html);
         $html = $this->insertTemplate($html);
         $html = $this->neutralizeConfig($html);
@@ -85,14 +85,16 @@ final class Shell
         return preg_replace('#(<a id="logoicon(?:_inprogress)?"[^>]*?href=")[^"]*(")#', '$1/$2', $html);
     }
 
-    /** BGA's server writes into the frame how to load the game's client. */
-    private function requireLegacyClient(string $html): void
+    /**
+     * BGA's server writes into the frame how to load the game's client: as an ES module when its tree has
+     * modules/js/Game.js, else as the dojo module. A capture of either kind of client serves both.
+     */
+    private function chooseClientKind(string $html): string
     {
-        if (!str_contains($html, 'const esModule = false')) {
-            throw new \RuntimeException(
-                "Capture {$this->capture->release} is not of a dojo client: run `npm run capture` in tools/bga-client",
-            );
-        }
+        $esModule = is_file("{$this->clientDir}/modules/js/Game.js") ? 'true' : 'false';
+        $html     = preg_replace('#const esModule = (?:true|false);#', "const esModule = {$esModule};", $html, 1, $count);
+
+        return $count === 1 ? $html : throw new \RuntimeException("{$this->capture->release}'s frame does not say how to load a client");
     }
 
     /**

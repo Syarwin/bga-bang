@@ -98,15 +98,15 @@ export class PlayerTab {
             const w = window as any;
             w.bgaLocal.timers = 0;
             if (!slow) switchMovesOff(w);
-            for (const method of ['slideTemporary', 'waitForDisappearance']) {
-                const original = w.gameui[method];
-                if (!original) continue;
-                w.gameui[method] = function (...args: unknown[]) {
-                    w.bgaLocal.timers++;
-                    // After the client's own handlers of the same promise
-                    return original.apply(this, args).finally(() => setTimeout(() => w.bgaLocal.timers--, 0));
-                };
-            }
+            const slide = w.gameui.slideTemporaryObject;
+            w.gameui.slideTemporaryObject = function (...args: unknown[]) {
+                const animation = slide.apply(this, args);
+                w.bgaLocal.timers++;
+                // After the client's own handlers of the same promise
+                animation.promise.finally(() => setTimeout(() => w.bgaLocal.timers--, 0));
+
+                return animation;
+            };
 
             /** Dojo's animations, the flights of cards included, are JavaScript: the CSS rule does not reach them. */
             function switchMovesOff(w: any): void {
@@ -124,8 +124,8 @@ export class PlayerTab {
                 for (const type of Object.keys(queue.synchronous_notifs)) {
                     queue.synchronous_notifs[type] = Math.min(queue.synchronous_notifs[type], 100);
                 }
-                const wait = queue.setSynchronousDuration;
-                queue.setSynchronousDuration = function (duration: number) {
+                const wait = w.gameui.wait;
+                w.gameui.wait = function (duration: number) {
                     return wait.call(this, Math.min(duration, 100));
                 };
             }
@@ -139,11 +139,11 @@ export class PlayerTab {
         await this.table.idle();
     }
 
-    /** A status bar button, by its label: BGA's buttons of a dojo game are links. */
+    /** A status bar button, by its label. */
     button(name: string | RegExp): Locator {
         const label = typeof name === 'string' ? new RegExp(`^\\s*${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*$`) : name;
 
-        return this.game.locator('#generalactions .bgabutton, #customActions .bgabutton').filter({ hasText: label });
+        return this.game.locator('#generalactions .bgabutton').filter({ hasText: label });
     }
 
     /** The "I confirm" of BGA's confirmation dialog. */

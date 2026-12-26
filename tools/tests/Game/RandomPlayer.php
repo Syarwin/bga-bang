@@ -6,7 +6,7 @@ namespace BgaTools\Tests\Game;
 use BgaTools\Bot\Bot;
 
 /**
- * One random move among those the client offers (`modules/js/legacy/States/`, `bang.js`). A commit that adds a state, an
+ * One random move among those the client offers (`src/ts/States/`). A commit that adds a state, an
  * action or a way to target adds its move here.
  */
 final class RandomPlayer extends Bot

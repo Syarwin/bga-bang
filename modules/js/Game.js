@@ -1,0 +1,119 @@
+import { Abilities } from './abilities.js';
+import { Actions } from './actions.js';
+import { Cards } from './cards.js';
+import { IGNORABLE_NOTIFICATIONS } from './constants.js';
+import { showGhostTownDisclaimer } from './disclaimer.js';
+import { byId } from './dom.js';
+import { Hand } from './hand.js';
+import { showPlayersHelp } from './help.js';
+import { formatLog } from './logFormat.js';
+import { Messages } from './messages.js';
+import { Model } from './model.js';
+import { PlayerPanels } from './playerPanels.js';
+import { Players } from './players.js';
+import { DialogManager } from './popup.js';
+import { Selection } from './selection.js';
+import { Settings } from './settings.js';
+import { BloodBrothers } from './States/BloodBrothers.js';
+import { ChooseAndDiscardBlueCard } from './States/ChooseAndDiscardBlueCard.js';
+import { ChooseCharacter } from './States/ChooseCharacter.js';
+import { DiscardExcess } from './States/DiscardExcess.js';
+import { DrawCard } from './States/DrawCard.js';
+import { HardLiquor } from './States/HardLiquor.js';
+import { Peyote } from './States/Peyote.js';
+import { PlayCard } from './States/PlayCard.js';
+import { PreEliminate } from './States/PreEliminate.js';
+import { Ranch } from './States/Ranch.js';
+import { React } from './States/React.js';
+import { ReactBeer } from './States/ReactBeer.js';
+import { SelectCard } from './States/SelectCard.js';
+import { VicePenalty } from './States/VicePenalty.js';
+import { Tooltips } from './tooltips.js';
+import { tplBoard } from './tpls.js';
+export class Game {
+    constructor(bga) {
+        this.bga = bga;
+        bga.gameui.default_viewport = 'width=840';
+    }
+    setup(gamedatas) {
+        const { bga } = this;
+        bga.gameArea.getElement().insertAdjacentHTML('beforeend', tplBoard());
+        const model = new Model(bga, gamedatas);
+        const tooltips = new Tooltips(bga);
+        const selection = new Selection(model);
+        const actions = new Actions(bga);
+        const dialogs = new DialogManager();
+        const settings = new Settings(bga, model, actions, tooltips);
+        const hand = new Hand(tooltips);
+        const cards = new Cards(bga, model, selection, tooltips, hand, dialogs);
+        const panels = new PlayerPanels(bga, tooltips);
+        const players = new Players(bga, model, selection, tooltips, cards, hand, panels, settings);
+        const abilities = new Abilities(actions, selection);
+        this.model = model;
+        this.players = players;
+        settings.create(() => showPlayersHelp(model, dialogs), () => players.updateSeats());
+        cards.createTable();
+        players.create();
+        if (gamedatas.gamestate.name !== 'chooseCharacter')
+            players.markTurn(gamedatas.playerTurn);
+        if (gamedatas.notAgreedToDisclaimer?.includes(model.playerId))
+            showGhostTownDisclaimer(bga, actions, dialogs);
+        this.registerStates({ bga, model, actions, selection, tooltips, cards, players, dialogs, abilities });
+        this.setupNotifications(cards, players, new Messages(bga));
+        this.takeOverLayout(hand, settings);
+    }
+    registerStates(context) {
+        const states = {
+            chooseCharacter: ChooseCharacter,
+            drawCard: DrawCard,
+            playCard: PlayCard,
+            react: React,
+            reactBeer: ReactBeer,
+            selectCard: SelectCard,
+            discardExcess: DiscardExcess,
+            preEliminate: PreEliminate,
+            vicePenalty: VicePenalty,
+            chooseAndDiscardBlueCard: ChooseAndDiscardBlueCard,
+            bloodBrothers: BloodBrothers,
+            hardLiquor: HardLiquor,
+            ranch: Ranch,
+            peyote: Peyote,
+        };
+        Object.entries(states).forEach(([name, State]) => this.bga.states.register(name, new State(context)));
+    }
+    setupNotifications(cards, players, messages) {
+        const { gameui, notifications } = this.bga;
+        IGNORABLE_NOTIFICATIONS.forEach((type) => gameui.notifqueue.setIgnoreNotificationCheck(type, (notif) => Boolean(notif.args?.ignore?.includes(this.model.playerId))));
+        notifications.setupPromiseNotifications({
+            handlers: [cards, players, messages],
+            minDuration: 1,
+            minDurationNoText: 1,
+            onStart: (name, log, args) => {
+                if (name === 'showMessage')
+                    messages.popup(log, args);
+            },
+        });
+    }
+    takeOverLayout(hand, settings) {
+        const { gameui } = this.bga;
+        gameui.onScreenWidthChange = () => {
+            ['page-content', 'page-title', 'right-side-first-part'].forEach((id) => byId(id)?.style.removeProperty('zoom'));
+            hand.center();
+        };
+        gameui.onScreenWidthChange();
+        const orderPanels = gameui.updatePlayerOrdering.bind(gameui);
+        gameui.updatePlayerOrdering = () => {
+            orderPanels();
+            settings.moveToTop();
+        };
+    }
+    bgaFormatText(log, args) {
+        return this.model ? formatLog(this.model, log, args) : { log, args };
+    }
+    onEnteringState() {
+        this.players?.updateStatus();
+    }
+    onUpdateActionButtons() {
+        this.players?.updateStatus();
+    }
+}

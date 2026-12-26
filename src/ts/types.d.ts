@@ -318,6 +318,12 @@ interface Gamestate {
     multiactive?: (number | string)[];
 }
 
+interface GameGui<P extends Player = Player, G extends Gamedatas<P> = Gamedatas<P>> {
+    default_viewport: string;
+    notifqueue: GameNotifQueue;
+    updatePlayerOrdering(): void;
+}
+
 interface DojoAnimation {
     /** Added by slideTemporaryObject() */
     promise: Promise<void>;
