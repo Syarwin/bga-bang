@@ -21,7 +21,6 @@ class GhostTown extends AbstractEventCard
   public function resolveEffect($player = null)
   {
     $stack = [ST_PRE_PHASE_ONE, ST_PHASE_ONE_SETUP, ST_PLAY_CARD, ST_DISCARD_EXCESS, ST_END_OF_TURN];
-    Stack::setup($stack);
     $atom = Stack::newAtom(ST_PRE_ELIMINATE_DISCARD, [
       'type' => 'eliminate',
       'src' => '',

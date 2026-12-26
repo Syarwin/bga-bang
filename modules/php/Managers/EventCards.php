@@ -157,12 +157,17 @@ class EventCards extends \Bga\Games\Bang\Helpers\Pieces
    */
   public static function isResurrectionPossible($player = null)
   {
-    $cards = self::getInLocation(LOCATION_EVENTS_DECK);
     $active = self::getActive();
-    if (!is_null($active)) {
-      $cards = $cards->push($active);
-    }
-    $resurrectionCards = $cards->filter(function ($card) use ($player) {
+    return (!is_null($active) && $active->isResurrectionEffect($player)) || self::isResurrectionToCome($player);
+  }
+
+  /**
+   * @param Player $player
+   * @return boolean
+   */
+  public static function isResurrectionToCome($player = null)
+  {
+    $resurrectionCards = self::getInLocation(LOCATION_EVENTS_DECK)->filter(function ($card) use ($player) {
       return $card->isResurrectionEffect($player);
     });
     return count($resurrectionCards) > 0;

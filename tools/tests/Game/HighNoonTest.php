@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace BgaTools\Tests\Game;
 
+use Bga\Games\Bang\Managers\EventCards;
 use Bga\GameFramework\VisibleSystemException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -161,6 +162,49 @@ final class HighNoonTest extends TestCase
 
         $this->assertState('playCard', seat: 3);
         $this->assertTrue($this->player(2, fn($player) => $player->isEliminated()));
+    }
+
+    /** BGA reports 250144 and 189703 */
+    public function testTheFirstPlayerEliminatedStillComesBackWithDeadManAfterTheirGhostTurn(): void
+    {
+        $this->table(options: [
+            OPTION_EXPANSIONS => OPTION_HIGH_NOON_AND_FOC,
+            OPTION_HIGH_NOON_AND_FOC_EXPANSION => OPTION_BOTH_EVENTS_WITH_GHOSTS,
+        ]);
+        // Both are still to come when the players die
+        foreach ([CARD_DEAD_MAN, CARD_GHOST_TOWN] as $event) {
+            $this->event($event);
+            $this->h->arrange(fn() => EventCards::insertOnTop(EventCards::getActive()->getId(), LOCATION_EVENTS_DECK));
+        }
+        $this->inPlay(1, CARD_VOLCANIC);
+        foreach ([2, 3] as $seat) {
+            [$bang] = $this->give(1, CARD_BANG);
+            $this->hp($seat, 1);
+            $this->play(1, $bang, target: $seat);
+        }
+        $this->event(CARD_GHOST_TOWN);
+        $this->h->arrange(function (): void {
+            // Dead Man is the next card revealed
+            EventCards::insertOnTop(EventCards::getSelectQuery()->where('type', CARD_DEAD_MAN)->getSingle()->getId(), LOCATION_EVENTS_DECK);
+        });
+        $this->emptyHand(1);
+        $this->endTurn(1);
+        foreach ([2, 3] as $ghost) {
+            $this->assertState('playCard', seat: $ghost);
+            $this->emptyHand($ghost);
+            $this->endTurn($ghost);
+        }
+        $this->emptyHand(4);
+        $this->endTurn(4);
+        $this->assertSame(CARD_DEAD_MAN, $this->activeEvent());
+        $this->emptyHand(1);
+
+        $this->endTurn(1);
+
+        $this->assertState('playCard', seat: 2);
+        $this->assertHp(2, 2);
+        $this->assertCount(4, $this->hand(2));
+        $this->assertTrue($this->player(3, fn($player) => $player->isEliminated()));
     }
 
     public function testAGhostCannotDie(): void

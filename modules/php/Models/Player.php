@@ -933,11 +933,10 @@ class Player extends \Bga\Games\Bang\Helpers\DB_Manager
     $this->discardAllCards();
     // Eliminate player
     $forceEliminate = array_key_exists('forceEliminate', $ctx) && $ctx['forceEliminate'];
-    // Needs to die for good if:
-    // 1. Ghost Town / Dead Man have been played before
-    // 2. GT is now and this is the end of a ghost's turn
-    // 3. Player has already had their turn during GT event which means it's over for this player but might be applied for others
-    if (!EventCards::isResurrectionPossible($this) || $forceEliminate || $this->livingStatus === LIVING_DEAD) {
+    // A ghost has had their Ghost Town turn, so only a card still to come can bring them back once more
+    $isLeavingGhost = $forceEliminate || $this->livingStatus === LIVING_DEAD;
+    $canReturn = $isLeavingGhost ? EventCards::isResurrectionToCome($this) : EventCards::isResurrectionPossible($this);
+    if (!$canReturn) {
       Game::get()->eliminatePlayer($this->id);
       $this->eliminated = true;
     } else {
