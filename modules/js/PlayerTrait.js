@@ -69,7 +69,11 @@ define(['dojo', 'dojo/_base/declare'], (dojo, declare) => {
       });
       const powers = this.formatPowers(player.powers);
       this.addTooltipHtml('player-character-' + player.id, this.format_block('jstpl_characterTooltip', {...player, powers}));
-      dojo.place(this.format_block('jstpl_player_board_data', player), 'overall_player_board_' + player.id);
+      dojo.place(this.format_block('jstpl_player_board_data', player), this.bga.playerPanels.getElement(player.id));
+    },
+
+    getWholePlayerPanel(playerId) {
+      return this.bga.playerPanels.getElement(playerId).closest('.player-board');
     },
 
     /*
@@ -102,7 +106,7 @@ define(['dojo', 'dojo/_base/declare'], (dojo, declare) => {
     notif_playerUnconscious(n) {
       debug('Notif: player unconscious', n);
       dojo.addClass('bang-player-' + n.args.player_id, 'eliminated');
-      dojo.addClass('overall_player_board_' + n.args.player_id, 'eliminated');
+      dojo.addClass(this.getWholePlayerPanel(n.args.player_id), 'eliminated');
     },
 
     notif_updatePlayers(n) {
@@ -159,7 +163,7 @@ define(['dojo', 'dojo/_base/declare'], (dojo, declare) => {
         const playerTable = $('bang-player-' + player.id);
         if (player.eliminated || player.unconscious) {
           if (playerTable) dojo.addClass('bang-player-' + player.id, 'eliminated');
-          dojo.addClass('overall_player_board_' + player.id, 'eliminated');
+          dojo.addClass(this.getWholePlayerPanel(player.id), 'eliminated');
         }
 
         if (player.eliminated) {
@@ -193,7 +197,7 @@ define(['dojo', 'dojo/_base/declare'], (dojo, declare) => {
     displayRoleIfPublic(player) {
       var role = this.getRole(player.role);
       if (role != null && !$('player-role-' + player.id)) {
-        dojo.place(this.format_block('jstpl_player_board_role', player), 'player_board_' + player.id);
+        dojo.place(this.format_block('jstpl_player_board_role', player), this.bga.playerPanels.getElement(player.id));
         this.addTooltip('player-role-' + player.id, role['role-name'], '');
       }
     },

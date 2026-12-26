@@ -186,14 +186,6 @@ define(['dojo', 'dojo/_base/declare', 'ebg/core/gamegui'], (dojo, declare) => {
     },
 
     /*
-     * Play a given sound that should be first loaded
-     */
-    playSound(sound, playNextMoveSound = true) {
-      playSound(sound);
-      playNextMoveSound && this.disableNextMoveSound();
-    },
-
-    /*
      * Add a blue/grey button if it doesn't already exist
      */
     addPrimaryActionButton(id, text, callback) {
