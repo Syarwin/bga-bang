@@ -14,20 +14,22 @@ trait SelectCardTrait
   {
     $args = Stack::getCtx();
 
+    // It can be empty after Kit Carlson's pick: stSelect() then ends the state, the client still reads the args
     $selection = Cards::getSelection()->toArray();
-    if (empty($selection)) {
-      return []; // Fix for weird bug after KitCarlson selection, TODO : investigate why we are going through this a second time
-    }
 
     $data = [
       'i18n' => ['src'],
       'cards' => [],
       'amount' => count($selection),
-      'amountToPick' => $args['amountToPick'],
-      'src' => $args['src_name'],
+      'amountToPick' => $args['amountToPick'] ?? 0,
+      'src' => $args['src_name'] ?? '',
     ];
 
-    if ($args['isPrivate']) {
+    if (empty($selection)) {
+      return $data;
+    }
+
+    if ($args['isPrivate'] ?? false) {
       $data['_private'] = [$args['pId'] => ['cards' => $selection]];
     } else {
       $data['cards'] = $selection;
@@ -62,6 +64,11 @@ trait SelectCardTrait
   }
 
   public function stSelect() {
+    if (Cards::getSelection()->empty()) {
+      Stack::finishState();
+      return;
+    }
+
     $atom = Stack::top();
     $player = Players::get($atom['pId']);
 

@@ -157,7 +157,7 @@ export class Cards {
         if (args.src === 'deck')
             this.updateDeckCount(args.deckCount);
         if (args.src === 'discard' && args.nextCard)
-            this.add(args.nextCard, 'discard');
+            this.stack(this.add(args.nextCard, 'discard'), this.discardSize());
         await this.wait(1200);
     }
     async notif_cardLost(args) {

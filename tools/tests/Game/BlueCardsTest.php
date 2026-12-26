@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace BgaTools\Tests\Game;
 
+use Bga\Games\Bang\Managers\Players;
 use Bga\GameFramework\VisibleSystemException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -159,11 +160,13 @@ final class BlueCardsTest extends TestCase
 
     public function testNoDistanceIsShorterThanOne(): void
     {
-        $this->markTestIncomplete('B1: with a Scope the players next to its owner are shown at distance 0');
-        $this->table();
+        $this->newGame(characters: [1 => VULTURE_SAM, 2 => ROSE_DOOLAN, 3 => SLAB_THE_KILLER, 4 => CALAMITY_JANET]);
+        $this->emptyHands(4);
         $this->inPlay(1, CARD_SCOPE);
 
         $this->assertSame(1, $this->distance(1, 2));
+        $this->assertSame(1, $this->distance(2, 1));
+        $this->assertSame(1, $this->h->read(fn() => Players::getDistances())[$this->playerId(2)][$this->playerId(3)]);
     }
 
     public function testAPlayerWhoIsOutIsNotCountedInTheDistance(): void

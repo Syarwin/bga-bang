@@ -54,6 +54,27 @@ test('Kit Carlson keeps two of three cards', async ({ table }) => {
     await expect(sheriff.button('End of turn')).toBeVisible();
 });
 
+test('a card selection that is closed and opened again starts with nothing picked', async ({ table }) => {
+    await table.arrange({ characters: { 1: 'KIT_CARLSON' }, hands: { 1: [] } });
+    const [sheriff] = await table.seats();
+    const offered = sheriff.game.locator('#popin_selectCard .bang-card');
+    const idsOf = async (cards: typeof offered) =>
+        (await cards.evaluateAll((elements) => elements.map((element) => element.id.replace(/\D+/g, '')))).sort();
+
+    await expect(offered).toHaveCount(3);
+    const [, second, third] = await offered.evaluateAll((elements) => elements.map((element) => element.id.replace(/\D+/g, '')));
+    await sheriff.click(offered.nth(0));
+    await sheriff.click(sheriff.game.locator('#popin_selectCard_close'));
+    await sheriff.click('Show cards');
+    await sheriff.click(offered.nth(1));
+    await sheriff.click(offered.nth(2));
+    await sheriff.click(sheriff.game.locator('#popin_selectCard .bgabutton').filter({ hasText: 'Confirm selection' }));
+
+    const hand = sheriff.game.locator('#hand-cards .bang-card');
+    await expect(hand).toHaveCount(2);
+    expect(await idsOf(hand)).toEqual([second, third].sort());
+});
+
 test('Lucky Duke picks which of two cards his Barrel flips', async ({ table }) => {
     const cards = await table.arrange({
         characters: { 2: 'LUCKY_DUKE' },

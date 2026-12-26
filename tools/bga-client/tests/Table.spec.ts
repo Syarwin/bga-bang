@@ -105,3 +105,35 @@ test('the log has its cards and their suits, and its lines after a reload', asyn
     await expect(target.game.locator('#logs')).toContainText('Missed!');
     await expect(target.game.locator('#logs')).not.toContainText('${');
 });
+
+test('Abandoned Mine: a card drawn from the discard pile uncovers the right one', async ({ table }) => {
+    const played = ['CARD_STAGECOACH', 'CARD_STAGECOACH', 'CARD_SALOON', 'CARD_WELLS_FARGO', 'CARD_INDIANS'];
+    const cards = await table.arrange({
+        options: FISTFUL,
+        event: 'CARD_ABANDONED_MINE',
+        hands: { 1: played, 2: [], 3: [], 4: [] },
+        discard: ['CARD_BEER', 'CARD_SCOPE', 'CARD_MUSTANG', 'CARD_BARREL', 'CARD_GATLING'],
+    });
+    const [sheriff, next] = await table.seats();
+    const shown = () =>
+        next.frame.evaluate(() => {
+            const pile = document.querySelector('#discard')!.getBoundingClientRect();
+
+            return document.elementFromPoint(pile.x + pile.width / 2, pile.y + pile.height / 2)!.closest('.bang-card')?.id;
+        });
+
+    for (const id of cards.hands[1]) {
+        await sheriff.click(sheriff.game.locator(card(id)));
+    }
+    await sheriff.click('End of turn');
+    const excess = Number((await sheriff.title().innerText()).match(/discard (\d+)/)![1]);
+    for (let i = 0; i < excess; i++) {
+        await sheriff.click(sheriff.game.locator('#hand-cards .bang-card').nth(i));
+    }
+    await sheriff.click('Confirm discard');
+    await expect(next.button('End of turn')).toBeVisible();
+
+    const live = await shown();
+    await next.reload();
+    expect(live).toBe(await shown());
+});

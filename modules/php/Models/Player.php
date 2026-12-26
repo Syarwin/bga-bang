@@ -532,9 +532,16 @@ class Player extends \Bga\Games\Bang\Helpers\DB_Manager
   {
     $dist = [];
     foreach (Players::getLivingPlayers() as $pId => $player2) {
-      $dist[$pId] = $player2->getDistanceTo($this);
+      $distance = $player2->getDistanceTo($this) - $this->getSightBonus();
+      // Rulebook, Scope: distances less than 1 are considered to be 1
+      $dist[$pId] = $pId == $this->id ? $distance : max(1, $distance);
     }
     return $dist;
+  }
+
+  protected function getSightBonus(): int
+  {
+    return 0;
   }
 
   /**

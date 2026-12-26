@@ -23,14 +23,8 @@ class RoseDoolan extends \Bga\Games\Bang\Models\Player
     }
   }
 
-  public function getDistances()
+  protected function getSightBonus(): int
   {
-    $dist = parent::getDistances();
-    if (Rules::isAbilityAvailable()) {
-      foreach ($dist as $pId => &$d) {
-        $d--;
-      }
-    }
-    return $dist;
+    return Rules::isAbilityAvailable() ? 1 : 0;
   }
 }

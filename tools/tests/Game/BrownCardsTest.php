@@ -3,6 +3,9 @@ declare(strict_types=1);
 
 namespace BgaTools\Tests\Game;
 
+use Bga\Games\Bang\Managers\Cards;
+use Bga\Games\Bang\Game;
+use Bga\Games\Bang\Core\Stack;
 use Bga\GameFramework\VisibleSystemException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -420,6 +423,25 @@ final class BrownCardsTest extends TestCase
         }
         $this->assertSame([], $this->selection());
         $this->assertState('playCard', seat: 2);
+    }
+
+    public function testAPickWithNothingLeftToPickEndsByItself(): void
+    {
+        $this->table();
+        [$store] = $this->give(1, CARD_GENERAL_STORE);
+        $this->play(1, $store);
+        $this->assertState('selectCard', seat: 1);
+
+        $args = null;
+        $this->h->arrange(function () use (&$args): void {
+            Cards::discardMany(Cards::getSelection());
+            $args = Game::get()->argSelect();
+            Stack::resolve();
+        });
+
+        $this->assertSame([], $args['cards']);
+        $this->assertSame(0, $args['amount']);
+        $this->assertState('playCard', seat: 1);
     }
 
     public function testTheGeneralStoreRevealsNoCardForAPlayerWhoIsOut(): void
