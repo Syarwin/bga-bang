@@ -10,11 +10,11 @@
  * Needs the test database (tools/harness/start-db.sh) and a capture.
  * One table per worker: each starts a server of its own (tests/fixtures.ts: port,
  * database schema and state folder by the worker's index), so
- * BGA_CLIENT_WORKERS=4 runs four tests at once. See tools/README.md.
+ * BGA_CLIENT_WORKERS changes how many tests run at once, 2 by default. See tools/README.md.
  */
 import { defineConfig } from '@playwright/test';
 
-const workers = Math.max(1, Number(process.env.BGA_CLIENT_WORKERS ?? 1));
+const workers = Math.max(1, Number(process.env.BGA_CLIENT_WORKERS ?? 2));
 
 export default defineConfig({
     testDir: 'tests',

@@ -109,7 +109,7 @@ cd tools/bga-client
 npm install                               # once
 npm run serve                             # play by hand: http://127.0.0.1:8098/, one tab per player
 npm test                                  # the specs in tests/ (-- --grep General for one)
-BGA_CLIENT_WORKERS=4 npm test             # four specs at once, each on a server and database of its own
+BGA_CLIENT_WORKERS=1 npm test             # one spec at a time; 2 by default, each on a server and database of its own
 BGA_CLIENT_SLOW=1 npm test -- --headed    # with animations, to watch
 ```
 
