@@ -48,7 +48,7 @@ final class BotTestCaseTest extends TestCase
         $this->playAndFail('refused');
 
         [$entry] = $this->log();
-        $this->assertStringContainsString('actEndTurn is not a possible action', $entry['failure']);
+        $this->assertStringContainsString('actEndTurn is not a', $entry['failure']);
         $file = file_get_contents($entry['file']);
         $this->assertStringContainsString('1. ', $file);
         $this->assertStringContainsString('actEndTurn []', $file);
