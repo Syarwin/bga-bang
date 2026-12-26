@@ -24,6 +24,7 @@ define([
   'dojo/_base/declare',
   'ebg/core/gamegui',
   'ebg/counter',
+  g_gamethemeurl + 'modules/js/tpls.js',
   g_gamethemeurl + 'modules/js/Game/game.js',
   g_gamethemeurl + 'modules/js/Game/modal.js',
   g_gamethemeurl + 'modules/js/Game/infDialog.js',
