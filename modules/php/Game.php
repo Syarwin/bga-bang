@@ -128,6 +128,15 @@ class Game extends Table
     ]);
   }
 
+  private function checkClientVersion(int $clientVersion): void
+  {
+    // BGA_ANY_CLIENT is the tests': they send actions as no page does
+    if ($clientVersion !== CLIENT_VERSION && !defined('BGA_ANY_CLIENT')) {
+      // 806: BGA's client shows "Update needed!", and its button reloads the page
+      throw new \BgaVisibleSystemException(clienttranslate('The game was updated, please reload the page (F5)'), 806);
+    }
+  }
+
   /*
    * getGameProgression:
    *  Compute and return the current game progression approximation

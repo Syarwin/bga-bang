@@ -106,8 +106,9 @@ trait TurnTrait
   /*****************************************
    **** endOfTurn / discardExcess state ****
    ****************************************/
-  public function actEndTurn(): void
+  public function actEndTurn(int $clientVersion = 0): void
   {
+    $this->checkClientVersion($clientVersion);
     Snapshots::take();
     Players::getActive()->forgetLostMustPlayCard();
     if (Globals::getIsMustPlayCard()) {
@@ -137,8 +138,9 @@ trait TurnTrait
     ];
   }
 
-  public function actCancelEndTurn(): void
+  public function actCancelEndTurn(int $clientVersion = 0): void
   {
+    $this->checkClientVersion($clientVersion);
     Snapshots::take();
     Stack::suspendCtx();
     Stack::insertOnTop(Stack::newAtom(ST_PLAY_CARD, [
@@ -148,8 +150,9 @@ trait TurnTrait
     Stack::finishState();
   }
 
-  public function actDiscardExcess(string $cards = ''): void
+  public function actDiscardExcess(string $cards = '', int $clientVersion = 0): void
   {
+    $this->checkClientVersion($clientVersion);
     Snapshots::take();
     $player = Players::getActive();
     $cardIds = $this->parseIds($cards);

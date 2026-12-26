@@ -18,8 +18,9 @@ trait RanchTrait
     ];
   }
 
-  public function actDiscardCardsRanch(string $cardIds = ''): void
+  public function actDiscardCardsRanch(string $cardIds = '', int $clientVersion = 0): void
   {
+    $this->checkClientVersion($clientVersion);
     Snapshots::take();
     $currentPlayer = Players::getCurrent();
     $ids = $this->parseIds($cardIds);
@@ -31,8 +32,9 @@ trait RanchTrait
     Stack::finishState();
   }
 
-  public function actIgnoreRanch(): void
+  public function actIgnoreRanch(int $clientVersion = 0): void
   {
+    $this->checkClientVersion($clientVersion);
     Snapshots::take();
     Stack::finishState();
   }

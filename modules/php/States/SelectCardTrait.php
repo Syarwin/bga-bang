@@ -36,8 +36,9 @@ trait SelectCardTrait
     return $data;
   }
 
-  public function actSelect(string $cards = ''): void
+  public function actSelect(string $cards = '', int $clientVersion = 0): void
   {
+    $this->checkClientVersion($clientVersion);
     Snapshots::take();
     $ids = $this->parseIds($cards);
     $stackCtx = Stack::getCtx();

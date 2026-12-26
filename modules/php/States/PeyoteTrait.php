@@ -18,8 +18,9 @@ trait PeyoteTrait
     ];
   }
 
-  public function actPeyoteGuess(bool $isRed): void
+  public function actPeyoteGuess(bool $isRed, int $clientVersion = 0): void
   {
+    $this->checkClientVersion($clientVersion);
     Snapshots::take();
     $flipped = Cards::drawForLocation(LOCATION_FLIPPED, 1)->first();
     $src = EventCards::getActive();

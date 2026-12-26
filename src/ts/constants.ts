@@ -1,5 +1,7 @@
 // Mirrors modules/php/constants.inc.php, only what the client needs
 
+export const CLIENT_VERSION = 1;
+
 export const TARGET_NONE = 0;
 export const TARGET_CARD = 1;
 export const TARGET_PLAYER = 2;

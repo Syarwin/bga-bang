@@ -57,8 +57,9 @@ trait ChooseCharacterTrait
   /**
    * actChooseCharacter: removes multiactive state for a player, sets a character and sends notification about that
    */
-  public function actChooseCharacter(int $character): void
+  public function actChooseCharacter(int $character, int $clientVersion = 0): void
   {
+    $this->checkClientVersion($clientVersion);
     Snapshots::take();
     $currentPlayer = Players::getCurrent();
     $currentPlayer->swapCharactersIfNeeded($character);

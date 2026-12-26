@@ -41,8 +41,9 @@ trait ReactTrait
     }
   }
 
-  public function actPass(): void
+  public function actPass(int $clientVersion = 0): void
   {
+    $this->checkClientVersion($clientVersion);
     Snapshots::take();
     $this->doReact(null);
   }
@@ -62,8 +63,9 @@ trait ReactTrait
     }
   }
 
-  public function actReact(string $cards = ''): void
+  public function actReact(string $cards = '', int $clientVersion = 0): void
   {
+    $this->checkClientVersion($clientVersion);
     Snapshots::take();
     $ids = $this->parseIds($cards);
     $this->checkReaction($ids);
@@ -105,8 +107,9 @@ trait ReactTrait
     Stack::finishState();
   }
 
-  public function actUseAbility(string $cards = ''): void
+  public function actUseAbility(string $cards = '', int $clientVersion = 0): void
   {
+    $this->checkClientVersion($clientVersion);
     Snapshots::take();
     $player = Players::getActive();
     $this->checkOffered([$player->getCharacter()], [$this->offeredOptions()['character'] ?? '']);
@@ -131,8 +134,9 @@ trait ReactTrait
     return $args['_private']['active'] ?? [];
   }
 
-  public function actPassEndRussianRoulette(): void
+  public function actPassEndRussianRoulette(int $clientVersion = 0): void
   {
+    $this->checkClientVersion($clientVersion);
     Snapshots::take();
     $this->checkOffered([REACT_TYPE_RUSSIAN_ROULETTE], [$this->argReact()['type'] ?? '']);
     $this->doEndRussianRoulette();

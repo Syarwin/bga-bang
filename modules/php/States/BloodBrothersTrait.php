@@ -46,8 +46,9 @@ trait BloodBrothersTrait
     }
   }
 
-  public function actReactBloodBrothers(?int $playerId = null): void
+  public function actReactBloodBrothers(?int $playerId = null, int $clientVersion = 0): void
   {
+    $this->checkClientVersion($clientVersion);
     Snapshots::take();
     $chosen = $playerId === null ? [] : [$playerId];
     $this->checkOffered($chosen, $this->argBloodBrothers()['_private']['active']['players'], 0);

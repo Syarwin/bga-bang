@@ -317,3 +317,6 @@ define('LIVING_DEAD', 2);
 define('REACT_TYPE_ATTACK', 'attack');
 define('REACT_TYPE_DUEL', 'duel');
 define('REACT_TYPE_RUSSIAN_ROULETTE', 'russian_roulette');
+
+// Raise it, here and in src/ts/constants.ts, when a page loaded before a deploy must be reloaded
+define('CLIENT_VERSION', 1);

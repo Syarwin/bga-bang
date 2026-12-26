@@ -32,8 +32,9 @@ trait DiscardBlueCardTrait
     Stack::finishState();
   }
 
-  public function actDiscardBlue(int $card): void
+  public function actDiscardBlue(int $card, int $clientVersion = 0): void
   {
+    $this->checkClientVersion($clientVersion);
     Snapshots::take();
     $cardIds = array_map(function ($blueCard) {
       return $blueCard->getId();

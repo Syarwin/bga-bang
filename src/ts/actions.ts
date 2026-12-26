@@ -1,3 +1,4 @@
+import { CLIENT_VERSION } from './constants.js';
 import { byId } from './dom.js';
 
 export class Actions {
@@ -6,14 +7,15 @@ export class Actions {
     /** false when the framework refused to send it; `onError` runs when the server did */
     perform(action: string, args: Record<string, unknown> = {}, onError?: () => void): boolean {
         const data = Object.fromEntries(Object.entries(args).filter(([, value]) => value !== null));
-        const request = this.bga.actions.performAction(action, data);
+        const request = this.bga.actions.performAction(action, { ...data, clientVersion: CLIENT_VERSION });
         request?.catch(() => onError?.());
         return request !== undefined;
     }
 
     /** For what any player may send at any time, without locking the interface */
     send(action: string, args: Record<string, unknown> = {}): void {
-        this.bga.actions.performAction(action, args, { lock: false, checkAction: false })?.catch(() => {});
+        const data = { ...args, clientVersion: CLIENT_VERSION };
+        this.bga.actions.performAction(action, data, { lock: false, checkAction: false })?.catch(() => {});
     }
 
     /** A status bar button, unless one with this id is there */

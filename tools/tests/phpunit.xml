@@ -8,6 +8,8 @@
          one on top of what the last left (PHP's CLI default is 128M). -->
     <php>
         <ini name="memory_limit" value="1G"/>
+        <!-- Tests send actions without the client's version: Game::checkClientVersion() -->
+        <const name="BGA_ANY_CLIENT" value="true"/>
     </php>
     <testsuites>
         <!-- The longest tests first, so ParaTest does not end on a tail of

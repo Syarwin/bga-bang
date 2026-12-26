@@ -62,8 +62,9 @@ trait EndOfLifeTrait
     $this->checkOffered($ids, $this->idsOf($args['_private']['active']), $args['amount'], $args['amount']);
   }
 
-  public function actDiscardEliminate(string $cards = ''): void
+  public function actDiscardEliminate(string $cards = '', int $clientVersion = 0): void
   {
+    $this->checkClientVersion($clientVersion);
     Snapshots::take();
     $player = Players::getActive();
     $cardIds = $this->parseIds($cards);
@@ -73,8 +74,9 @@ trait EndOfLifeTrait
     $this->gamestate->jumpToState(ST_ELIMINATE);
   }
 
-  public function actDefautDiscardExcess(): void
+  public function actDefautDiscardExcess(int $clientVersion = 0): void
   {
+    $this->checkClientVersion($clientVersion);
     Snapshots::take();
     $this->gamestate->jumpToState(ST_ELIMINATE);
   }
@@ -114,8 +116,9 @@ trait EndOfLifeTrait
     }
   }
 
-  public function actDiscardVicePenalty(string $cards = ''): void
+  public function actDiscardVicePenalty(string $cards = '', int $clientVersion = 0): void
   {
+    $this->checkClientVersion($clientVersion);
     Snapshots::take();
     $player = Players::getActive();
     $cardIds = $this->parseIds($cards);
@@ -126,8 +129,9 @@ trait EndOfLifeTrait
     Stack::finishState();
   }
 
-  public function actDefautDiscardVicePenalty(): void
+  public function actDefautDiscardVicePenalty(int $clientVersion = 0): void
   {
+    $this->checkClientVersion($clientVersion);
     Snapshots::take();
     $player = Players::getActive();
     $player->discardAllCards();

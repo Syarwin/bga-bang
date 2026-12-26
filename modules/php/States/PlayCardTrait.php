@@ -38,8 +38,10 @@ trait PlayCardTrait
     ?int $player = null,
     ?string $optionType = null,
     ?int $optionArg = null,
-    ?int $secondCardId = null
+    ?int $secondCardId = null,
+    int $clientVersion = 0
   ): void {
+    $this->checkClientVersion($clientVersion);
     Snapshots::take();
     $this->playCardAction($id, [
       'type' => $optionType,

@@ -567,7 +567,7 @@ if (preg_match("#^/{$game}/{$game}/((?:act|debug_)\\w+)\\.html$#", $path, $m)) {
     } catch (\Throwable $e) {
         // As BGA answers: a UserException is the player's mistake, anything else is "Unexpected error"
         error_log("ERROR {$m[1]} by {$playerId}: " . $e::class . ': ' . $e->getMessage());
-        json(['status' => 0, 'error' => $e->getMessage(), 'expected' => $e instanceof UserException ? 1 : 0, 'code' => 100]);
+        json(['status' => 0, 'error' => $e->getMessage(), 'expected' => $e instanceof UserException ? 1 : 0, 'code' => $e->getCode() ?: 100]);
 
         return;
     }

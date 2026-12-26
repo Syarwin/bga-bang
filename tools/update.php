@@ -44,6 +44,8 @@ if ($command === '--first-move') {
 }
 if ($command === '--resume-one') {
     require $root . '/tools/harness/bootstrap.php';
+    // The bot's moves and the old page's carry no client version
+    define('BGA_ANY_CLIENT', true);
     // A failed assertion outside a test run needs PHPUnit's configuration to say what differs
     (new \PHPUnit\TextUI\Configuration\Builder())->build([]);
     $name = $arguments[1];

@@ -26,7 +26,9 @@ final class SnapshotCoverageTest extends TestCase
             }
             $lines = file($method->getFileName());
             $source = implode('', array_slice($lines, $method->getStartLine() - 1, $method->getEndLine() - $method->getStartLine() + 1));
-            if (!str_starts_with(ltrim(substr($source, strpos($source, "{\n") + 2)), 'Snapshots::take();')) {
+            // The client version check only refuses, so it may come first
+            $body = str_replace('$this->checkClientVersion($clientVersion);', '', substr($source, strpos($source, "{\n") + 2));
+            if (!str_starts_with(ltrim($body), 'Snapshots::take();')) {
                 $without[] = $method->name;
             }
         }

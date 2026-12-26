@@ -10,8 +10,9 @@ trait PreferencesTrait
    * actChangePref: changes some preferences for specific player
    */
   #[CheckAction(false)]
-  public function actChangePref(int $pref, int $value, bool $silent = false): void
+  public function actChangePref(int $pref, int $value, bool $silent = false, int $clientVersion = 0): void
   {
+    $this->checkClientVersion($clientVersion);
     $player = Players::getCurrent();
     switch ($pref) {
       case OPTION_GENERAL_STORE_LAST_CARD:

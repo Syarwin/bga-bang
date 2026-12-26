@@ -66,8 +66,9 @@ trait EventTrait
   }
 
   #[CheckAction(false)]
-  public function actAgreedToDisclaimer(): void
+  public function actAgreedToDisclaimer(int $clientVersion = 0): void
   {
+    $this->checkClientVersion($clientVersion);
     Players::getCurrent()->agreeToDisclaimer();
   }
 }

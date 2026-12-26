@@ -16,16 +16,18 @@ trait HardLiquorTrait
     ];
   }
 
-  public function actHardLiquorGainHP(): void
+  public function actHardLiquorGainHP(int $clientVersion = 0): void
   {
+    $this->checkClientVersion($clientVersion);
     Snapshots::take();
     Players::getActive()->gainLife();
     Rules::amendRules([RULE_PHASE_ONE_CARDS_DRAW_BEGINNING => 0]);
     Stack::finishState();
   }
 
-  public function actDeclineHardLiquor(): void
+  public function actDeclineHardLiquor(int $clientVersion = 0): void
   {
+    $this->checkClientVersion($clientVersion);
     Snapshots::take();
     Rules::amendRules(Players::getActive()->getPhaseOneRules(2));
     Stack::finishState();

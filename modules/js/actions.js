@@ -1,3 +1,4 @@
+import { CLIENT_VERSION } from './constants.js';
 import { byId } from './dom.js';
 export class Actions {
     constructor(bga) {
@@ -5,12 +6,13 @@ export class Actions {
     }
     perform(action, args = {}, onError) {
         const data = Object.fromEntries(Object.entries(args).filter(([, value]) => value !== null));
-        const request = this.bga.actions.performAction(action, data);
+        const request = this.bga.actions.performAction(action, { ...data, clientVersion: CLIENT_VERSION });
         request?.catch(() => onError?.());
         return request !== undefined;
     }
     send(action, args = {}) {
-        this.bga.actions.performAction(action, args, { lock: false, checkAction: false })?.catch(() => { });
+        const data = { ...args, clientVersion: CLIENT_VERSION };
+        this.bga.actions.performAction(action, data, { lock: false, checkAction: false })?.catch(() => { });
     }
     button(id, label, callback, color = 'primary') {
         if (!byId(id))

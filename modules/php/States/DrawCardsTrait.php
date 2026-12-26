@@ -21,8 +21,9 @@ trait DrawCardsTrait
     ];
   }
 
-  public function actDraw(#[StringParam(alphanum: true)] string $selected): void
+  public function actDraw(#[StringParam(alphanum: true)] string $selected, int $clientVersion = 0): void
   {
+    $this->checkClientVersion($clientVersion);
     Snapshots::take();
     $this->checkOffered([$selected], $this->argDrawCard()['_private']['active']['options']);
     Players::getActive()->useAbility(['selected' => $selected]);
