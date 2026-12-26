@@ -107,7 +107,7 @@ BGA's server, so timing and looks are still checked on Studio.
 tools/harness/start-db.sh
 cd tools/bga-client
 npm install                               # once
-npm run serve                             # http://127.0.0.1:8098/
+npm run serve                             # play by hand: http://127.0.0.1:8098/, one tab per player
 ```
 
 **It needs a capture of BGA's client files** in `cache/<release>/`. That is BGA's code: gitignored, never committed.
@@ -115,7 +115,9 @@ Take one from this game's Studio table with `npm run capture -- <table url>`, an
 client or a file is missing (a 404 in the server's output). A capture copied from another project's `cache/` works too:
 `frameUrl` in its `capture.json` must name the game its `frame.html` names.
 
-The game's `.js` and `.css` come from the working tree, so F5 shows a change.
+The game's `.js` and `.css` come from the working tree, so F5 shows a change. `var_dump()` + `die()` in an action shows
+in the XHR response, as on Studio. The bar under the page reloads the CSS, opens other players' tabs and runs `debug_*`
+functions.
 
 The ports are per project, so two games can run at once: `serve.sh` (and `server.php`'s docblock) for playing.
 

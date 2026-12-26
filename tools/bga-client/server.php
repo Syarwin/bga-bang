@@ -11,12 +11,15 @@
  * (tools/harness/start-db.sh). Nothing is fetched from BGA. See
  * tools/README.md.
  *
- * A table is shown as its player sees it on a page load, with its log. Calls
- * the game does not need (wakeup, chat) are answered with an empty success and
- * logged.
+ * A player's actions run through the harness (`Harness::act()`). Their
+ * notifications reach the acting tab in the action's own reply, and every tab
+ * through a server-sent event stream (`/local/events`), which holds one of
+ * the server's workers per open tab: hence the workers. Calls the game does
+ * not need (wakeup, chat) are answered with an empty success and logged.
  *
  * As in the PHP tests, `Validate` and `Payloads` check every request, and
- * `Secrets` every page load; a failure is logged and kept in `failures.json`.
+ * `Secrets` every page load and every action's notifications; a failure is
+ * logged and kept in `failures.json`.
  */
 declare(strict_types=1);
 
@@ -365,12 +368,62 @@ if ($path === '/tableview' || $path === '/table') {
     return;
 }
 
-// ── Notifications ───────────────────────────────────────────────────────────
+// ── Actions and notifications ───────────────────────────────────────────────
 
 /** The player a call is made as: BGA's client adds `testuser` to every call on Studio. */
 function caller(): int
 {
     return (int) ($_GET['testuser'] ?? $_POST['testuser'] ?? throw new \RuntimeException('No testuser in the call'));
+}
+
+if (preg_match("#^/{$game}/{$game}/((?:act|debug_)\\w+)\\.html$#", $path, $m)) {
+    $h        = harness($root, $stateDir);
+    $playerId = caller();
+    $lock     = (string) ($_GET['lock'] ?? '');
+    // What BGA's client adds to every call; the rest are the action's own
+    $args     = array_diff_key($_GET + $_POST, array_flip(['lock', 'table', 'noerrortracking', 'testuser', 'dojo_preventCache']));
+    $packets  = new Packets($capture->tableId);
+
+    $h->attachTable();
+    $before         = $packets->last();
+    // What the game sent, before it turns into what BGA sends: what Secrets reads
+    $sent           = [];
+    $h->beforeFlush = function (Table $game, array $pending) use ($stateDir, $lock, &$sent): array {
+        array_push($sent, ...$pending);
+        $pending = sends($stateDir, $game, $pending);
+
+        // The acting client unlocks its interface on the first notification with its lock
+        return $lock === '' ? $pending : array_map(fn(array $n) => $n + ['lock_uuid' => $lock], $pending);
+    };
+    try {
+        $secrets = Secrets::of($h);
+        if (str_starts_with($m[1], 'debug_')) {
+            // The Debug button sends arguments by name; the harness takes them in order
+            $ordered = [];
+            foreach ((new \ReflectionMethod("{$h->gameNamespace}\\Game", $m[1]))->getParameters() as $param) {
+                if (!isset($args[$param->getName()])) {
+                    break;
+                }
+                $ordered[] = $args[$param->getName()];
+            }
+            $h->debug($playerId, $m[1], $ordered);
+        } else {
+            $h->act($playerId, $m[1], $args);
+        }
+        $after = Secrets::of($h);
+        failed($stateDir, "Secrets after {$m[1]}", Secrets::inNotifications($sent, $secrets, $after));
+        // A spectator's page too: the acting tab can't show what its args tell the others
+        $h->loadPage(Secrets::SPECTATOR);
+    } catch (\Throwable $e) {
+        // As BGA answers: a UserException is the player's mistake, anything else is "Unexpected error"
+        error_log("ERROR {$m[1]} by {$playerId}: " . $e::class . ': ' . $e->getMessage());
+        json(['status' => 0, 'error' => $e->getMessage(), 'expected' => $e instanceof UserException ? 1 : 0, 'code' => 100]);
+
+        return;
+    }
+    json(['status' => 1, 'data' => null, 'local_packets' => $packets->after($playerId, $before)]);
+
+    return;
 }
 
 if (str_ends_with($path, '/notificationHistory.html')) {
@@ -415,6 +468,27 @@ if ($path === '/local/events') {
         flush();
         usleep(50_000);
     }
+
+    return;
+}
+
+// ── Preferences ─────────────────────────────────────────────────────────────
+
+if ($path === '/table/table/changePreference.html' || $path === '/table/table/changeGlobalPreference.html') {
+    // Kept per player across page loads and tables, as BGA keeps a user's (tools/bga-client/Prefs.php)
+    harness($root, $stateDir);
+    $id    = (string) ($_GET['id'] ?? $_POST['id'] ?? '');
+    $id    = ctype_digit($id) ? (int) $id : $id;
+    $value = (int) ($_GET['value'] ?? $_POST['value'] ?? 0);
+    (new Prefs("{$stateDir}/prefs.json"))->set(caller(), $id, $value);
+    $reload = is_int($id) && Prefs::needsReload($root, $id);
+    json(['status' => 1, 'data' => ['status' => $reload ? 'reload' : 'ok', 'pref_id' => $id, 'value' => $value]]);
+
+    return;
+}
+if ($path === "/{$game}/{$game}/onGameUserPreferenceChanged.html") {
+    // The game's own hook: not implemented here
+    json(['status' => 1, 'data' => null]);
 
     return;
 }
