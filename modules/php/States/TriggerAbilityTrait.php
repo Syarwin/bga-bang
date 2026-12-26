@@ -12,7 +12,10 @@ trait TriggerAbilityTrait
   {
     $atom = Stack::top();
     $player = Players::get($atom['pId']);
-    $player->useAbility($atom);
+    // Tables parked at the Sheriff's penalty before the dead Deputy's atoms were removed still hold one
+    if (!$player->isUnconscious()) {
+      $player->useAbility($atom);
+    }
     Stack::finishState();
   }
 }

@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace BgaTools\Tests\Game;
 
+use Bga\Games\Bang\Core\Stack;
 use Bga\Games\Bang\Managers\Players;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -97,6 +98,24 @@ final class EliminationTest extends TestCase
         $this->table(players: 5, roles: [2 => DEPUTY], characters: [2 => BART_CASSIDY]);
 
         $this->shoot(2);
+        $this->actAs(1, 'actDefautDiscardVicePenalty');
+
+        $this->assertHand(2);
+        $this->assertState('playCard', seat: 3);
+    }
+
+    public function testADrawLeftOnTheStackByADeadDeputyIsSkipped(): void
+    {
+        $this->table(players: 5, roles: [2 => DEPUTY], characters: [2 => BART_CASSIDY]);
+        $this->shoot(2);
+        $validate = $this->h->afterRequest;
+        $this->h->afterRequest = null;
+        $this->h->arrange(fn() => Stack::insertAfter(Stack::newAtom(ST_TRIGGER_ABILITY, [
+            'pId' => $this->playerId(2),
+            'amount' => 1,
+        ])));
+        $this->h->afterRequest = $validate;
+
         $this->actAs(1, 'actDefautDiscardVicePenalty');
 
         $this->assertHand(2);
