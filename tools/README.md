@@ -6,6 +6,7 @@ Everything here runs on your computer: no CI, and nothing under `tools/` is depl
 |---|---|
 | `harness/` | A fake of BGA's framework on a real MySQL: runs the real game code, one simulated request at a time |
 | `tests/` | PHPUnit tests: the harness's own (`Harness/`) and the game's (`Game/`) |
+| `bga-client/` | BGA's own client on the harness: the game in a browser, without Studio |
 | `phpstan/` | An extension that knows the magic methods of `Core/Globals` |
 
 ```bash
@@ -96,6 +97,27 @@ before a deploy still read them. After a change on purpose, review the diff of:
 ```bash
 UPDATE_SNAPSHOTS=1 composer test -- --filter GamedatasShapeTest
 ```
+
+## The BGA client in a browser
+
+For what PHPUnit cannot see: a handler that throws, a state with no buttons, an F5 that loses something. It is not
+BGA's server, so timing and looks are still checked on Studio.
+
+```bash
+tools/harness/start-db.sh
+cd tools/bga-client
+npm install                               # once
+npm run serve                             # http://127.0.0.1:8098/
+```
+
+**It needs a capture of BGA's client files** in `cache/<release>/`. That is BGA's code: gitignored, never committed.
+Take one from this game's Studio table with `npm run capture -- <table url>`, and a new one when BGA has changed its
+client or a file is missing (a 404 in the server's output). A capture copied from another project's `cache/` works too:
+`frameUrl` in its `capture.json` must name the game its `frame.html` names.
+
+The game's `.js` and `.css` come from the working tree, so F5 shows a change.
+
+The ports are per project, so two games can run at once: `serve.sh` (and `server.php`'s docblock) for playing.
 
 ## The random-play bot
 

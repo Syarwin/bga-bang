@@ -1,0 +1,16 @@
+{
+  "name": "bga-client",
+  "version": "1.0.0",
+  "description": "BGA's own client on the local harness: capture and browser tests",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "capture": "node capture.mjs",
+    "serve": "./serve.sh",
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "@types/node": "24.19.4"
+  }
+}

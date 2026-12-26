@@ -1,0 +1,16 @@
+{
+  // The browser tests: Playwright runs the .ts itself. noEmit keeps the IDE
+  // from compiling a .js beside each file, which Playwright would then load
+  // in place of the .ts.
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "lib": ["ES2022", "DOM"],
+    "types": ["node"]
+  },
+  "include": ["tests/**/*.ts", "playwright.config.ts"]
+}
