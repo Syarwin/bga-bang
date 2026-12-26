@@ -127,6 +127,9 @@ with `idle()`, never with a timeout. It also fails on console errors, uncaught e
 localhost, and `Validate`, `Payloads` or `Secrets` failures. It keeps `gameui.instantaneousMode` off: the dojo client
 selects cards only once their flight has ended, so `idle()` counts those timers instead.
 
+`RandomGame.spec.ts` plays a whole game by clicking at random, some ten minutes of it: `RANDOM_SEED`, `RANDOM_PLAYERS`,
+`RANDOM_EXPANSION` (option 111's value) choose the game, `RANDOM_LOG=1` prints every click.
+
 The ports are per project, so two games can run at once: `serve.sh` (and `server.php`'s docblock) for playing, `tests/fixtures.ts`
 for the specs (parallel workers add 100 each).
 
