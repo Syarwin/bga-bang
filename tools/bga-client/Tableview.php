@@ -15,8 +15,9 @@ use BgaTools\Harness\Harness;
  * what the harness can do: Reload CSS, one button per player (a new tab, as
  * on Studio) and the game's `debug_*` functions.
  *
- * As on BGA, a frame narrower than the client's `default_viewport`, or than
- * 980px on a phone held sideways, is laid out at that width and scaled down.
+ * As on BGA, with `"autoscale": "viewport"` a frame narrower than `min` (or than the
+ * undocumented `default_viewport` of an old client), and any narrower than 980px on a
+ * phone held sideways, is laid out at that width and scaled down.
  */
 final class Tableview
 {
@@ -38,7 +39,10 @@ final class Tableview
             self::escape($p['name']),
         ), $players));
 
+        ['min' => $min, 'autoscale' => $autoscale] = $this->shell->interfaceWidth();
+
         return strtr(self::TEMPLATE, [
+            '{viewport}'  => (string) ($autoscale === 'viewport' ? $min : 0),
             '{release}'   => $this->capture->release,
             '{old}'       => $isOld ? '' : 'hidden',
             '{back}'      => $canGoBack ? '' : 'hidden',
@@ -109,12 +113,12 @@ final class Tableview
     window.addEventListener('message', e => {
         if (e.source !== document.getElementById('game').contentWindow) return;
         if (e.data?.type === 'bga:navigate') location.href = '/';
-        if (e.data?.type === 'bga:gameview-bootstrap') setViewport(0);
+        if (e.data?.type === 'bga:gameview-bootstrap') setViewport({viewport});
         if (e.data?.type === 'bga:legacy-default-viewport') setViewport(e.data.viewportWidth);
     });
 
     // BgaTableview in BGA's main.js
-    let viewportWidth = 0;
+    let viewportWidth = {viewport};
     const setViewport = width => {
         viewportWidth = width;
         fitFrame();

@@ -1,6 +1,6 @@
 /*
- * A phone: BGA lays the whole page out 840px wide and scales it down
- * (`default_viewport`), popups included. Report 264269.
+ * A phone: BGA lays the whole page out at gameinfos' `min` of 840px and scales
+ * it down (`"autoscale": "viewport"`), popups included. Report 264269.
  */
 import { card, expect, test } from './fixtures';
 

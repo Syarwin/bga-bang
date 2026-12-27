@@ -54,6 +54,7 @@ final class Shell
         $html = $this->dropScripts($html);
         $html = $this->insertTemplate($html);
         $html = $this->neutralizeConfig($html);
+        $html = $this->ownInterfaceWidth($html);
         $html = $this->replaceSetup($html, $playerId);
         $html = $this->hideMainSiteButtons($html);
         $html = $this->useFrameTopbar($html);
@@ -164,6 +165,23 @@ final class Shell
 
         // The main-site frame (answered empty)
         return str_replace('https://studio.boardgamearena.com/blank', '/blank', $html);
+    }
+
+    /** `game_interface_width` of the served tree's gameinfos, with BGA's defaults. @return array{min: int, autoscale: bool|string} */
+    public function interfaceWidth(): array
+    {
+        $width = Jsonc::game($this->h->gameDir, 'gameinfos')['game_interface_width'] ?? [];
+
+        return ['min' => (int) ($width['min'] ?? 740), 'autoscale' => $width['autoscale'] ?? true];
+    }
+
+    /** BGA's server writes it into the frame: the capture has what it was on that day. */
+    private function ownInterfaceWidth(string $html): string
+    {
+        ['min' => $min, 'autoscale' => $autoscale] = $this->interfaceWidth();
+        $html = preg_replace('#(gameui\.interface_min_width = )[^;]*;#', "\${1}{$min};", $html);
+
+        return preg_replace('#(gameui\.interface_autoscale = )[^;]*;#', '${1}' . json_encode($autoscale) . ';', $html);
     }
 
     /** Only the scripts the game client needs; the rest talk to the outside world. */

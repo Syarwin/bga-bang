@@ -23,11 +23,6 @@ export function place(html: string, parent: Element | string, position: 'first' 
     return element;
 }
 
-/** As BGA's client tells a phone or a tablet */
-export function isTouchDevice(): boolean {
-    return window.matchMedia('(pointer: coarse)').matches || window.orientation !== undefined;
-}
-
 /** Clicks that must not reach what is underneath */
 export function onClick(element: Element, handler: () => void): void {
     element.addEventListener('click', (event) => {
