@@ -109,6 +109,7 @@ tools/harness/start-db.sh
 cd tools/bga-client
 npm install                               # once
 npm run serve                             # play by hand: http://127.0.0.1:8098/, one tab per player
+npm run serve -- --lan                    # for a phone on the same Wi-Fi: prints the address; a table of its own
 npm test                                  # the specs in tests/ (-- --grep General for one)
 BGA_CLIENT_WORKERS=1 npm test             # one spec at a time; 2 by default, each on a server and database of its own
 BGA_CLIENT_SLOW=1 npm test -- --headed    # with animations, to watch

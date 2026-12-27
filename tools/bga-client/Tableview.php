@@ -14,6 +14,9 @@ use BgaTools\Harness\Harness;
  * Our own markup, not BGA's: its page is the whole main site. The bar holds
  * what the harness can do: Reload CSS, one button per player (a new tab, as
  * on Studio) and the game's `debug_*` functions.
+ *
+ * As on BGA, a frame narrower than the client's `default_viewport`, or than
+ * 980px on a phone held sideways, is laid out at that width and scaled down.
  */
 final class Tableview
 {
@@ -63,7 +66,8 @@ final class Tableview
 <style>
     html, body { margin: 0; height: 100%; overflow: hidden; }
     body { display: flex; flex-direction: column; font: 14px Roboto, Arial, sans-serif; }
-    iframe { flex: 1; min-height: 0; width: 100%; border: 0; }
+    #frame { flex: 1; min-height: 0; overflow: hidden; }
+    iframe { display: block; width: 100%; height: 100%; border: 0; transform-origin: top left; }
     #debug-tools { position: relative; flex: none; padding: 8px 48px; background: #3b0a45; }
     .row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
     .button { padding: 5px 11px; border: 2px solid transparent; border-radius: 4px; background: #e4e4e7; color: #1f2937; font: bold 14px Roboto, Arial, sans-serif; text-decoration: none; cursor: pointer; }
@@ -81,7 +85,7 @@ final class Tableview
 </style>
 </head>
 <body>
-<iframe id="game" name="game" src="/table?pid={player}" allow="autoplay"></iframe>
+<div id="frame"><iframe id="game" name="game" src="/table?pid={player}" allow="autoplay"></iframe></div>
 <div id="debug-tools">
     <div id="functions" hidden><div id="error"></div></div>
     <div class="row">
@@ -103,10 +107,29 @@ final class Tableview
 
     // BGA's client cancels its own links to the main site (the logo) and asks this page to go there
     window.addEventListener('message', e => {
-        if (e.source === document.getElementById('game').contentWindow && e.data?.type === 'bga:navigate') {
-            location.href = '/';
-        }
+        if (e.source !== document.getElementById('game').contentWindow) return;
+        if (e.data?.type === 'bga:navigate') location.href = '/';
+        if (e.data?.type === 'bga:gameview-bootstrap') setViewport(0);
+        if (e.data?.type === 'bga:legacy-default-viewport') setViewport(e.data.viewportWidth);
     });
+
+    // BgaTableview in BGA's main.js
+    let viewportWidth = 0;
+    const setViewport = width => {
+        viewportWidth = width;
+        fitFrame();
+    };
+    const fitFrame = () => {
+        const { width, height } = document.getElementById('frame').getBoundingClientRect();
+        const isSideways = window.orientation !== undefined && window.orientation !== 0;
+        const wanted = isSideways ? Math.max(viewportWidth, 980) : viewportWidth;
+        const scale = width > 0 && width < wanted ? width / wanted : 1;
+        const { style } = document.getElementById('game');
+        style.width = scale === 1 ? '' : `${wanted}px`;
+        style.height = scale === 1 ? '' : `${height / scale}px`;
+        style.transform = scale === 1 ? '' : `scale(${scale})`;
+    };
+    new ResizeObserver(fitFrame).observe(document.getElementById('frame'));
 
     // debug_undo has its own button next to the bug one, so it is not listed with the others
     const all = {functions};

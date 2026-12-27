@@ -367,7 +367,7 @@ if (preg_match('#^/game/+(.+)$#', $path, $m)) {
 
 if ($path === '/' || $path === '/index.html') {
     header('Content-Type: text/html');
-    echo '<!doctype html><meta charset="utf-8"><title>BGA client (local)</title><h1>Local BGA client</h1>'
+    echo '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>BGA client (local)</title><h1>Local BGA client</h1>'
         . '<form action="/new"><label>Players <select name="players">'
         . implode('', array_map(fn(int $n) => "<option>{$n}</option>", playerCounts($root)))
         . '</select></label> <label><input type="checkbox" name="code" value="old"> on the old code</label> <button>New table</button></form>'

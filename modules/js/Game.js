@@ -4,6 +4,7 @@ import { initAnimationSpeed } from './anim.js';
 import { Cards } from './cards.js';
 import { IGNORABLE_NOTIFICATIONS } from './constants.js';
 import { showGhostTownDisclaimer } from './disclaimer.js';
+import { isTouchDevice } from './dom.js';
 import { Hand } from './hand.js';
 import { showPlayersHelp } from './help.js';
 import { formatLog } from './logFormat.js';
@@ -33,6 +34,8 @@ import { tplBoard } from './tpls.js';
 export class Game {
     constructor(bga) {
         this.bga = bga;
+        if (isTouchDevice())
+            bga.gameui.default_viewport = 'width=840';
     }
     setup(gamedatas) {
         const { bga } = this;

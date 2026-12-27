@@ -20,6 +20,9 @@ export function place(html, parent, position = 'last') {
     }
     return element;
 }
+export function isTouchDevice() {
+    return window.matchMedia('(pointer: coarse)').matches || window.orientation !== undefined;
+}
 export function onClick(element, handler) {
     element.addEventListener('click', (event) => {
         event.preventDefault();
