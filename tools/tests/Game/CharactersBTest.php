@@ -278,6 +278,22 @@ final class CharactersBTest extends TestCase
         $this->assertHp(2, 2);
     }
 
+    #[DataProvider('attacks')]
+    public function testSidKetchumAtFullLifeIsNotOfferedHisAbilityWhileAttacked(int $attack): void
+    {
+        $this->table(second: SID_KETCHUM);
+        [$card] = $this->give(1, $attack);
+        $cards = $this->give(2, CARD_SALOON, CARD_STAGECOACH);
+        $this->play(1, $card, target: in_array($attack, [CARD_GATLING, CARD_INDIANS], true) ? null : 2);
+        $this->assertState('react', seat: 2);
+
+        $this->assertRefused(fn() => $this->useAbility(2, ...$cards), \Bga\GameFramework\VisibleSystemException::class);
+
+        $this->pass(2);
+        $this->assertHp(2, 3);
+        $this->assertHand(2, CARD_SALOON, CARD_STAGECOACH);
+    }
+
     public static function attacks(): array
     {
         return [

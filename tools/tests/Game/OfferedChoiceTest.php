@@ -647,6 +647,7 @@ final class OfferedChoiceTest extends TestCase
     public function testSidKetchumCannotDiscardOtherPlayersCardsWhileReacting(): void
     {
         $this->attack(CARD_BANG, target: SID_KETCHUM);
+        $this->hp(2, 3);
         [$mine] = $this->give(2, CARD_BEER, CARD_BEER);
         [$theirs] = $this->give(1, CARD_SALOON);
 

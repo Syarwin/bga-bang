@@ -24,6 +24,11 @@ class SidKetchum extends \Bga\Games\Bang\Models\Player
     return $t;
   }
 
+  private function addAbilityWhenHurt($t)
+  {
+    return $this->hp < $this->bullets ? $this->addAbility($t) : $t;
+  }
+
   public function getHandOptions($lastCardOnly = false)
   {
     return $this->addAbility(parent::getHandOptions());
@@ -36,12 +41,12 @@ class SidKetchum extends \Bga\Games\Bang\Models\Player
 
   public function getDefensiveOptions()
   {
-    return $this->addAbility(parent::getDefensiveOptions());
+    return $this->addAbilityWhenHurt(parent::getDefensiveOptions());
   }
 
   public function getBangCards($options = [])
   {
-    return $this->addAbility(parent::getBangCards($options));
+    return $this->addAbilityWhenHurt(parent::getBangCards($options));
   }
 
   public function useAbility($args = null)
