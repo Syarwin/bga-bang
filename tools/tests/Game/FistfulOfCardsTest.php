@@ -115,23 +115,25 @@ final class FistfulOfCardsTest extends TestCase
         return ['a Mustang' => [[], false], 'a Mustang against a Scope' => [[CARD_SCOPE], true]];
     }
 
-    public function testAmbushOverridesPaulRegret(): void
+    /** Publisher's FAQ for A Fistful of Cards, Q16: the abilities of Paul Regret and Rose Doolan still work. */
+    public function testPaulRegretIsStillOneFurtherAwayDuringAmbush(): void
     {
-        $this->markTestIncomplete('B1: under Ambush Paul Regret is still one further away');
         $this->table(CARD_AMBUSH, second: PAUL_REGRET);
         [$bang] = $this->give(1, CARD_BANG);
 
-        $this->assertContains($this->playerId(2), $this->offeredTargets(1, $bang));
+        $targets = $this->offeredTargets(1, $bang);
+
+        $this->assertNotContains($this->playerId(2), $targets);
+        $this->assertContains($this->playerId(3), $targets);
     }
 
-    public function testAmbushOverridesRoseDoolan(): void
+    public function testRoseDoolanStillSeesOthersOneCloserDuringAmbush(): void
     {
-        $this->markTestIncomplete('B1: under Ambush Rose Doolan still sees everyone one closer');
         $this->table(CARD_AMBUSH, first: ROSE_DOOLAN, second: WILLY_THE_KID);
         [$bang] = $this->give(1, CARD_BANG);
         $this->inPlay(3, CARD_MUSTANG);
 
-        $this->assertNotContains($this->playerId(3), $this->offeredTargets(1, $bang));
+        $this->assertContains($this->playerId(3), $this->offeredTargets(1, $bang));
     }
 
     // ── Blood Brothers ───────────────────────────────────────────────────────
