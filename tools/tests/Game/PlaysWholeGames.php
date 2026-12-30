@@ -43,6 +43,7 @@ trait PlaysWholeGames
             'preEliminate' => $this->actAs($seat, 'actDefautDiscardExcess'),
             'vicePenalty' => $this->actAs($seat, 'actDefautDiscardVicePenalty'),
             'chooseAndDiscardBlueCard' => $this->actAs($seat, 'actDiscardBlue', ['card' => $offered['cards'][0]['id']]),
+            'brawlChoose' => $this->actAs($seat, 'actBrawl', ['optionType' => LOCATION_INPLAY, 'optionArg' => $args['cards'][0]['id']]),
             'hardLiquor' => $this->actAs($seat, 'actDeclineHardLiquor'),
             'peyote' => $this->actAs($seat, 'actPeyoteGuess', ['isRed' => true]),
             default => throw new \LogicException("Nobody knows how to rest in {$state}"),

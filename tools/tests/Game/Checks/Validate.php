@@ -43,6 +43,7 @@ final class Validate
         ST_FLIP_CARD => 'flipCard',
         ST_TRIGGER_ABILITY => 'triggerAbility',
         ST_DRAW_FOR_CARD => 'drawForCard',
+        ST_BRAWL_CHOOSE => 'brawlChoose',
         ST_DISCARD_EXCESS => 'discardExcess',
         ST_PRE_ELIMINATE_DISCARD => 'preEliminateDiscard',
         ST_PRE_ELIMINATE => 'preEliminate',
@@ -196,10 +197,7 @@ final class Validate
         return $failures;
     }
 
-    /**
-     * @param list<int> $playedThisTurn
-     * @return list<string>
-     */
+    /** @return list<string> */
     private static function greenCards(array $cards, array $playedThisTurn): array
     {
         $green = array_filter($cards, fn(array $card) => Cards::getCardByType((int) $card['type'])->getColor() === GREEN);

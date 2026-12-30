@@ -137,10 +137,6 @@ final class DodgeCityMissedTest extends TestCase
 
     // ── Two Missed! against Slab the Killer ──────────────────────────────────
 
-    /**
-     * @param list<int> $answers
-     * @param int       $drawn   how many cards they bring
-     */
     #[DataProvider('pairs')]
     public function testTwoDifferentCardsStopSlabTheKiller(array $answers, int $drawn, bool $isAtOnce): void
     {

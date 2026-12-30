@@ -14,11 +14,8 @@ use Bga\Games\Bang\Managers\Players;
  */
 trait CardEffectTrait
 {
-  /**
-   * getTargetablePlayers: return the player's id that can be targeted by this card, depending on effect and range
-   * @param Player $player
-   */
-  public function getTargetablePlayers($player)
+  /** getTargetablePlayers: return the player's id that can be targeted by this card, depending on effect and range */
+  public function getTargetablePlayers(Player $player): array
   {
     $player_ids = [];
     switch ($this->effect['impacts']) {
@@ -47,12 +44,8 @@ trait CardEffectTrait
     return $player_ids;
   }
 
-  /**
-   * getEffectOptions: what the player can choose for the effect
-   * @param Player $player
-   * @return array|null
-   */
-  protected function getEffectOptions($player)
+  /** getEffectOptions: what the player can choose for the effect */
+  protected function getEffectOptions(Player $player): ?array
   {
     $playOptions = [];
     switch ($this->effect['type']) {
@@ -84,10 +77,7 @@ trait CardEffectTrait
     return $playOptions;
   }
 
-  /**
-   * Without the targets who have nothing to take a card from, null if nobody is left
-   * @param int $spentCards how many of their own cards the player spends to choose a target
-   */
+  /** Without the targets who have nothing left to take once the player has spent their own cards, null if nobody is left */
   protected function withCardsToTake(Player $player, array $options, int $spentCards): ?array
   {
     if (!in_array(TARGET_CARD, $options['target_types'], true)) {
@@ -101,20 +91,20 @@ trait CardEffectTrait
     return $options['targets'] === [] ? null : $options;
   }
 
-  /**
-   * @param Player $player
-   * @param array $args
-   * @return void
-   */
-  protected function playEffect($player, $args)
+  /** Played cards always go to the discard pile, with the other card they need */
+  protected function discardPlayed(Player $player, array $args): void
   {
-    // Played card always go to the discard
     $this->discard();
     if (isset($args['additionalCardId'])) {
       $additionalCard = Cards::get($args['additionalCardId']);
       $additionalCard->discard();
       Notifications::discardedCard($player, $additionalCard);
     }
+  }
+
+  protected function playEffect(Player $player, array $args): void
+  {
+    $this->discardPlayed($player, $args);
 
     switch ($this->effect['type']) {
       case BASIC_ATTACK:

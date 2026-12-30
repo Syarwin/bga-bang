@@ -333,7 +333,6 @@ final class DodgeCityAnotherCardTest extends TestCase
 
     // ── Helpers ──────────────────────────────────────────────────────────────
 
-    /** @param array<int, int> $options */
     private function table(int $first = VULTURE_SAM, int $second = WILLY_THE_KID, array $options = []): void
     {
         $this->newGame(options: [OPTION_DODGE_CITY => 1] + $options, characters: [

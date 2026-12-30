@@ -101,6 +101,7 @@ class Cards extends \Bga\Games\Bang\Helpers\Pieces
     CARD_RAG_TIME => 'RagTime',
     CARD_CONESTOGA => 'Conestoga',
     CARD_CAN_CAN => 'CanCan',
+    CARD_BRAWL => 'Brawl',
   ];
 
   /*

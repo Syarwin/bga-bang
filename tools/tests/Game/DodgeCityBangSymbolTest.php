@@ -17,7 +17,6 @@ final class DodgeCityBangSymbolTest extends TestCase
 
     // ── Whom they reach ──────────────────────────────────────────────────────
 
-    /** @param list<int> $seats */
     #[DataProvider('reach')]
     public function testItReaches(int $card, array $seats, int ...$equipment): void
     {

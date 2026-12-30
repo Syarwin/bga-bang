@@ -233,11 +233,7 @@ final class DodgeCityTakeCardTest extends TestCase
 
     // ── Helpers ──────────────────────────────────────────────────────────────
 
-    /**
-     * Every hand is empty but for a Missed! of seat 1, without which the turn would end by itself.
-     *
-     * @param array<int, int> $options
-     */
+    /** Every hand is empty but for a Missed! of seat 1, without which the turn would end by itself. */
     private function table(int $first = VULTURE_SAM, int $second = WILLY_THE_KID, array $options = []): void
     {
         $this->newGame(options: [OPTION_DODGE_CITY => 1] + $options, characters: [

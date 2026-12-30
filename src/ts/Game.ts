@@ -16,6 +16,7 @@ import { DialogManager } from './popup.js';
 import { Selection } from './selection.js';
 import { Settings } from './settings.js';
 import { BloodBrothers } from './States/BloodBrothers.js';
+import { BrawlChoose } from './States/BrawlChoose.js';
 import { ChooseAndDiscardBlueCard } from './States/ChooseAndDiscardBlueCard.js';
 import { ChooseCharacter } from './States/ChooseCharacter.js';
 import { DiscardExcess } from './States/DiscardExcess.js';
@@ -88,6 +89,7 @@ export class Game {
             hardLiquor: HardLiquor,
             ranch: Ranch,
             peyote: Peyote,
+            brawlChoose: BrawlChoose,
         };
         Object.entries(states).forEach(([name, State]) => this.bga.states.register(name, new State(context)));
     }

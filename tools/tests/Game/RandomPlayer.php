@@ -14,6 +14,7 @@ final class RandomPlayer extends Bot
     /** The actions it sends. */
     public const PLAYED = [
         'actAgreedToDisclaimer',
+        'actBrawl',
         'actCancelEndTurn',
         'actChangePref',
         'actChooseCharacter',
@@ -58,6 +59,7 @@ final class RandomPlayer extends Bot
         \ST_HARD_LIQUOR,
         \ST_RANCH,
         \ST_PEYOTE,
+        \ST_BRAWL_CHOOSE,
     ];
 
     /** The ways to target a card, each a branch of {@see waysToPlay()}. */
@@ -142,6 +144,7 @@ final class RandomPlayer extends Bot
             \ST_HARD_LIQUOR => self::send($this->pick(['actHardLiquorGainHP', 'actDeclineHardLiquor'], 'a button')),
             \ST_RANCH => $this->ranch($offered['cards']),
             \ST_PEYOTE => self::send('actPeyoteGuess', ['isRed' => $this->chance(0.5)]),
+            \ST_BRAWL_CHOOSE => $this->brawl($args),
             default => throw new \LogicException("The bot has no move for state {$stateId}"),
         };
     }
@@ -311,6 +314,16 @@ final class RandomPlayer extends Bot
         $amount = $this->chance(0.8) ? $enough : $this->random->getInt(1, $enough);
 
         return self::send('actReact', ['cards' => $this->someIds($beers, $amount)]);
+    }
+
+    private function brawl(array $args): array
+    {
+        $ways = array_map(fn(array $card) => ['optionType' => \LOCATION_INPLAY, 'optionArg' => $card['id']], $args['cards']);
+        if ($args['handCount'] > 0) {
+            $ways[] = ['optionType' => 'player'];
+        }
+
+        return self::send('actBrawl', $this->pick($ways, 'a card to have discarded'));
     }
 
     private function ranch(array $cards): array

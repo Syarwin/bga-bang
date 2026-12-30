@@ -278,10 +278,8 @@ trait PlaysTheGame
     // ── Actions: one request each, with the parameters the client sends ──────
 
     /**
-     * @param ?int $target       seat of the player clicked
-     * @param ?int $targetCard   id of the card in play clicked, instead of a player
-     * @param ?int $secondCard   id of the second BANG! (Sniper)
-     * @param ?int $another      id of the card discarded together with it ("discard another card" symbol)
+     * `$target` is the seat of the player clicked, `$targetCard` the card in play clicked instead of one, `$secondCard` the
+     * Sniper's second BANG!, `$another` the card discarded together with it ("discard another card" symbol).
      */
     protected function play(int $seat, int $id, ?int $target = null, ?int $targetCard = null, ?int $secondCard = null, ?int $another = null): void
     {

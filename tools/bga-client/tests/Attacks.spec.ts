@@ -144,3 +144,30 @@ test('Panic! brings an unseen card from a hand into the thief\'s hand only', asy
         await expect(lives(tab, sheriff)).toHaveAttribute('data-hand', '1');
     }
 });
+
+test('Brawl: whoever plays it chooses for each player, a card in play or their hand', async ({ table }) => {
+    const cards = await table.arrange({
+        options: { 116: 1 },
+        hands: { 1: ['CARD_BRAWL', 'CARD_JAIL', 'CARD_MISSED'], 2: ['CARD_BEER'], 3: ['CARD_SALOON'], 4: [] },
+        inPlay: { 2: ['CARD_BARREL', 'CARD_SCOPE'], 3: ['CARD_MUSTANG'] },
+    });
+    const [sheriff, second, third] = await table.seats();
+    const [brawl, jail] = cards.hands[1];
+    const [barrel, scope] = cards.inPlay[2];
+
+    await sheriff.click(sheriff.game.locator(card(brawl)));
+    await sheriff.click(sheriff.game.locator(card(jail)));
+    await expect(sheriff.title()).toContainText('to discard');
+    await expect(second.button('Card from hand')).toHaveCount(0);
+    await sheriff.click(sheriff.game.locator(card(scope)));
+    await sheriff.click('Card from hand');
+
+    await expect(sheriff.button('End of turn')).toBeVisible();
+    for (const tab of table.tabs) {
+        await expect(tab.game.locator(`#player-inplay-${second.playerId} ${card(barrel)}`)).toBeVisible();
+        await expect(tab.game.locator(`#player-inplay-${second.playerId} .bang-card`)).toHaveCount(1);
+        await expect(tab.game.locator(`#player-inplay-${third.playerId} .bang-card`)).toHaveCount(1);
+        await expect(lives(tab, second)).toHaveAttribute('data-hand', '1');
+        await expect(lives(tab, third)).toHaveAttribute('data-hand', '0');
+    }
+});

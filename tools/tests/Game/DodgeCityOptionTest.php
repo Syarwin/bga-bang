@@ -49,6 +49,7 @@ final class DodgeCityOptionTest extends TestCase
         CARD_RAG_TIME => ['9H'],
         CARD_CONESTOGA => ['9D'],
         CARD_CAN_CAN => ['JC'],
+        CARD_BRAWL => ['JS'],
     ];
 
     public function testDodgeCityAddsItsCards(): void
@@ -67,14 +68,10 @@ final class DodgeCityOptionTest extends TestCase
         }
         sort($added);
         $this->assertCount(80, $base);
-        $this->assertCount(119, $added);
+        $this->assertCount(120, $added);
         $this->assertSame($added, $this->cardsOfTheTable());
     }
 
-    /**
-     * @param array<int, int> $options
-     * @param list<int>       $expansions
-     */
     #[DataProvider('eventOptions')]
     public function testDodgeCityGoesWithAnyEvents(array $options, array $expansions, int $events): void
     {
@@ -104,7 +101,6 @@ final class DodgeCityOptionTest extends TestCase
         $this->assertSame([...$inTheDeck, DODGE_CITY], $this->expansions());
     }
 
-    /** @param array<int, int> $options */
     #[DataProvider('withoutDodgeCity')]
     public function testWithoutItNothingChanges(array $options): void
     {

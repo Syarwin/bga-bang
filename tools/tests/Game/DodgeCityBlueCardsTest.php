@@ -79,9 +79,6 @@ final class DodgeCityBlueCardsTest extends TestCase
         $this->assertNotOffered(1, $second);
     }
 
-    /**
-     * @param list<int> $out seats of players who are out
-     */
     #[DataProvider('tablesWithSomebodyWithoutADynamite')]
     public function testDynamitePassesOverWhoHasOne(int $players, array $out, int $other, int $receiver): void
     {

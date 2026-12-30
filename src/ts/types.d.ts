@@ -184,6 +184,16 @@ interface BangDiscardBlueCardArgs {
     _private?: { cards: BangCard[] };
 }
 
+/** Whose card is to be chosen, and what they have */
+interface BangBrawlChooseArgs {
+    player_id: number;
+    /** Coloured HTML once it has been shown in the title */
+    player_name: string;
+    /** In play */
+    cards: BangCard[];
+    handCount: number;
+}
+
 interface BangBloodBrothersArgs {
     _private?: { players: number[] };
 }
