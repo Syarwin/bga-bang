@@ -46,7 +46,7 @@ class PlayCard extends GameState
   public function onEnteringState(): void
   {
     $player = Players::getActive();
-    if ($player->getHand()->count() == 0) {
+    if ($player->countHand() === 0 && $player->getHandOptions()['cards'] === []) {
       Notifications::tell(clienttranslate('${player_name} does not have any cards in hand and thus ends their turn'), [
         'player_name' => $player->getName(),
       ]);

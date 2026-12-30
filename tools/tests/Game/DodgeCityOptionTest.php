@@ -33,6 +33,8 @@ final class DodgeCityOptionTest extends TestCase
         CARD_SOMBRERO => ['7C'],
         CARD_TEN_GALLON_HAT => ['JD'],
         CARD_IRON_PLATE => ['AD', 'QS'],
+        CARD_CANTEEN => ['7H'],
+        CARD_PONY_EXPRESS => ['QD'],
     ];
 
     public function testDodgeCityAddsItsCards(): void
@@ -51,7 +53,7 @@ final class DodgeCityOptionTest extends TestCase
         }
         sort($added);
         $this->assertCount(80, $base);
-        $this->assertCount(102, $added);
+        $this->assertCount(104, $added);
         $this->assertSame($added, $this->cardsOfTheTable());
     }
 

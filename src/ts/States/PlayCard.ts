@@ -29,6 +29,7 @@ export class PlayCard extends State<BangPlayCardArgs> {
 
         const character = this.args._private?.character;
         if (character != null && !this.card) this.context.abilities.button(character, () => this.restart());
+        if (!this.card) this.useButtons(this.args._private?.cards ?? [], (card) => this.onCard(card));
         this.context.actions.button('buttonEndTurn', _('End of turn'), () => this.context.actions.perform('actEndTurn'));
     }
 
@@ -63,7 +64,7 @@ export class PlayCard extends State<BangPlayCardArgs> {
         // A card is already chosen, so this click can only pick the second card to play with it
         if (this.card && !this.card.options.with_another_card?.cards.some(({ id }) => id === card.id)) return;
 
-        all('#hand .bang-card').forEach((element) => {
+        all('#hand .bang-card, .player-inplay .bang-card').forEach((element) => {
             element.classList.remove('selectable', 'mustplay');
             element.classList.add('unselectable');
         });

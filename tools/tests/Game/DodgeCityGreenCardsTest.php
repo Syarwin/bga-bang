@@ -9,7 +9,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Green cards are put in front of their player and used from the next turn on (DC p.2): Sombrero, Ten Gallon Hat and
- * Iron Plate, each a Missed! (DC p.3). Seat 1 is the Sheriff.
+ * Iron Plate, each a Missed! (DC p.3), Canteen and Pony Express in their owner's turn. Seat 1 is the Sheriff.
  */
 final class DodgeCityGreenCardsTest extends TestCase
 {
@@ -252,6 +252,195 @@ final class DodgeCityGreenCardsTest extends TestCase
         $this->assertSame([$beer], $this->hand(2));
     }
 
+    // ── In their owner's turn ────────────────────────────────────────────────
+
+    public function testCanteenGivesALifePoint(): void
+    {
+        $this->table();
+        [$canteen] = $this->inPlay(1, CARD_CANTEEN);
+        $this->hp(1, 3);
+
+        $this->play(1, $canteen);
+
+        $this->assertHp(1, 4);
+        $this->assertSame([], $this->cardsInPlay(1));
+        $this->assertContains($canteen, $this->discardPile());
+        $this->assertLog('uses Canteen');
+        $played = array_values(array_filter($this->sent, fn(array $n) => $n['type'] === 'cardPlayed'))[0]['args'];
+        $this->assertSame(LOCATION_DISCARD, $played['target']);
+        $this->assertArrayNotHasKey('isWaiting', $played);
+        $this->assertState('playCard', seat: 1);
+    }
+
+    public function testPonyExpressDrawsThreeCards(): void
+    {
+        $this->table();
+        [$ponyExpress] = $this->inPlay(1, CARD_PONY_EXPRESS);
+        $held = $this->hand(1);
+        $next = $this->stackDeck([CARD_BANG, CARD_BEER, CARD_JAIL]);
+
+        $this->play(1, $ponyExpress);
+
+        $this->assertEqualsCanonicalizing([...$held, ...$next], $this->hand(1));
+        $this->assertContains($ponyExpress, $this->discardPile());
+        $this->assertState('playCard', seat: 1);
+    }
+
+    #[DataProvider('greenForTheOwnTurn')]
+    public function testAGreenCardIsNotUsedInTheTurnItWasPlayed(int $card): void
+    {
+        $this->table();
+        [$id] = $this->give(1, $card);
+        $this->play(1, $id);
+
+        $this->assertNotOffered(1, $id);
+        $this->assertRefused(fn() => $this->play(1, $id));
+        foreach (range(1, 4) as $seat) {
+            $this->give($seat, CARD_MISSED);
+            $this->endTurn($seat);
+        }
+
+        $this->assertState('playCard', seat: 1);
+        $this->play(1, $id);
+        $this->assertContains($id, $this->discardPile());
+    }
+
+    public static function greenForTheOwnTurn(): array
+    {
+        return ['Canteen' => [CARD_CANTEEN], 'Pony Express' => [CARD_PONY_EXPRESS]];
+    }
+
+    public function testAnothersCanteenIsRefused(): void
+    {
+        $this->table();
+        [$canteen] = $this->inPlay(2, CARD_CANTEEN);
+
+        $this->assertRefused(fn() => $this->play(1, $canteen));
+    }
+
+    public function testAGreenMissedIsNotUsedInItsOwnersTurn(): void
+    {
+        $this->table();
+        [$sombrero] = $this->inPlay(1, CARD_SOMBRERO);
+
+        $this->assertNotOffered(1, $sombrero);
+        $this->assertRefused(fn() => $this->play(1, $sombrero));
+    }
+
+    public function testCanteenAtFullLifeAsksFirstAndIsLost(): void
+    {
+        $this->table();
+        [$canteen] = $this->inPlay(1, CARD_CANTEEN);
+        $this->assertArrayHasKey('confirmationMsg', $this->options(1)[$canteen]);
+
+        $this->play(1, $canteen);
+
+        $this->assertHp(1, 5);
+        $this->assertContains($canteen, $this->discardPile());
+        $this->assertLog('Canteen had no effect');
+    }
+
+    /** DC FAQ Q08 */
+    public function testCanteenWorksWithTwoPlayersLeft(): void
+    {
+        $this->table();
+        [$canteen] = $this->inPlay(1, CARD_CANTEEN);
+        $this->hp(1, 3);
+        $this->eliminate(3);
+        $this->eliminate(4);
+
+        $this->play(1, $canteen);
+
+        $this->assertHp(1, 4);
+    }
+
+    /** DC p.3, FAQ Q01 */
+    public function testCanteenDoesNotSaveTheDying(): void
+    {
+        $this->table();
+        [$canteen] = $this->inPlay(2, CARD_CANTEEN);
+        [$beer] = $this->give(2, CARD_BEER);
+        $this->hp(2, 1);
+        $this->shoot();
+        $this->assertRefused(fn() => $this->react(2, $canteen));
+        $this->pass(2);
+
+        $this->assertState('reactBeer', seat: 2);
+        $this->assertRefused(fn() => $this->react(2, $canteen));
+        $this->react(2, $beer);
+
+        $this->assertHp(2, 1);
+        $this->assertSame([$canteen], $this->cardsInPlay(2));
+    }
+
+    // ── When a turn ends by itself ───────────────────────────────────────────
+
+    public function testATurnGoesOnWithAnEmptyHandWhileAGreenCardCanBeUsed(): void
+    {
+        $this->table();
+        [$canteen] = $this->inPlay(1, CARD_CANTEEN);
+        $this->hp(1, 2);
+
+        $this->playTheLastCard();
+        $this->assertState('playCard', seat: 1);
+        $this->assertSame([], $this->hand(1));
+        $this->play(1, $canteen);
+
+        $this->assertHp(1, 4);
+        $this->assertLog('does not have any cards in hand');
+        $this->assertState('playCard', seat: 2);
+    }
+
+    public function testATurnCanBeEndedWithAnEmptyHandAndAGreenCardLeft(): void
+    {
+        $this->table();
+        [$canteen] = $this->inPlay(1, CARD_CANTEEN);
+        $this->playTheLastCard();
+
+        $this->endTurn(1);
+
+        $this->assertSame([$canteen], $this->cardsInPlay(1));
+        $this->assertState('playCard', seat: 2);
+    }
+
+    public function testPonyExpressRefillsAnEmptyHand(): void
+    {
+        $this->table();
+        [$ponyExpress] = $this->inPlay(1, CARD_PONY_EXPRESS);
+        $this->playTheLastCard();
+
+        $this->play(1, $ponyExpress);
+
+        $this->assertCount(3, $this->hand(1));
+        $this->assertState('playCard', seat: 1);
+    }
+
+    #[DataProvider('greenThatCannotBeUsedNow')]
+    public function testATurnEndsWithAnEmptyHandWhenNoGreenCardCanBeUsed(int $card, bool $isPlayedNow, ?int $event = null): void
+    {
+        $this->table($event);
+        if ($isPlayedNow) {
+            [$id] = $this->give(1, $card);
+            $this->play(1, $id);
+        } else {
+            [$id] = $this->inPlay(1, $card);
+        }
+
+        $this->playTheLastCard();
+
+        $this->assertSame([$id], $this->cardsInPlay(1));
+        $this->assertState('playCard', seat: 2);
+    }
+
+    public static function greenThatCannotBeUsedNow(): array
+    {
+        return [
+            'a Sombrero' => [CARD_SOMBRERO, false],
+            'a Canteen played this turn' => [CARD_CANTEEN, true],
+            'a Canteen under Lasso' => [CARD_CANTEEN, false, CARD_LASSO],
+        ];
+    }
+
     // ── Other cards and events ───────────────────────────────────────────────
 
     public function testCatBalouDiscardsAGreenCard(): void
@@ -312,6 +501,14 @@ final class DodgeCityGreenCardsTest extends TestCase
         if ($event !== null && $event !== CARD_DALTONS) {
             $this->event($event);
         }
+    }
+
+    /** Seat 1 drinks a Beer, the only card in their hand. */
+    private function playTheLastCard(): void
+    {
+        $this->emptyHand(1);
+        [$beer] = $this->give(1, CARD_BEER);
+        $this->play(1, $beer);
     }
 
     /** Seat 1 plays a BANG! at seat 2. */

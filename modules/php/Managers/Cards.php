@@ -85,6 +85,8 @@ class Cards extends \Bga\Games\Bang\Helpers\Pieces
     CARD_SOMBRERO => 'Sombrero',
     CARD_IRON_PLATE => 'IronPlate',
     CARD_TEN_GALLON_HAT => 'TenGallonHat',
+    CARD_CANTEEN => 'Canteen',
+    CARD_PONY_EXPRESS => 'PonyExpress',
   ];
 
   /*

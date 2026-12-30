@@ -1,7 +1,4 @@
-import { CARD_BARREL } from '../constants.js';
-import { byId } from '../dom.js';
 import type { SelectableCard } from '../selection.js';
-import { unreleased } from '../unreleased.js';
 import { State } from './State.js';
 
 type ReactionCard = BangReactionCard & SelectableCard;
@@ -38,21 +35,8 @@ export class React extends State<BangReactArgs> {
             abilities.button(_private.character, () => this.restart());
         }
 
-        // Cards in play have their own buttons, not offered once cards are being picked
-        if (nothingSelected) {
-            _private?.cards.forEach((card) => {
-                const element = byId(`bang-card-${card.id}`);
-                if (element && element.parentElement!.id !== 'hand-cards') {
-                    const type = Number(element.dataset['type']);
-                    actions.button(`buttonUse${card.id}`, this.useLabel(type), () => this.onCard({ ...card, uid: String(card.id) }));
-                }
-            });
-        }
-    }
-
-    private useLabel(cardType: number): string {
-        if (cardType === CARD_BARREL) return _('Use barrel');
-        return unreleased('Use ${card_name}').replace('${card_name}', this.context.model.cardName(cardType));
+        // Not offered once cards are being picked
+        if (nothingSelected) this.useButtons(_private?.cards ?? [], (card) => this.onCard(card));
     }
 
     private onCard(card: ReactionCard): void {

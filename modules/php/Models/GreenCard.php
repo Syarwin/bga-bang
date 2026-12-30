@@ -12,6 +12,8 @@ use Bga\Games\Bang\Rules\GreenCards;
  */
 class GreenCard extends AbstractCard
 {
+  use CardEffectTrait;
+
   public function getColor()
   {
     return GREEN;
@@ -32,5 +34,16 @@ class GreenCard extends AbstractCard
   {
     Cards::equip($this->id, $player->getId());
     GreenCards::markPlayed($this->id);
+  }
+
+  /** The options of the card once it is in play and ready, null if it can't be used in its owner's turn */
+  public function getUseOptions(Player $player): ?array
+  {
+    return $this->getEffectOptions($player);
+  }
+
+  public function use(Player $player, array $args): void
+  {
+    $this->playEffect($player, $args);
   }
 }

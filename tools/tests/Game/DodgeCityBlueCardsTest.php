@@ -119,7 +119,7 @@ final class DodgeCityBlueCardsTest extends TestCase
         [$first] = $this->inPlay(1, CARD_DYNAMITE);
         [$second] = $this->inPlay(2, CARD_DYNAMITE);
         $this->give(2, CARD_MISSED);
-        $this->stackDeck(['2C', CARD_BEER, CARD_BEER, '3C', CARD_BEER, CARD_BEER, '2S']);
+        $this->stackDeck(['2C', CARD_BEER, CARD_BEER, '3C', CARD_BEER, CARD_BEER, '9S']);
 
         $this->endTurn(1);
         $this->assertLog('Dynamite stays in front of');
@@ -138,7 +138,7 @@ final class DodgeCityBlueCardsTest extends TestCase
     {
         $this->table();
         $dynamites = [...$this->inPlay(2, CARD_DYNAMITE), ...$this->inPlay(3, CARD_DYNAMITE)];
-        $drawn = $this->stackDeck(['2S', CARD_BEER, CARD_BEER, '3S']);
+        $drawn = $this->stackDeck(['9S', CARD_BEER, CARD_BEER, '9S']);
 
         $this->endTurn(1);
         $this->assertHp(2, 1);

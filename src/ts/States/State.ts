@@ -1,3 +1,8 @@
+import { CARD_BARREL } from '../constants.js';
+import { byId } from '../dom.js';
+import type { SelectableCard } from '../selection.js';
+import { unreleased } from '../unreleased.js';
+
 /** A state with buttons and selections that can be drawn again while it lasts */
 export abstract class State<A> implements StateClass<A> {
     /** Also filled in by the framework */
@@ -27,6 +32,22 @@ export abstract class State<A> implements StateClass<A> {
     protected enter(): void {}
 
     protected buttons(): void {}
+
+    /** Cards in play have their own buttons */
+    protected useButtons<T extends SelectableCard>(cards: T[], onClick: (card: T) => void): void {
+        cards.forEach((card) => {
+            const element = byId(`bang-card-${card.id}`);
+            if (element && element.parentElement!.id !== 'hand-cards') {
+                const label = this.useLabel(Number(element.dataset['type']));
+                this.context.actions.button(`buttonUse${card.id}`, label, () => onClick({ ...card, uid: String(card.id) }));
+            }
+        });
+    }
+
+    private useLabel(cardType: number): string {
+        if (cardType === CARD_BARREL) return _('Use barrel');
+        return unreleased('Use ${card_name}').replace('${card_name}', this.context.model.cardName(cardType));
+    }
 
     protected reset(): void {
         this.context.selection.clear();

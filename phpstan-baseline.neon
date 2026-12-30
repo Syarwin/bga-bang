@@ -283,18 +283,6 @@ parameters:
 			path: modules/php/Models/AbstractEventCard.php
 
 		-
-			message: '#^Method Bga\\Games\\Bang\\Models\\BrownCard\:\:play\(\) with return type void returns null but should not return anything\.$#'
-			identifier: return.void
-			count: 1
-			path: modules/php/Models/BrownCard.php
-
-		-
-			message: '#^Right side of \|\| is always false\.$#'
-			identifier: booleanOr.rightAlwaysFalse
-			count: 1
-			path: modules/php/Models/BrownCard.php
-
-		-
 			message: '#^PHPDoc tag @param references unknown parameter\: \$lastCard$#'
 			identifier: parameter.notFound
 			count: 1

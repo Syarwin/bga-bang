@@ -748,14 +748,31 @@ class Player extends \Bga\Games\Bang\Helpers\DB_Manager
   }
 
   /**
-   * getHandOptions: give the list of playable cards in hand, along with their options
+   * getHandOptions: give the list of playable cards in hand and of green cards to use, along with their options
    */
   public function getHandOptions()
   {
     return [
-      'cards' => $this->addOptionsTo($this->getHand()),
+      'cards' => array_merge($this->addOptionsTo($this->getHand()), $this->getGreenCardsWithOptions()),
       'character' => null,
     ];
+  }
+
+  private function getGreenCardsWithOptions(): array
+  {
+    return $this->getUsableGreenCards()
+      ->map(function ($card) {
+        return [
+          'id' => $card->getId(),
+          'options' => $card->getUseOptions($this),
+          'type' => $card->getType(),
+          'mustPlay' => false,
+        ];
+      })
+      ->filter(function ($card) {
+        return !is_null($card['options']);
+      })
+      ->toArray();
   }
 
   /**
@@ -799,8 +816,13 @@ class Player extends \Bga\Games\Bang\Helpers\DB_Manager
    */
   public function playCard($card, $args)
   {
-    Notifications::cardPlayed($this, $card, $args);
-    $card->play($this, $args);
+    if ($card instanceof GreenCard && in_array($card->getId(), $this->getCardsInPlay()->getIds())) {
+      Notifications::greenCardUsed($this, $card);
+      $card->use($this, $args);
+    } else {
+      Notifications::cardPlayed($this, $card, $args);
+      $card->play($this, $args);
+    }
     Notifications::updateDistances();
     $this->onChangeHand();
   }
