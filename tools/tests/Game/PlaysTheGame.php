@@ -216,7 +216,7 @@ trait PlaysTheGame
     private function swapEventIn(int $type): AbstractEventCard
     {
         $wanted = EventCards::getCardByType($type);
-        $isPossible = count(GameOptions::getExpansions()) === 2 && (!$wanted->isResurrectionEffect() || GameOptions::isResurrection());
+        $isPossible = count(GameOptions::getEventExpansions()) === 2 && (!$wanted->isResurrectionEffect() || GameOptions::isResurrection());
         $other = $isPossible
             ? EventCards::getInLocation(LOCATION_EVENTS_DECK)->filter(fn($card) => (bool) $card->isLastCard() === (bool) $wanted->isLastCard())->first()
             : null;

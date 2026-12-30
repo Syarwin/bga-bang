@@ -13,7 +13,7 @@ class Remington extends \Bga\Games\Bang\Models\WeaponCard
     $this->copies = [
       BASE_GAME => ['KC'],
       HIGH_NOON => [],
-      DODGE_CITY => [],
+      DODGE_CITY => ['6D'],
     ];
     $this->effect = [
       'type' => OTHER,

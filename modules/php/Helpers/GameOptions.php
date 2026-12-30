@@ -12,7 +12,22 @@ class GameOptions
     return (int) Game::get()->getGameStateValue('optionCharacters') === CHARACTERS_CHOOSE;
   }
 
-  public static function getExpansions()
+  public static function getExpansions(): array
+  {
+    return array_merge(self::getEventExpansions(), self::isDodgeCity() ? [DODGE_CITY] : []);
+  }
+
+  private static function isDodgeCity(): bool
+  {
+    if (DODGE_CITY_ON_STUDIO && Game::getBgaEnvironment() === 'studio') {
+      return true;
+    }
+
+    // Tables created before the option have no value for it
+    return (int) Game::get()->getGameStateValue('optionDodgeCity', 0) === 1;
+  }
+
+  public static function getEventExpansions(): array
   {
     switch ((int) Game::get()->getGameStateValue('optionExpansions')) {
       case OPTION_HIGH_NOON_ONLY:
@@ -68,6 +83,6 @@ class GameOptions
    */
   public static function isEvents()
   {
-    return count(array_intersect([HIGH_NOON, FISTFUL_OF_CARDS], self::getExpansions())) > 0;
+    return count(self::getEventExpansions()) > 0;
   }
 }

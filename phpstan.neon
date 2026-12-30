@@ -10,6 +10,8 @@ parameters:
         - _ide_helper.php
     bootstrapFiles:
         - modules/php/constants.inc.php
+    dynamicConstantNames:
+        - DODGE_CITY_ON_STUDIO
 
 services:
     -

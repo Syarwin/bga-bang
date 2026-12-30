@@ -16,7 +16,7 @@ class Barrel extends \Bga\Games\Bang\Models\BlueCard
     $this->copies = [
       BASE_GAME => ['QS', 'KS'],
       HIGH_NOON => [],
-      DODGE_CITY => [],
+      DODGE_CITY => ['AC'],
     ];
     $this->effect = ['type' => DEFENSIVE];
   }
