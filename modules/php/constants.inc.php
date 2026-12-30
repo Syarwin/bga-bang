@@ -122,6 +122,7 @@ define('FISTFUL_OF_CARDS', 3);
  */
 define('BROWN', 0);
 define('BLUE', 1);
+define('GREEN', 2);
 
 define('CARD_SCHOFIELD', 0);
 define('CARD_VOLCANIC', 1);

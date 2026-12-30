@@ -20,6 +20,7 @@ export function cardView(
         value: card.value ?? '',
         flipped: card.flipped ?? false,
         enforceTooltip: card.enforceTooltip ?? false,
+        isWaiting: false,
         extraClass: '',
         colorOverride,
     };
@@ -36,6 +37,7 @@ export function backCard(): BangCardView {
         value: 0,
         flipped: true,
         enforceTooltip: false,
+        isWaiting: false,
         extraClass: '',
         colorOverride: '',
     };

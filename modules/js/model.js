@@ -23,6 +23,10 @@ export class Model {
     players() {
         return Object.values(this.gamedatas.players);
     }
+    cardName(type) {
+        const printed = Object.values(this.gamedatas.cards).find((card) => card.type === type);
+        return printed ? _(printed.name) : '';
+    }
     view(card) {
         return cardView(this.types, card, this.gamedatas.eventActive?.colorOverride || '');
     }

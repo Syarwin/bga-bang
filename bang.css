@@ -1550,8 +1550,10 @@ div.bang-card[data-type=empty] {
 div.bang-card[data-type=empty] div {
   display: none;
 }
-div.bang-card.unselectable {
+div.bang-card.unselectable, div.bang-card.waiting:not(.selectable) {
   opacity: 0.5;
+}
+div.bang-card.unselectable {
   cursor: not-allowed;
 }
 div.bang-card.selectable {

@@ -12,6 +12,7 @@ use Bga\Games\Bang\Core\Notifications;
 use Bga\Games\Bang\Core\Stack;
 use Bga\Games\Bang\Managers\Rules;
 use Bga\Games\Bang\Rules\EndOfGame;
+use Bga\Games\Bang\Rules\GreenCards;
 use Bga\Games\Bang\Rules\MustPlayCard;
 use Bga\Games\Bang\Game;
 
@@ -172,6 +173,19 @@ class Player extends \Bga\Games\Bang\Helpers\DB_Manager
   {
     return $this->getCardsInPlay()->filter(function ($card) {
       return $card->getColor() === BLUE;
+    });
+  }
+
+  /**
+   * @return Collection
+   */
+  public function getUsableGreenCards()
+  {
+    if (Rules::isIgnoreCardsInPlay()) {
+      return new Collection();
+    }
+    return $this->getCardsInPlay()->filter(function ($card) {
+      return $card->getColor() === GREEN && GreenCards::isReady($card->getId());
     });
   }
 
@@ -645,10 +659,14 @@ class Player extends \Bga\Games\Bang\Helpers\DB_Manager
   {
     $missedNeeded = Stack::top()['missedNeeded'] ?? 1;
 
-    // Defensive cards in hand
+    // Defensive cards in hand, then green ones in play
     $res = $this->getHand()
       ->filter(function ($card) {
-        return $card->getColor() == BROWN && $card->getEffectType() == DEFENSIVE;
+        return $card->getColor() == BROWN;
+      })
+      ->merge($this->getUsableGreenCards())
+      ->filter(function ($card) {
+        return $card->getEffectType() == DEFENSIVE;
       })
       ->map(function ($card) use ($missedNeeded) {
         return [
@@ -659,7 +677,7 @@ class Player extends \Bga\Games\Bang\Helpers\DB_Manager
       })
       ->toArray();
 
-    // Defensive cards in play
+    // Barrel
     $card = $this->getCardsInPlay()->reduce(function ($barrel, $card) {
       return $card->getType() === CARD_BARREL && !$card->wasPlayed() && !Rules::isIgnoreCardsInPlay() ? $card : $barrel;
     }, null);

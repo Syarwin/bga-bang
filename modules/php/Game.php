@@ -29,6 +29,7 @@ use Bga\Games\Bang\Managers\Cards;
 use Bga\Games\Bang\Managers\EventCards;
 use Bga\Games\Bang\Managers\Rules;
 use Bga\Games\Bang\Models\AbstractCard;
+use Bga\Games\Bang\Rules\GreenCards;
 
 require_once __DIR__ . '/constants.inc.php';
 
@@ -77,6 +78,7 @@ class Game extends Table
 
     // Initialize round counter
     Globals::setRoundNumber(0);
+    Globals::setGreenPlayedThisTurn([]);
     $this->gamestate->changeActivePlayer($sheriff);
     return ST_PRE_CHOOSE_CHARACTER;
   }
@@ -100,6 +102,10 @@ class Game extends Table
       ]);
       $cards = array_merge($cards, EventCards::getUiData());
     }
+    $expansions = GameOptions::getExpansions();
+    if (in_array(DODGE_CITY, $expansions)) {
+      $result['greenNotReady'] = GreenCards::getNotReadyInPlay();
+    }
     return array_merge($result,[
       'players' => Players::getUiData($pId),
       'deckCount' => Cards::getDeckCount(),
@@ -108,7 +114,7 @@ class Game extends Table
       'cards' => $cards,
       'distances' => Players::getDistances(),
       'roundNumber' => Globals::getRoundNumber(),
-      'expansions' => GameOptions::getExpansions(),
+      'expansions' => $expansions,
     ]);
   }
 

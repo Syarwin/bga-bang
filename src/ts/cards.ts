@@ -10,6 +10,9 @@ import { tplCard, tplEventCard, tplEventsRow, tplNoEvents, tplTable } from './tp
 
 /** Cards on the board, the deck, the discard pile and the events */
 export class Cards {
+    /** Green cards in play that can't be used yet, by card id */
+    private readonly waiting = new Map<number, BangCardView>();
+
     constructor(
         private readonly bga: BangBga,
         private readonly model: Model,
@@ -40,6 +43,11 @@ export class Cards {
         const view = this.model.view(card);
         view.uid = view.id + suffix;
         destroy(`bang-card-${view.uid}`);
+        if (container.startsWith('player-inplay-') && this.model.gamedatas.greenNotReady?.includes(card.id)) {
+            view.isWaiting = true;
+            view.extraClass = 'waiting';
+            this.waiting.set(card.id, view);
+        }
 
         const element = place(tplCard(view), container);
         if (!view.flipped || view.enforceTooltip) this.tooltips.card(element.id, view);
@@ -116,6 +124,7 @@ export class Cards {
 
     async notif_cardPlayed(args: BangNotifArgs['cardPlayed']): Promise<void> {
         const { player_id: playerId, target, card } = args;
+        if (args.isWaiting) (this.model.gamedatas.greenNotReady ??= []).push(card.id);
         let targetPlayer = args.player_id2;
         let duration = 1000;
         if (!targetPlayer && target === 'inPlay') {
@@ -144,6 +153,18 @@ export class Cards {
         }
 
         await this.wait(100 + duration);
+    }
+
+    async notif_greenCardsReady(): Promise<void> {
+        this.model.gamedatas.greenNotReady = [];
+        this.waiting.forEach((view) => {
+            const element = byId(`bang-card-${view.uid}`);
+            // It may have left the table since
+            if (!element?.classList.contains('waiting')) return;
+            element.classList.remove('waiting');
+            this.tooltips.card(element.id, { ...view, isWaiting: false });
+        });
+        this.waiting.clear();
     }
 
     async notif_cardsGained(args: BangNotifArgs['cardsGained']): Promise<void> {

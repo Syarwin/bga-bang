@@ -82,6 +82,9 @@ class Cards extends \Bga\Games\Bang\Helpers\Pieces
     CARD_MUSTANG => 'Mustang',
     CARD_BINOCULAR => 'Binocular',
     CARD_HIDEOUT => 'Hideout',
+    CARD_SOMBRERO => 'Sombrero',
+    CARD_IRON_PLATE => 'IronPlate',
+    CARD_TEN_GALLON_HAT => 'TenGallonHat',
   ];
 
   /*

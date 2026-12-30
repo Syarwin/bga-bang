@@ -10,6 +10,7 @@ export class Cards {
         this.tooltips = tooltips;
         this.hand = hand;
         this.dialogs = dialogs;
+        this.waiting = new Map();
     }
     createTable() {
         const { gamedatas } = this.model;
@@ -33,6 +34,11 @@ export class Cards {
         const view = this.model.view(card);
         view.uid = view.id + suffix;
         destroy(`bang-card-${view.uid}`);
+        if (container.startsWith('player-inplay-') && this.model.gamedatas.greenNotReady?.includes(card.id)) {
+            view.isWaiting = true;
+            view.extraClass = 'waiting';
+            this.waiting.set(card.id, view);
+        }
         const element = place(tplCard(view), container);
         if (!view.flipped || view.enforceTooltip)
             this.tooltips.card(element.id, view);
@@ -94,7 +100,10 @@ export class Cards {
         await this.bga.gameui.wait(animDur(ms));
     }
     async notif_cardPlayed(args) {
+        var _a;
         const { player_id: playerId, target, card } = args;
+        if (args.isWaiting)
+            ((_a = this.model.gamedatas).greenNotReady ?? (_a.greenNotReady = [])).push(card.id);
         let targetPlayer = args.player_id2;
         let duration = 1000;
         if (!targetPlayer && target === 'inPlay') {
@@ -122,6 +131,17 @@ export class Cards {
             this.slideToDiscard(card, sourceId, duration);
         }
         await this.wait(100 + duration);
+    }
+    async notif_greenCardsReady() {
+        this.model.gamedatas.greenNotReady = [];
+        this.waiting.forEach((view) => {
+            const element = byId(`bang-card-${view.uid}`);
+            if (!element?.classList.contains('waiting'))
+                return;
+            element.classList.remove('waiting');
+            this.tooltips.card(element.id, { ...view, isWaiting: false });
+        });
+        this.waiting.clear();
     }
     async notif_cardsGained(args) {
         if (args.ignore?.includes(this.model.playerId))

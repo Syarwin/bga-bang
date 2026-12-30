@@ -76,6 +76,8 @@ interface BangGamedatas extends Gamedatas<BangPlayer> {
     roundNumber: number;
     /** HIGH_NOON, DODGE_CITY, FISTFUL_OF_CARDS */
     expansions: number[];
+    /** Green cards put in play this turn, which can't be used yet. Only with Dodge City */
+    greenNotReady?: number[];
     /** The next four only with an event expansion */
     eventsDeckCount?: number;
     eventActive?: BangEventCard | null;
@@ -208,7 +210,11 @@ interface BangNotifArgs {
         target: 'inPlay' | 'discard';
         player_id2?: number;
         target_card?: BangCard;
+        /** A green card put in play, which can't be used this turn */
+        isWaiting?: boolean;
     };
+    /** A turn begins: every green card in play can be used */
+    greenCardsReady: Record<string, never>;
     cardsGained: BangPlayerNotifArgs & {
         /** One card, or cards. Neither for those who may not see them */
         card?: BangCard;
@@ -286,6 +292,8 @@ interface BangCardView {
     value: string | number;
     flipped: boolean;
     enforceTooltip: boolean;
+    /** A green card that can't be used yet */
+    isWaiting: boolean;
     extraClass: string;
     colorOverride: string;
 }

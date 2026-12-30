@@ -41,7 +41,8 @@ class SuzyLafayette extends \Bga\Games\Bang\Models\Player
   public function getDefensiveOptions()
   {
     $options = parent::getDefensiveOptions();
-    if ($this->getHand()->count() == 1 && isset($options['cards'][0]['amount'])) {
+    $hand = $this->getHand()->getIds();
+    if (count($hand) == 1 && in_array($options['cards'][0]['id'] ?? null, $hand)) {
       $options['cards'][0]['amount'] = 1;
     }
 

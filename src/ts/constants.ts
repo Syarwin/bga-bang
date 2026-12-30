@@ -14,6 +14,7 @@ export const TARGET_ALL_CARDS = 3;
 export const CARD_PANIC = 11;
 export const CARD_CAT_BALOU = 12;
 export const CARD_JAIL = 17;
+export const CARD_BARREL = 19;
 
 export const SID_KETCHUM = 9;
 export const JOURDONNAIS = 13;

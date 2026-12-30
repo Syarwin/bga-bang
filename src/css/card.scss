@@ -54,8 +54,11 @@ div.bang-card {
     }
   }
 
-  &.unselectable {
+  &.unselectable, &.waiting:not(.selectable) {
     opacity:0.5;
+  }
+
+  &.unselectable {
     cursor:not-allowed;
   }
 

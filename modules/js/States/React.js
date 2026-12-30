@@ -1,4 +1,6 @@
+import { CARD_BARREL } from '../constants.js';
 import { byId } from '../dom.js';
+import { unreleased } from '../unreleased.js';
 import { State } from './State.js';
 export class React extends State {
     enter() {
@@ -30,10 +32,16 @@ export class React extends State {
             _private?.cards.forEach((card) => {
                 const element = byId(`bang-card-${card.id}`);
                 if (element && element.parentElement.id !== 'hand-cards') {
-                    actions.button('buttonUseBarrel', _('Use barrel'), () => this.onCard({ ...card, uid: String(card.id) }));
+                    const type = Number(element.dataset['type']);
+                    actions.button(`buttonUse${card.id}`, this.useLabel(type), () => this.onCard({ ...card, uid: String(card.id) }));
                 }
             });
         }
+    }
+    useLabel(cardType) {
+        if (cardType === CARD_BARREL)
+            return _('Use barrel');
+        return unreleased('Use ${card_name}').replace('${card_name}', this.context.model.cardName(cardType));
     }
     onCard(card) {
         const { actions, selection } = this.context;

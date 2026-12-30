@@ -36,6 +36,11 @@ export class Model {
         return Object.values(this.gamedatas.players);
     }
 
+    cardName(type: number): string {
+        const printed = Object.values(this.gamedatas.cards).find((card) => card.type === type);
+        return printed ? _(printed.name) : '';
+    }
+
     view(card: BangCard & { flipped?: boolean; enforceTooltip?: boolean }): BangCardView {
         return cardView(this.types, card, this.gamedatas.eventActive?.colorOverride || '');
     }

@@ -58,6 +58,10 @@ final class ChecksTest extends TestCase
             'a card left to select' => [['C4'], "UPDATE `card` SET `card_location` = 'selection' WHERE `card_location` = 'deck' LIMIT 1"],
             'two Barrels' => [['C5'], $equip(CARD_BARREL)],
             'two weapons' => [['C6'], $equip(CARD_REMINGTON, CARD_WINCHESTER)],
+            'a blue card that waits a turn' => [
+                ['C7'],
+                "UPDATE `global_variables` SET `value` = (SELECT JSON_ARRAY(MIN(`card_id`)) FROM `card` WHERE `type` = " . CARD_BARREL . ") WHERE `name` = 'greenPlayedThisTurn'",
+            ],
             'two Sheriffs' => [['P1'], 'UPDATE `player` SET `player_role` = ' . SHERIFF . ' WHERE `player_id` = 2002'],
             'too many life points' => [['P2'], 'UPDATE `player` SET `player_hp` = `player_bullets` + 1 WHERE `player_id` = 2002'],
             'alive with no life points' => [['P3'], 'UPDATE `player` SET `player_hp` = 0 WHERE `player_id` = 2002'],

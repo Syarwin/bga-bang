@@ -21,7 +21,7 @@ final class Secrets
     public const SPECTATOR = 0;
 
     /** Keys whose numbers are ids of cards. Apart from them, a card is an object with an id. */
-    private const CARD_IDS = ['targetCardId'];
+    private const CARD_IDS = ['targetCardId', 'greenNotReady'];
 
     /** `src_id` is a card in play, an event or a player; `used` holds card types and characters. */
     private const OTHER_NUMBERS = [

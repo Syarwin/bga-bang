@@ -98,8 +98,27 @@ class Notifications
 
       $data['player2'] = Players::get($args['player']);
     }
+    if ($card->getColor() === GREEN) {
+      $data['isWaiting'] = true;
+    }
 
     self::notifyAll('cardPlayed', $msg, $data);
+  }
+
+  /** From in front of the player to the discard pile */
+  public static function greenCardUsed($player, $card)
+  {
+    self::notifyAll('cardPlayed', clienttranslate('${player_name} uses ${card_name}'), [
+      'msgYou' => unreleased('${You} use ${card_name}'),
+      'player' => $player,
+      'card' => $card,
+      'target' => LOCATION_DISCARD,
+    ]);
+  }
+
+  public static function greenCardsReady()
+  {
+    self::notifyAll('greenCardsReady', '', []);
   }
 
   public static function lostLife($player, $amount = 1)

@@ -1,3 +1,5 @@
+import { unreleased } from './unreleased.js';
+
 export function tplBoard(): string {
     return `<div id="board-wrapper">
   <div id="board"></div>
@@ -199,6 +201,7 @@ export function tplCardTooltip(card: BangCardView): string {
 	<p>
 	${card.text}
 	</p>
+	${card.isWaiting ? `<p>${unreleased('Put in play this turn: it can be used from the next turn on')}</p>` : ''}
 </div>`;
 }
 

@@ -73,7 +73,7 @@ final class Validate
             foreach (Db::rows('SELECT * FROM `player`') as $row) {
                 $players[(int) $row['player_id']] = $row;
             }
-            $globals = array_column(Db::rows("SELECT * FROM `global_variables` WHERE `name` IN ('stack', 'stackCtx')"), 'value', 'name');
+            $globals = array_column(Db::rows("SELECT * FROM `global_variables` WHERE `name` IN ('stack', 'stackCtx', 'greenPlayedThisTurn')"), 'value', 'name');
             $stack = json_decode($globals['stack'] ?? '[]', true);
             $ctx = json_decode($globals['stackCtx'] ?? '[]', true);
             $cards = Db::rows('SELECT * FROM `card`');
@@ -84,6 +84,7 @@ final class Validate
                 ...self::deck($cards),
                 ...self::places($cards, $players, $stateId),
                 ...self::inPlay($cards),
+                ...self::greenCards($cards, json_decode($globals['greenPlayedThisTurn'] ?? '[]', true)),
                 ...self::roles($players),
                 ...self::lifePoints($players, $stack, $stateId),
                 ...self::eliminated($cards, $players, $stack, $ctx, $stateId),
@@ -192,6 +193,18 @@ final class Validate
         }
 
         return $failures;
+    }
+
+    /**
+     * @param list<int> $playedThisTurn
+     * @return list<string>
+     */
+    private static function greenCards(array $cards, array $playedThisTurn): array
+    {
+        $green = array_filter($cards, fn(array $card) => Cards::getCardByType((int) $card['type'])->getColor() === GREEN);
+        $others = array_diff($playedThisTurn, array_column($green, 'card_id'));
+
+        return $others === [] ? [] : ['C7: put in play as green cards, but they are not: ' . implode(', ', $others)];
     }
 
     /** @return list<string> */
