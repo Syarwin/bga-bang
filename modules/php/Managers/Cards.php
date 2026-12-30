@@ -80,6 +80,8 @@ class Cards extends \Bga\Games\Bang\Helpers\Pieces
     CARD_BARREL => 'Barrel',
     CARD_SCOPE => 'Scope',
     CARD_MUSTANG => 'Mustang',
+    CARD_PUNCH => 'Punch',
+    CARD_HOWITZER => 'Howitzer',
     CARD_BINOCULAR => 'Binocular',
     CARD_HIDEOUT => 'Hideout',
     CARD_SOMBRERO => 'Sombrero',
@@ -87,6 +89,10 @@ class Cards extends \Bga\Games\Bang\Helpers\Pieces
     CARD_TEN_GALLON_HAT => 'TenGallonHat',
     CARD_CANTEEN => 'Canteen',
     CARD_PONY_EXPRESS => 'PonyExpress',
+    CARD_KNIFE => 'Knife',
+    CARD_PEPPERBOX => 'Pepperbox',
+    CARD_BUFFALO_RIFLE => 'BuffaloRifle',
+    CARD_DERRINGER => 'Derringer',
   ];
 
   /*

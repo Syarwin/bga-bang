@@ -61,6 +61,10 @@ trait CardEffectTrait
         if (in_array($this->effect['impacts'], [NONE, ALL, ALL_OTHER])) {
           return ['target_types' => [TARGET_NONE]];
         }
+        if ($this->effect['type'] === BASIC_ATTACK) {
+          $targets = $this->getTargetablePlayers($player);
+          return $targets === [] ? null : ['target_types' => [TARGET_PLAYER], 'targets' => $targets];
+        }
         break;
 
       case DRAW:

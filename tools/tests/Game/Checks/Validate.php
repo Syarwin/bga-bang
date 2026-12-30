@@ -42,6 +42,7 @@ final class Validate
         ST_RESOLVE_FLIPPED => 'resolveFlipped',
         ST_FLIP_CARD => 'flipCard',
         ST_TRIGGER_ABILITY => 'triggerAbility',
+        ST_DRAW_FOR_CARD => 'drawForCard',
         ST_DISCARD_EXCESS => 'discardExcess',
         ST_PRE_ELIMINATE_DISCARD => 'preEliminateDiscard',
         ST_PRE_ELIMINATE => 'preEliminate',

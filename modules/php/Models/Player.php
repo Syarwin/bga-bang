@@ -817,7 +817,7 @@ class Player extends \Bga\Games\Bang\Helpers\DB_Manager
   public function playCard($card, $args)
   {
     if ($card instanceof GreenCard && in_array($card->getId(), $this->getCardsInPlay()->getIds())) {
-      Notifications::greenCardUsed($this, $card);
+      Notifications::greenCardUsed($this, $card, $args);
       $card->use($this, $args);
     } else {
       Notifications::cardPlayed($this, $card, $args);

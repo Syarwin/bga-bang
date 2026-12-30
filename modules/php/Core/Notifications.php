@@ -106,14 +106,22 @@ class Notifications
   }
 
   /** From in front of the player to the discard pile */
-  public static function greenCardUsed($player, $card)
+  public static function greenCardUsed($player, $card, $args = [])
   {
-    self::notifyAll('cardPlayed', clienttranslate('${player_name} uses ${card_name}'), [
+    $msg = clienttranslate('${player_name} uses ${card_name}');
+    $data = [
       'msgYou' => unreleased('${You} use ${card_name}'),
       'player' => $player,
       'card' => $card,
       'target' => LOCATION_DISCARD,
-    ]);
+    ];
+    if (isset($args['player'])) {
+      $msg = unreleased('${player_name} uses ${card_name} and chooses ${player_name2} as target');
+      $data['msgYou'] = unreleased('${You} use ${card_name} and choose ${player_name2} as target');
+      $data['player2'] = Players::get($args['player']);
+    }
+
+    self::notifyAll('cardPlayed', $msg, $data);
   }
 
   public static function greenCardsReady()
