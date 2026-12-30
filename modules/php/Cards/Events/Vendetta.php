@@ -16,11 +16,7 @@ class Vendetta extends AbstractEventCard
     $this->expansion = FISTFUL_OF_CARDS;
   }
 
-  /**
-   * @param Player $player
-   * @return void
-   */
-  public function resolveEffect($player = null)
+  public function resolveEffect(?Player $player = null): void
   {
     if (Globals::getVendettaWasUsed()) {
       Globals::setVendettaWasUsed(false);

@@ -98,7 +98,6 @@ final class UndoTest extends TestCase
         return array_combine(array_keys(self::SCENARIOS), array_map(fn(string $action) => [$action], array_keys(self::SCENARIOS)));
     }
 
-    /** @param array<int, int> $options */
     #[DataProvider('wholeGames')]
     public function testEveryMoveOfAWholeGameCanBeTakenBack(int $players, array $options): void
     {
@@ -273,7 +272,7 @@ final class UndoTest extends TestCase
         $this->actAs(2, 'actDiscardEliminate', ['cards' => "{$duel};{$saloon}"]);
     }
 
-    /** @return list<int> the cards of the dying seat 2 */
+    /** Returns the cards of the dying seat 2 */
     private function dieInFrontOfPedro(): array
     {
         $this->table(characters: [3 => PEDRO_RAMIREZ]);
@@ -378,10 +377,6 @@ final class UndoTest extends TestCase
 
     /**
      * Every hand is empty but for a Missed! of seat 1, without which the turn would end by itself.
-     *
-     * @param array<int, int> $characters
-     * @param array<int, int> $roles
-     * @param array<int, int> $options
      */
     private function table(
         ?int $event = null,
@@ -424,7 +419,7 @@ final class UndoTest extends TestCase
         $this->h->debug($this->playerId($seat), 'debug_undo');
     }
 
-    /** @return array{0: array, 1: list<array>} the rows and every player's page */
+    /** Returns the rows and every player's page */
     private function picture(): array
     {
         $rows = DbState::capture(['bang_snapshot', 'log', 'gamelog', 'harness_sent', 'stats'], ['global' => ['3']]);

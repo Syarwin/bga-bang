@@ -15,10 +15,7 @@ class Ambush extends AbstractEventCard
     $this->expansion = FISTFUL_OF_CARDS;
   }
 
-  /**
-   * @return boolean
-   */
-  public function isDistanceForcedToOne()
+  public function isDistanceForcedToOne(): bool
   {
     return true;
   }

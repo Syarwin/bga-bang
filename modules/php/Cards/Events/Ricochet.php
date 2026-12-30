@@ -14,7 +14,7 @@ class Ricochet extends AbstractEventCard
     $this->expansion = FISTFUL_OF_CARDS;
   }
 
-  public function isAimingCards()
+  public function isAimingCards(): bool
   {
       return true;
   }

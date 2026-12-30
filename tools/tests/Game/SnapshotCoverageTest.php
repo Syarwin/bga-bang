@@ -37,7 +37,7 @@ final class SnapshotCoverageTest extends TestCase
         $this->assertSame([], $without);
     }
 
-    /** @return list<\ReflectionMethod> every `act*` of the game and of its state classes */
+    /** Returns every `act*` of the game and of its state classes */
     private function actions(): array
     {
         $classes = $this->h->read(fn(Game $game) => array_map(fn($state) => $state::class, $game->gamestate->states()));

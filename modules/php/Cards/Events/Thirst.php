@@ -15,11 +15,7 @@ class Thirst extends AbstractEventCard
     $this->expansion = HIGH_NOON;
   }
 
-  /**
-   * @param Player $player
-   * @return int
-   */
-  public function getPhaseOneAmountOfCardsToDraw($player)
+  public function getPhaseOneAmountOfCardsToDraw(Player $player): int
   {
     return 1;
   }

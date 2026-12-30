@@ -54,7 +54,6 @@ final class DriverTest extends TestCase
         $this->assertState('playCard', seat: 3);
     }
 
-    /** @param array<string, array<int, int>> $asked */
     #[DataProvider('impossibleTables')]
     public function testAnImpossibleTableIsRefused(array $asked): void
     {
@@ -159,7 +158,6 @@ final class DriverTest extends TestCase
         }
     }
 
-    /** @param array<int, int> $options */
     #[DataProvider('eventsNotInTheGame')]
     public function testAnEventTheOptionsLeaveOutIsRefused(array $options, int $type): void
     {

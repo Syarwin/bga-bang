@@ -27,8 +27,7 @@ final class Packets
     /**
      * Every packet `$playerId` gets after packet `$after`, move by move.
      *
-     * @param 'sequence'|'history' $type 'history' only writes to the log, as on a page load
-     * @return list<array<string, mixed>>
+     * $type is 'sequence', or 'history', which only writes to the log, as on a page load
      */
     public function after(int $playerId, int $after, string $type = 'sequence'): array
     {

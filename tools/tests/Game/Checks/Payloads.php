@@ -25,10 +25,7 @@ final class Payloads
     /** BGA's client fills them in where a state is described. */
     private const FILLED_IN_STATES = ['you', 'actplayer'];
 
-    /**
-     * @param list<array{player: ?int, type: string, log: string, args: array}> $notifications one request's
-     * @return list<string>
-     */
+    /** $notifications: one request's */
     public static function failures(array $notifications): array
     {
         $failures = [];
@@ -65,7 +62,6 @@ final class Payloads
         return $failures;
     }
 
-    /** @return list<string> */
     private static function placeholders(string $text): array
     {
         preg_match_all('/\$\{(\w+)}/', $text, $matches);

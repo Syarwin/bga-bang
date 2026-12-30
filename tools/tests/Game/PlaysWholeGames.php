@@ -15,7 +15,7 @@ trait PlaysWholeGames
 {
     use PlaysTheGame;
 
-    /** @return int the number of moves it took */
+    /** Returns the number of moves it took */
     protected function playToTheEnd(bool $isShooting = false, bool $isFighting = false, int $maxMoves = 2000): int
     {
         for ($moves = 0; $moves < $maxMoves; $moves++) {
@@ -65,7 +65,6 @@ trait PlaysWholeGames
         return json_decode($args, true) ?? [];
     }
 
-    /** @param list<array{id: int, options: array}> $cards */
     private function playOrEndTurn(int $seat, array $cards, bool $isShooting, bool $isFighting): void
     {
         // What Law Of The West asks for goes first
@@ -81,14 +80,12 @@ trait PlaysWholeGames
         $this->endTurn($seat);
     }
 
-    /** @param list<array{id: int}> $cards */
     private function reactOrPass(int $seat, array $cards, int $amount): void
     {
         $ids = self::firstIds($cards, $amount);
         $ids === [] ? $this->pass($seat) : $this->react($seat, ...$ids);
     }
 
-    /** @param array{id: int, options: array} $card */
     private function hasTarget(int $seat, array $card): bool
     {
         $types = $card['options']['target_types'] ?? [];
@@ -102,7 +99,6 @@ trait PlaysWholeGames
             : array_any($others, fn(int $target) => $this->hand($target) !== [] || $this->cardsInPlay($target) !== []);
     }
 
-    /** @param array{id: int, options: array} $card */
     private function playAtTheFirstTarget(int $seat, array $card): void
     {
         $types = $card['options']['target_types'];
@@ -143,10 +139,6 @@ trait PlaysWholeGames
         return $playerId - self::FIRST_PLAYER + 1;
     }
 
-    /**
-     * @param list<array{id: int}> $cards
-     * @return list<int>
-     */
     private static function firstIds(array $cards, int $amount): array
     {
         return array_column(array_slice($cards, 0, $amount), 'id');

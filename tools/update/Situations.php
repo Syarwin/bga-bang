@@ -22,9 +22,6 @@ final class Situations
     /**
      * `event`: the first card revealed. `characters`: offered to the first seats and taken (the table then chooses its
      * characters). `setup` arranges the new table, `each` runs before every move.
-     *
-     * @return array<string, array{players: int, options: array<int, int>, at: \Closure(Board, int): bool,
-     *     characters: list<int>, setup: ?\Closure(Board): void, each: ?\Closure(Board, int): void}>
      */
     public static function all(): array
     {

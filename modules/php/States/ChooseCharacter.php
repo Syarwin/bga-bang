@@ -29,7 +29,6 @@ class ChooseCharacter extends GameState
 
   /**
    * Returns 2 characters to choose from
-   * @return array
    */
   public function getArgs(): array
   {

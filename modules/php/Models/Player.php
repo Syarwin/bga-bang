@@ -150,36 +150,24 @@ class Player extends \Bga\Games\Bang\Helpers\DB_Manager
     return Cards::getHand($this->id);
   }
 
-  /**
-   * @return AbstractCard
-   */
-  public function getLastCardFromHand()
+  public function getLastCardFromHand(): ?AbstractCard
   {
     return $this->getHand()->last();
   }
 
-  /**
-   * @return Collection
-   */
-  public function getCardsInPlay()
+  public function getCardsInPlay(): Collection
   {
     return Cards::getInPlay($this->id);
   }
 
-  /**
-   * @return Collection
-   */
-  public function getBlueCardsInPlay()
+  public function getBlueCardsInPlay(): Collection
   {
     return $this->getCardsInPlay()->filter(function ($card) {
       return $card->getColor() === BLUE;
     });
   }
 
-  /**
-   * @return Collection
-   */
-  public function getUsableGreenCards()
+  public function getUsableGreenCards(): Collection
   {
     if (Rules::isIgnoreCardsInPlay()) {
       return new Collection();
@@ -189,10 +177,7 @@ class Player extends \Bga\Games\Bang\Helpers\DB_Manager
     });
   }
 
-  /**
-   * @return array
-   */
-  public function getMissedWithOptions()
+  public function getMissedWithOptions(): array
   {
     $allMissed = $this->getHand()->filter(function ($card) {
       return $card->getType() === CARD_MISSED;
@@ -214,18 +199,12 @@ class Player extends \Bga\Games\Bang\Helpers\DB_Manager
   {
     return $this->characterChosen;
   }
-  /**
-   * @return boolean
-   */
-  public function isUnconscious()
+  public function isUnconscious(): bool
   {
     return $this->livingStatus === DEAD_GHOST;
   }
 
-  /**
-   * @return boolean|null
-   */
-  public function isAgreedToDisclaimer()
+  public function isAgreedToDisclaimer(): ?bool
   {
     return $this->agreedToDisclaimer;
   }
@@ -261,9 +240,8 @@ class Player extends \Bga\Games\Bang\Helpers\DB_Manager
 
   /**
    * Returns data specific to a character
-   * @return array
    */
-  public function getUiCharacterSpecificData()
+  public function getUiCharacterSpecificData(): array
   {
     return [
       'characterId' => $this->character,
@@ -284,9 +262,8 @@ class Player extends \Bga\Games\Bang\Helpers\DB_Manager
 
   /**
    * saves eliminated status and hp to the database
-   * @param bool $eliminate
    */
-  public function save($eliminate = false)
+  public function save(bool $eliminate = false)
   {
     $unconsciousStatus = $eliminate ? ', `player_unconscious` = 1' : '';
     $newHP = $eliminate && $this->hp < 0 ? 0 : $this->hp;
@@ -299,20 +276,15 @@ class Player extends \Bga\Games\Bang\Helpers\DB_Manager
    ********** Utils *********
    *************************/
 
-  /**
-   * @return int
-   */
-  public function defaultCardsToDraw()
+  public function defaultCardsToDraw(): int
   {
     return 2;
   }
 
   /**
    * Draw $amount card from deck and notify them
-   * @param int $amount
-   * @return Collection|null
    */
-  public function drawCards($amount, $publicly = false)
+  public function drawCards(int $amount, bool $publicly = false): ?Collection
   {
     if ($amount > 0) {
       $location = Rules::getDrawOrDiscardCardsLocation(LOCATION_DECK);
@@ -461,11 +433,9 @@ class Player extends \Bga\Games\Bang\Helpers\DB_Manager
   }
 
   /**
-   * @param int $nextState
    * We expect $type to be either 'beer' or 'eliminate' so we probably need enum here
-   * @param string $type
    */
-  public function addAtomAfterCardResolution($nextState, $type)
+  public function addAtomAfterCardResolution(int $nextState, string $type)
   {
     $ctx = Stack::getCtx();
     $atom = Stack::newAtom($nextState, [
@@ -508,9 +478,8 @@ class Player extends \Bga\Games\Bang\Helpers\DB_Manager
   /**
    * returns the current distance to an enemy from the view of the enemy
    * should not be called on the player checking for targets but on the other players
-   * @return int
    */
-  public function getDistanceTo($enemy)
+  public function getDistanceTo(Player $enemy): int
   {
     if (Rules::isDistanceForcedToOne()) {
       $dist = 1;
@@ -541,10 +510,7 @@ class Player extends \Bga\Games\Bang\Helpers\DB_Manager
     return $enemy->getDistanceTo($this) <= $range;
   }
 
-  /**
-   * @return int[]
-   */
-  public function getDistances()
+  public function getDistances(): array
   {
     $dist = [];
     foreach (Players::getLivingPlayers() as $pId => $player2) {
@@ -651,9 +617,8 @@ class Player extends \Bga\Games\Bang\Helpers\DB_Manager
 
   /**
    * Returns defensive options
-   * @return array
    */
-  public function getDefensiveOptions()
+  public function getDefensiveOptions(): array
   {
     $missedNeeded = Stack::top()['missedNeeded'] ?? 1;
 
@@ -715,9 +680,8 @@ class Player extends \Bga\Games\Bang\Helpers\DB_Manager
 
   /**
    * getBothCharacters: returns randomly chosen two characters to choose from
-   * @return array
    */
-  public function getBothCharacters()
+  public function getBothCharacters(): array
   {
     return [$this->character, $this->altCharacter];
   }
@@ -775,19 +739,16 @@ class Player extends \Bga\Games\Bang\Helpers\DB_Manager
 
   /**
    * Calamity Janet returns Bang + Missed here
-   * @return int[]
    */
-  public function getBangCardTypes()
+  public function getBangCardTypes(): array
   {
     return [CARD_BANG];
   }
 
   /**
    * addOptionsTo: adds cards options in order to send them to frontend
-   * @param Collection $cards
-   * @return array
    */
-  public function addOptionsTo($cards, $filterNullOptions = true)
+  public function addOptionsTo(Collection $cards, bool $filterNullOptions = true): array
   {
     $mustPlayCardId = GameOptions::isEvents() && Globals::getIsMustPlayCard() ? Globals::getMustPlayCardId() : null;
     $cards = $cards
@@ -809,10 +770,8 @@ class Player extends \Bga\Games\Bang\Helpers\DB_Manager
 
   /**
    * playCard: play a card given by id with args to specify the chosen option
-   * @param AbstractCard $card
-   * @param array $args
    */
-  public function playCard($card, $args)
+  public function playCard(AbstractCard $card, array $args)
   {
     if ($card instanceof GreenCard && in_array($card->getId(), $this->getCardsInPlay()->getIds())) {
       Notifications::greenCardUsed($this, $card, $args);
@@ -827,13 +786,8 @@ class Player extends \Bga\Games\Bang\Helpers\DB_Manager
 
   /**
    * attack : performs an attack on all given players
-   * @param AbstractCard $card
-   * @param int[] $playerIds
-   * @param int | null $targetCardId
-   * @param boolean $secondMissedNeeded
-   * @return void
    */
-  public function attack($card, $playerIds, $targetCardId = null, $secondMissedNeeded = false)
+  public function attack(AbstractCard $card, array $playerIds, ?int $targetCardId = null, bool $secondMissedNeeded = false): void
   {
     $atom = $this->getReactAtomForAttack($card, $targetCardId, $secondMissedNeeded);
     foreach (array_reverse($playerIds) as $pId) {
@@ -842,13 +796,7 @@ class Player extends \Bga\Games\Bang\Helpers\DB_Manager
     }
   }
 
-  /**
-   * @param AbstractCard $card
-   * @param int | null $targetCardId
-   * @param boolean $secondMissedNeeded
-   * @return array
-   */
-  public function getReactAtomForAttack($card, $targetCardId, $secondMissedNeeded)
+  public function getReactAtomForAttack(AbstractCard $card, ?int $targetCardId, bool $secondMissedNeeded): array
   {
     $srcName = $card->getName();
     if ($this->character == CALAMITY_JANET && $card->getType() == CARD_MISSED) {
@@ -1098,9 +1046,8 @@ class Player extends \Bga\Games\Bang\Helpers\DB_Manager
 
   /**
    * swapCharactersIfNeeded: sets correct character chosen by a player and sets a corresponding flag
-   * @param int $chosenCharacterId
    */
-  public function swapCharactersIfNeeded($chosenCharacterId)
+  public function swapCharactersIfNeeded(int $chosenCharacterId)
   {
     if (!in_array($chosenCharacterId, [$this->character, $this->altCharacter])) {
       throw new \Bga\GameFramework\VisibleSystemException("Character id {$chosenCharacterId} is not in the list of possible characters to choose. Please report a bug.");
@@ -1134,11 +1081,7 @@ class Player extends \Bga\Games\Bang\Helpers\DB_Manager
     self::DB()->update($newParams, $this->id);
   }
 
-  /**
-   * @param int $hpAmount
-   * @return void
-   */
-  public function resurrect($hpAmount = 0)
+  public function resurrect(int $hpAmount = 0): void
   {
     if ($hpAmount === 0) {
       $params = ['player_unconscious' => 2];
@@ -1156,11 +1099,8 @@ class Player extends \Bga\Games\Bang\Helpers\DB_Manager
 
   /**
    * Whether the card can be played now, on oneself too: a Panic!, a Cat Balou or a Jail
-   *
-   * @param AbstractCard $card
-   * @return bool
    */
-  public function isCardPlayable($card)
+  public function isCardPlayable(AbstractCard $card): bool
   {
     $options = array_column($this->getHandOptions()['cards'], 'options', 'id')[$card->getId()] ?? null;
     if (is_null($options)) {
@@ -1185,10 +1125,8 @@ class Player extends \Bga\Games\Bang\Helpers\DB_Manager
 
   /**
    * We use this method when isCardPlayable() returned that this card is not playable, so we need a reason
-   * @param AbstractCard $lastCard
-   * @return string
    */
-  public function getNonPlayabilityReason($lastCardType)
+  public function getNonPlayabilityReason(int $lastCardType): string
   {
     switch ($lastCardType) {
       case CARD_MISSED:

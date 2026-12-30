@@ -509,7 +509,7 @@ final class CharactersATest extends TestCase
         $this->give(1, CARD_MISSED);
     }
 
-    /** @return list<int> the cards in the hand of seat 2, who is being shot at by seat 1 */
+    /** Returns the cards in the hand of seat 2, who is being shot at by seat 1 */
     private function shootAtJourdonnais(int $shot, int $held = CARD_BEER, int $shooter = VULTURE_SAM): array
     {
         $this->table($shooter, JOURDONNAIS);

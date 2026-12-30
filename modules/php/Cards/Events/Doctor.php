@@ -2,6 +2,7 @@
 namespace Bga\Games\Bang\Cards\Events;
 use Bga\Games\Bang\Managers\Players;
 use Bga\Games\Bang\Models\AbstractEventCard;
+use Bga\Games\Bang\Models\Player;
 
 class Doctor extends AbstractEventCard
 {
@@ -15,7 +16,7 @@ class Doctor extends AbstractEventCard
     $this->expansion = HIGH_NOON;
   }
 
-  public function resolveEffect($player = null)
+  public function resolveEffect(?Player $player = null): void
   {
     $players = Players::getLivingPlayers();
     $minHp = min($players->map(function ($player) { return $player->getHp(); })->toArray());

@@ -14,10 +14,7 @@ class Lasso extends AbstractEventCard
     $this->expansion = FISTFUL_OF_CARDS;
   }
 
-  /**
-   * @return boolean
-   */
-  public function isIgnoreCardsInPlay()
+  public function isIgnoreCardsInPlay(): bool
   {
     return true;
   }

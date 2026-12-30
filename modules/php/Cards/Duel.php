@@ -2,6 +2,7 @@
 namespace Bga\Games\Bang\Cards;
 use Bga\Games\Bang\Managers\Players;
 use Bga\Games\Bang\Core\Stack;
+use Bga\Games\Bang\Models\Player;
 
 class Duel extends \Bga\Games\Bang\Models\BrownCard
 {
@@ -29,7 +30,7 @@ class Duel extends \Bga\Games\Bang\Models\BrownCard
   /*
    *
    */
-  public function getPlayOptions($player)
+  public function getPlayOptions(Player $player)
   {
     $livings = Players::getLivingPlayers($player->getId());
     return [
@@ -38,7 +39,7 @@ class Duel extends \Bga\Games\Bang\Models\BrownCard
     ];
   }
 
-  public function play($player, $args)
+  public function play(Player $player, array $args): void
   {
     parent::play($player, $args);
     $atom = Stack::newAtom(ST_REACT, [
@@ -59,7 +60,7 @@ class Duel extends \Bga\Games\Bang\Models\BrownCard
     return $player->getBangCards();
   }
 
-  public function pass($player)
+  public function pass(Player $player)
   {
     $player->loseLife();
   }

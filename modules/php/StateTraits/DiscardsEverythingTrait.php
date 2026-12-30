@@ -19,9 +19,7 @@ trait DiscardsEverythingTrait
     ];
   }
 
-  /**
-   * @param int[] $ids in the order chosen by the player
-   */
+  /** $ids are in the order chosen by the player */
   private function checkDiscardsEverything(array $ids): void
   {
     $args = $this->getArgs();

@@ -72,7 +72,6 @@ final class GamedatasShapeTest extends TestCase
 
     // ── Situations ───────────────────────────────────────────────────────────
 
-    /** @param array<int, int> $options */
     private function chooseCharacters(array $options): void
     {
         $this->h = new Harness(dirname(__DIR__, 3), 'Bga\\Games\\Bang');
@@ -152,8 +151,6 @@ final class GamedatasShapeTest extends TestCase
 
     /**
      * Shapes merged into one: objects key by key (a key some lack marked `?`), scalar types joined with `|`.
-     *
-     * @param list<string|array> $shapes
      */
     private static function merge(array $shapes): string|array
     {

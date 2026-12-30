@@ -79,8 +79,6 @@ class RandomPlayTest extends BotTestCase
     /**
      * Two characters dealt at this table whatever the chance, so that every two meet: each game of each seed takes the
      * next pair of the list, which is gone through in 4 seeds.
-     *
-     * @return array{int, int}
      */
     private function pair(array $game): array
     {

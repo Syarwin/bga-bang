@@ -20,7 +20,7 @@ class BrownCard extends AbstractCard
     return true;
   }
 
-  public function getPlayOptions($player)
+  public function getPlayOptions(Player $player)
   {
     $options = $this->getEffectOptions($player);
     if (!$this->needsAnotherCard || is_null($options)) {
@@ -30,7 +30,7 @@ class BrownCard extends AbstractCard
     return $otherCards === [] ? null : $this->withCardsToTake($player, $options + ['additional_cards' => $otherCards], 2);
   }
 
-  public function play($player, $args)
+  public function play(Player $player, array $args): void
   {
     $this->playEffect($player, $args);
   }

@@ -18,10 +18,7 @@ class FistfulOfCards extends AbstractEventCard
     $this->expansion = FISTFUL_OF_CARDS;
   }
 
-  /**
-   * @param Player $player
-   */
-  public function resolveEffect($player = null)
+  public function resolveEffect(?Player $player = null): void
   {
     for ($bangsLeft = 0; $bangsLeft < $player->getHand()->count(); $bangsLeft++) {
       $msgActive = $bangsLeft === 0 ?

@@ -2,6 +2,7 @@
 namespace Bga\Games\Bang\Characters;
 
 use Bga\Games\Bang\Managers\Rules;
+use Bga\Games\Bang\Models\Player;
 
 class PaulRegret extends \Bga\Games\Bang\Models\Player
 {
@@ -14,7 +15,7 @@ class PaulRegret extends \Bga\Games\Bang\Models\Player
     parent::__construct($row);
   }
 
-  public function getDistanceTo($enemy)
+  public function getDistanceTo(Player $enemy): int
   {
     return parent::getDistanceTo($enemy) + (Rules::isAbilityAvailable() ? 1 : 0);
   }

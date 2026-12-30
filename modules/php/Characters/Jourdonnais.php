@@ -22,7 +22,7 @@ class Jourdonnais extends \Bga\Games\Bang\Models\Player
     return isset($atom['used']) && in_array($this->character, $atom['used']);
   }
 
-  public function getDefensiveOptions()
+  public function getDefensiveOptions(): array
   {
     $res = parent::getDefensiveOptions();
 

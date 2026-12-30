@@ -120,7 +120,7 @@ final class SetupSmokeTest extends TestCase
     /**
      * The Sheriff has a BANG! and a Beer, the next player a Missed!; the BANG! is played.
      *
-     * @return array{int, int} the attacker and the target, who is to react
+     * Returns the attacker and the target, who is to react
      */
     private function bangAtTheNextPlayer(): array
     {
@@ -159,7 +159,6 @@ final class SetupSmokeTest extends TestCase
         $this->assertCount(1, $this->hand($pId));
     }
 
-    /** @return list<int> */
     private function rolesInPlay(): array
     {
         $roles = $this->h->read(fn() => array_values(Players::getAll()->map(fn($player) => $player->getRole())->toArray()));
@@ -174,7 +173,6 @@ final class SetupSmokeTest extends TestCase
         return $this->h->read(fn() => $fn(Players::get($pId)));
     }
 
-    /** @return list<int> */
     private function hand(int $pId): array
     {
         return $this->h->read(fn() => array_values(Players::get($pId)->getHand()->getIds()));

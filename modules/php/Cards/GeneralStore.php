@@ -3,6 +3,7 @@ namespace Bga\Games\Bang\Cards;
 use Bga\Games\Bang\Core\Notifications;
 use Bga\Games\Bang\Managers\Players;
 use Bga\Games\Bang\Managers\Cards;
+use Bga\Games\Bang\Models\Player;
 
 class GeneralStore extends \Bga\Games\Bang\Models\BrownCard
 {
@@ -21,7 +22,7 @@ class GeneralStore extends \Bga\Games\Bang\Models\BrownCard
     $this->effect = ['type' => OTHER];
   }
 
-  public function play($player, $args)
+  public function play(Player $player, array $args): void
   {
     parent::play($player, $args);
     $players = Players::getLivingPlayerIdsStartingWith($player);

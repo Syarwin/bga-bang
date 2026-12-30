@@ -1,5 +1,6 @@
 <?php
 namespace Bga\Games\Bang\Cards;
+use Bga\Games\Bang\Models\Player;
 
 class Missed extends \Bga\Games\Bang\Models\BrownCard
 {
@@ -25,7 +26,7 @@ class Missed extends \Bga\Games\Bang\Models\BrownCard
     $bang->react($card, $player);
   }
 
-  public function pass($player)
+  public function pass(Player $player)
   {
     $bang = new Bang();
     $bang->pass($player);

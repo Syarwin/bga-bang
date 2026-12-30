@@ -15,7 +15,6 @@ use PHPStan\Type\Type;
 
 final class GlobalsMethodReflection implements MethodReflection
 {
-    /** @param ParameterReflection[] $parameters */
     public function __construct(
         private ClassReflection $declaringClass,
         private string $name,

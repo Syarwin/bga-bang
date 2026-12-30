@@ -7,6 +7,7 @@ use Bga\Games\Bang\Managers\Players;
 use Bga\Games\Bang\Managers\Cards;
 use Bga\Games\Bang\Managers\Rules;
 use Bga\Games\Bang\Models\BlueCard;
+use Bga\Games\Bang\Models\Player;
 
 class Jail extends BlueCard
 {
@@ -31,7 +32,7 @@ class Jail extends BlueCard
     ];
   }
 
-  public function getPlayOptions($player)
+  public function getPlayOptions(Player $player)
   {
     if (!Rules::isCanPlayBlueGreenCards()) {
       return null;
@@ -46,7 +47,7 @@ class Jail extends BlueCard
     ];
   }
 
-  public function play($player, $args)
+  public function play(Player $player, array $args): void
   {
     Cards::equip($this->id, $args['player']);
   }

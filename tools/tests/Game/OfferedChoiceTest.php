@@ -1001,7 +1001,7 @@ final class OfferedChoiceTest extends TestCase
     /**
      * Seat 1 has hit seat 2 with the one BANG! of the turn.
      *
-     * @return list<int> the ids of that BANG! and of the cards that stay in the hand
+     * Returns the ids of that BANG! and of the cards that stay in the hand
      */
     private function spendTheBang(int ...$others): array
     {
@@ -1052,7 +1052,6 @@ final class OfferedChoiceTest extends TestCase
         $this->assertHp(2, 4);
     }
 
-    /** @param list<list<int>> $choices */
     private function assertSelectRefused(int $seat, array $choices): void
     {
         foreach ($choices as $ids) {
@@ -1089,7 +1088,6 @@ final class OfferedChoiceTest extends TestCase
         $this->assertSame($before, $table());
     }
 
-    /** @param class-string<\Throwable> $exception */
     private function assertPlayRefused(callable $play, string $exception = VisibleSystemException::class): void
     {
         $table = fn(): array => [$this->state(), array_map($this->hand(...), range(1, 4)), array_map($this->cardsInPlay(...), range(1, 4))];
@@ -1112,7 +1110,7 @@ final class OfferedChoiceTest extends TestCase
         $this->emptyHand(2);
     }
 
-    /** @return list<int> the ids of the cards in the hand of seat 2, who is at 0 life points */
+    /** Returns the ids of the cards in the hand of seat 2, who is at 0 life points */
     private function shootDown(int $character, int ...$hand): array
     {
         $this->newGame(characters: [2 => $character]);

@@ -27,14 +27,7 @@ class Notifications
     Game::get()->bga->notify->player($pId, $name, $msg, $data);
   }
 
-  /**
-   * @param Player $player
-   * @param string $msg
-   * @param string $msgYou
-   * @param AbstractCard $card
-   * @return void
-   */
-  public static function updateHand($player, $msg = '', $msgYou = '', $card = null, $ignorePlayer = null)
+  public static function updateHand(Player $player, string $msg = '', string $msgYou = '', ?AbstractCard $card = null, ?Player $ignorePlayer = null): void
   {
     $data = [
       'player' => $player,
@@ -175,23 +168,15 @@ class Notifications
     ]);
   }
 
-  /**
-   * @param Player $player
-   * @param Collection $cards
-   * @param boolean $public
-   * @param string $src
-   * @param boolean $silent
-   * @param boolean $isSelection
-   * @return void
-   */
-  public static function drawCards($player,
-    $cards,
-    $public = false,
-    $src = LOCATION_DECK,
-    $silent = false,
-    $isSelection = false,
-    $notifyTargetOnly = false
-  )
+  public static function drawCards(
+    Player $player,
+    Collection $cards,
+    bool $public = false,
+    string $src = LOCATION_DECK,
+    bool $silent = false,
+    bool $isSelection = false,
+    bool $notifyTargetOnly = false
+  ): void
   {
     $amount = $cards->count();
     $data = [
@@ -246,14 +231,7 @@ class Notifications
     }
   }
 
-  /**
-   * @param Player $player
-   * @param Collection $cards
-   * @param string $silent
-   * @param string $msgOthersForced
-   * @return void
-   */
-  public static function drawCardFromDiscard($player, $cards, $silent = false)
+  public static function drawCardFromDiscard(Player $player, Collection $cards, bool $silent = false): void
   {
     self::drawCards($player, $cards, true, LOCATION_DISCARD, $silent);
   }
@@ -288,14 +266,7 @@ class Notifications
     self::updateHand($player, $msg, $msgYou, $card);
   }
 
-  /**
-   * @param Player $player
-   * @param array $card
-   * @param boolean $silent
-   * @param boolean $notifyTargetOnly
-   * @return void
-   */
-  public static function discardedCardToDeck($player, $card, $silent = false, $notifyTargetOnly = false)
+  public static function discardedCardToDeck(Player $player, AbstractCard $card, bool $silent = false, bool $notifyTargetOnly = false): void
   {
     $data = [
       'player' => $player,
@@ -314,14 +285,7 @@ class Notifications
     self::updateHand($player, $msg, '', null, $player);
   }
 
-  /**
-   * @param Player $player
-   * @param int[] $cardIds
-   * @param boolean $silent
-   * @param string $destination
-   * @return void
-   */
-  public static function discardedCards($player, $cardIds, $silent = false, $destination = LOCATION_DISCARD)
+  public static function discardedCards(Player $player, array $cardIds, bool $silent = false, string $destination = LOCATION_DISCARD): void
   {
     $cards = Cards::getMany($cardIds);
 
@@ -487,10 +451,8 @@ class Notifications
 
   /**
    * characterChosen: send all info about
-   * @param Player $player
-   * @param Player $character
    */
-  public static function characterChosen($player)
+  public static function characterChosen(Player $player)
   {
     $characterName = $player->getCharName();
     $msg = clienttranslate('${player_name} chose ${character_name} as a character');
@@ -501,11 +463,7 @@ class Notifications
     ]);
   }
 
-  /**
-   * @param AbstractEventCard $eventCard
-   * @param AbstractEventCard $nextEventCard
-   */
-  public static function newEvent($eventCard, $nextEventCard)
+  public static function newEvent(AbstractEventCard $eventCard, ?AbstractEventCard $nextEventCard)
   {
     $msg = clienttranslate('${eventActiveName} is now active!');
     self::notifyAll('newEvent', $msg, [
@@ -518,9 +476,8 @@ class Notifications
 
   /**
    * playerUnconscious: send when player died but might be resurrected
-   * @param Player $player
    */
-  public static function playerUnconscious($player)
+  public static function playerUnconscious(Player $player)
   {
     $msg = clienttranslate('${player_name} is eliminated but might be back at some point...');
     self::notifyAll('playerUnconscious', $msg, [

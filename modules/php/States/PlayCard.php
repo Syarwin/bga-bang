@@ -111,10 +111,7 @@ class PlayCard extends GameState
     Stack::finishState();
   }
 
-  /**
-   * @param array $options what the player was offered for this card
-   * @return array the args the card needs
-   */
+  /** $options is what the player was offered for this card. Returns the args the card needs */
   private function checkPlayArgs(int $cardId, array $args, array $options, Player $player): array
   {
     if (isset($options['additional_cards'])) {

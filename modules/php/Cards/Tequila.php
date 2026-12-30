@@ -5,6 +5,7 @@ namespace Bga\Games\Bang\Cards;
 
 use Bga\Games\Bang\Core\Notifications;
 use Bga\Games\Bang\Managers\Players;
+use Bga\Games\Bang\Models\Player;
 
 class Tequila extends \Bga\Games\Bang\Models\BrownCard
 {
@@ -29,7 +30,7 @@ class Tequila extends \Bga\Games\Bang\Models\BrownCard
     ];
   }
 
-  public function play($player, $args)
+  public function play(Player $player, array $args): void
   {
     $target = Players::get($args['player']);
     if ($target->getHp() === $target->getBullets()) {

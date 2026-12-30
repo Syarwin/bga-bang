@@ -16,10 +16,7 @@ class Ranch extends AbstractEventCard
     $this->expansion = FISTFUL_OF_CARDS;
   }
 
-  /**
-   * @param Player $player
-   */
-  public function resolveEffect($player = null)
+  public function resolveEffect(?Player $player = null): void
   {
     $atom = Stack::newAtom(ST_RANCH, [
       'pId' => $player->getId(),

@@ -343,7 +343,7 @@ final class DodgeCityAnotherCardTest extends TestCase
         }
     }
 
-    /** @return list<int> the two cards seat 2 has in their turn: a Saloon and the highlighted one */
+    /** Returns the two cards seat 2 has in their turn: a Saloon and the highlighted one */
     private function lawOfTheWest(int $highlighted, int $second = WILLY_THE_KID): array
     {
         $this->table(second: $second, options: [OPTION_EXPANSIONS => OPTION_FISTFUL_OF_CARDS_ONLY]);

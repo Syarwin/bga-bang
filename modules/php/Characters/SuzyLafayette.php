@@ -38,7 +38,7 @@ class SuzyLafayette extends \Bga\Games\Bang\Models\Player
   /**
    * {{@inheritDoc}}
    */
-  public function getDefensiveOptions()
+  public function getDefensiveOptions(): array
   {
     $options = parent::getDefensiveOptions();
     $hand = $this->getHand()->getIds();

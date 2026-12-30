@@ -14,10 +14,7 @@ class Judge extends AbstractEventCard
     $this->expansion = FISTFUL_OF_CARDS;
   }
 
-  /**
-   * @return boolean
-   */
-  public function isCanPlayBlueGreenCards()
+  public function isCanPlayBlueGreenCards(): bool
   {
     return false;
   }

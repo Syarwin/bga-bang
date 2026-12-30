@@ -67,7 +67,6 @@ final class Validate
     /** States in which somebody on their last legs is dealt with. */
     private const DYING = [ST_REACT_BEER, ST_PRE_ELIMINATE_DISCARD, ST_ELIMINATE];
 
-    /** @return list<string> */
     public static function failures(Harness $h): array
     {
         return $h->read(function (Game $game): array {
@@ -101,7 +100,6 @@ final class Validate
         return $stateId === ST_GAME_END || $stateId === ST_STUDIO_GAME_OVER;
     }
 
-    /** @return list<string> */
     private static function snapshots(): array
     {
         $kept = (int) Db::value('SELECT COUNT(*) FROM `bang_snapshot`');
@@ -109,7 +107,6 @@ final class Validate
         return $kept > Snapshots::KEPT ? ["U1: {$kept} snapshots are kept"] : [];
     }
 
-    /** @return list<string> */
     private static function state(Game $game): array
     {
         $state = $game->gamestate->getCurrentMainState();
@@ -117,7 +114,6 @@ final class Validate
         return $state->type === StateType::GAME ? ["S1: the table rests in {$state->name}, where nobody can act"] : [];
     }
 
-    /** @return list<string> */
     private static function deck(array $cards): array
     {
         $expected = [];
@@ -148,7 +144,6 @@ final class Validate
         return ['C1: not the cards of the box (type, value and suit): ' . implode(', ', $wrong)];
     }
 
-    /** @return list<string> */
     private static function places(array $cards, array $players, int $stateId): array
     {
         $known = [LOCATION_DECK, LOCATION_DISCARD, LOCATION_SELECTION, LOCATION_FLIPPED];
@@ -174,7 +169,6 @@ final class Validate
         return $failures;
     }
 
-    /** @return list<string> */
     private static function inPlay(array $cards): array
     {
         $failures = [];
@@ -197,7 +191,6 @@ final class Validate
         return $failures;
     }
 
-    /** @return list<string> */
     private static function greenCards(array $cards, array $playedThisTurn): array
     {
         $green = array_filter($cards, fn(array $card) => Cards::getCardByType((int) $card['type'])->getColor() === GREEN);
@@ -206,7 +199,6 @@ final class Validate
         return $others === [] ? [] : ['C7: put in play as green cards, but they are not: ' . implode(', ', $others)];
     }
 
-    /** @return list<string> */
     private static function roles(array $players): array
     {
         $roles = array_map('intval', array_column($players, 'player_role'));
@@ -217,7 +209,6 @@ final class Validate
         return $roles === $expected ? [] : ['P1: roles ' . implode(', ', $roles) . ' instead of ' . implode(', ', $expected)];
     }
 
-    /** @return list<string> */
     private static function lifePoints(array $players, array $stack, int $stateId): array
     {
         $failures = [];
@@ -242,7 +233,6 @@ final class Validate
         return $failures;
     }
 
-    /** @return list<string> */
     private static function eliminated(array $cards, array $players, array $stack, array $ctx, int $stateId): array
     {
         $failures = [];
@@ -264,7 +254,6 @@ final class Validate
         return $failures;
     }
 
-    /** @return list<string> */
     private static function flow(Game $game, array $players, array $stack, array $ctx, int $stateId): array
     {
         // The first turn makes the Stack

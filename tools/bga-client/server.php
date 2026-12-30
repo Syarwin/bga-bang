@@ -76,7 +76,6 @@ function codeOf(string $stateDir): ?string
     return is_file($file) ? (json_decode((string) file_get_contents($file), true)['code'] ?? null) : null;
 }
 
-/** @param list<int> $players */
 function saveTableFile(string $stateDir, array $players, int $seed, ?string $code): void
 {
     file_put_contents("{$stateDir}/table.json", json_encode(['players' => $players, 'seed' => $seed] + ($code === null ? [] : ['code' => $code])));
@@ -185,9 +184,6 @@ function failed(string $stateDir, string $when, array $failures): void
 
 /**
  * What the game sent, checked and then turned into what BGA's framework sends.
- *
- * @param list<array{player: ?int, type: string, log: string, args: array}> $pending
- * @return list<array{player: ?int, type: string, log: string, args: array}>
  */
 function sends(string $stateDir, Table $game, array $pending): array
 {
@@ -215,9 +211,6 @@ function sends(string $stateDir, Table $game, array $pending): array
  *   and one goes out after every move of a multiactive state;
  * - 99, BGA's own end of the game, gets the `gameStateChange` every client
  *   gets, which the harness does not send.
- *
- * @param list<array{player: ?int, type: string, log: string, args: array}> $pending
- * @return list<array{player: ?int, type: string, log: string, args: array}>
  */
 function asBgaSends(Table $game, array $pending): array
 {
@@ -381,7 +374,7 @@ if ($path === '/' || $path === '/index.html') {
     return;
 }
 
-/** @return list<int> what gameinfos.jsonc allows */
+/** Returns what gameinfos.jsonc allows */
 function playerCounts(string $root): array
 {
     require_once $root . '/tools/harness/Jsonc.php';
@@ -389,7 +382,7 @@ function playerCounts(string $root): array
     return array_map('intval', Jsonc::game($root, 'gameinfos')['players']);
 }
 
-/** The ids of a table of `$count` players, or of the fewest the game allows. @return list<int> */
+/** The ids of a table of `$count` players, or of the fewest the game allows. */
 function playerIds(string $root, int $count): array
 {
     $counts = playerCounts($root);
@@ -400,8 +393,7 @@ function playerIds(string $root, int $count): array
 /**
  * Gives every player of a table the same preferences.
  *
- * @param list<int> $players
- * @param array<int|string, int|string> $values preference id => value
+ * $values: preference id => value
  */
 function savePrefs(string $stateDir, array $players, array $values): void
 {
@@ -425,8 +417,8 @@ function forgetTable(string $stateDir): void
  * A new table of `$count` players, who keep their saved preferences. Its check failures and
  * queued rand values start empty.
  *
- * @param array<int|string, int|string> $options option id => value, over the defaults
- * @return list<int> the players, in table order
+ * $options: option id => value, over the defaults
+ * Returns the players, in table order
  */
 function newTable(string $root, string $stateDir, int $count, array $options, int $seed, ?string $code = null): array
 {

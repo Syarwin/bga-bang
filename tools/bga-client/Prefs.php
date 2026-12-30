@@ -16,7 +16,6 @@ final class Prefs
 {
     public function __construct(private readonly string $file) {}
 
-    /** @return array<int|string, int> */
     public function of(int $playerId): array
     {
         return $this->all()[$playerId] ?? [];

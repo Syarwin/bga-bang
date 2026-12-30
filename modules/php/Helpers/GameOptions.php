@@ -57,9 +57,8 @@ class GameOptions
 
   /**
    * Are we playing with events which resurrect players at some point?
-   * @return boolean
    */
-  public static function isResurrection()
+  public static function isResurrection(): bool
   {
     $highNoonWithGhosts = self::getOption('optionExpansions') === OPTION_HIGH_NOON_ONLY &&
       self::getOption('optionHighNoon') === OPTION_HIGH_NOON_WITH_GHOST_TOWN;
@@ -79,9 +78,8 @@ class GameOptions
 
   /**
    * isEvents: are events enabled for this game?
-   * @return string
    */
-  public static function isEvents()
+  public static function isEvents(): bool
   {
     return count(self::getEventExpansions()) > 0;
   }

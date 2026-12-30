@@ -28,13 +28,11 @@ final class EventExpansionsTest extends TestCase
         $this->assertSame($this->inTheDeck(), $this->chosenEveryTime());
     }
 
-    /** @return list<int> */
     private function inTheDeck(): array
     {
         return $this->h->read(fn() => EventCards::getExpansionsInGame());
     }
 
-    /** @return list<int> */
     private function chosenEveryTime(): array
     {
         $chosen = [];

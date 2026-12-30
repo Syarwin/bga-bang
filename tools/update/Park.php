@@ -19,13 +19,12 @@ final class Park
         return OldTree::cache() . '/parked/' . OldTree::COMMIT . "/{$name}.sql";
     }
 
-    /** @return array{situation: string, seed: int, players: list<int>, options: array<int, int>, state: int, active: int} */
     public static function side(string $name): array
     {
         return json_decode(file_get_contents(self::dump($name) . '.json'), true, flags: JSON_THROW_ON_ERROR);
     }
 
-    /** @return bool false: no seed got there */
+    /** Returns false if no seed got there */
     public static function one(string $tree, string $name): bool
     {
         $situation = Situations::all()[$name];
@@ -70,10 +69,7 @@ final class Park
         return false;
     }
 
-    /**
-     * @param list<int> $seats
-     * @return ?int the moves it took, null if the game ended or ran too long first
-     */
+    /** Returns the moves it took, null if the game ended or ran too long first */
     private static function playUntil(Harness $h, Board $board, array $situation, array $seats, int $seed): ?int
     {
         $bot = new RandomPlayer($seed, $situation['characters']);

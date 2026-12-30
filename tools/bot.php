@@ -46,7 +46,7 @@ try {
  * `farm run`: the working tree as it is now, the seeds of `BOT_SEEDS`, and those
  * variables of botfarm.json's `env_allowed` that are set here.
  *
- * @param list<string> $args for `farm run`
+ * $args: for `farm run`
  */
 function farm(string $root, array $manifest, array $args): int
 {
@@ -66,7 +66,7 @@ function farm(string $root, array $manifest, array $args): int
     return $status;
 }
 
-/** @param list<string> $args for ParaTest */
+/** $args: for ParaTest */
 function coverage(string $root, array $manifest, array $args): int
 {
     if (BotCoverage::driver() === null) {
@@ -112,7 +112,7 @@ function coverage(string $root, array $manifest, array $args): int
     return $status;
 }
 
-/** @return list<string> a line for each of {@see COUNTED} with something rare on that code */
+/** Returns a line for each of {@see COUNTED} with something rare on that code */
 function rare(string $code): array
 {
     $sums = [];
@@ -142,8 +142,6 @@ function rare(string $code): array
 /**
  * Per code, newest last: games, seeds, rounds and end reasons, overall, per kind
  * of game and per knob, then each failure with its file.
- *
- * @param list<array<string, mixed>> $entries
  */
 function report(array $entries): int
 {
@@ -201,7 +199,6 @@ function kind(array $entry): string
     return implode(', ', array_map(fn(string $key, mixed $value) => "{$key} " . (is_scalar($value) ? $value : json_encode($value)), array_keys($fields), $fields));
 }
 
-/** @param non-empty-array<array<string, mixed>> $games */
 function summary(array $games): string
 {
     $moves = array_column($games, 'moves');
@@ -219,7 +216,7 @@ function tally(array $games, string $key): string
     return implode(', ', array_map(fn(int|string $value, int $n) => "{$value} ×{$n}", array_keys($counts), $counts));
 }
 
-/** `1-3,7`. @param list<int> $seeds */
+/** `1-3,7`. */
 function compactSeeds(array $seeds): string
 {
     $seeds = array_values(array_unique($seeds));

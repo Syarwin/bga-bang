@@ -1,6 +1,7 @@
 <?php
 namespace Bga\Games\Bang\Cards\Events;
 use Bga\Games\Bang\Models\AbstractEventCard;
+use Bga\Games\Bang\Models\Player;
 
 class HighNoon extends AbstractEventCard
 {
@@ -15,7 +16,7 @@ class HighNoon extends AbstractEventCard
     $this->expansion = HIGH_NOON;
   }
 
-  public function resolveEffect($player = null)
+  public function resolveEffect(?Player $player = null): void
   {
     $player->loseLife();
   }

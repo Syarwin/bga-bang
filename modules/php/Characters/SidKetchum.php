@@ -39,7 +39,7 @@ class SidKetchum extends \Bga\Games\Bang\Models\Player
     return $this->addAbility(parent::getBeerOptions());
   }
 
-  public function getDefensiveOptions()
+  public function getDefensiveOptions(): array
   {
     return $this->addAbilityWhenHurt(parent::getDefensiveOptions());
   }

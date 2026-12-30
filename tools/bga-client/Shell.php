@@ -167,7 +167,7 @@ final class Shell
         return str_replace('https://studio.boardgamearena.com/blank', '/blank', $html);
     }
 
-    /** `game_interface_width` of the served tree's gameinfos, with BGA's defaults. @return array{min: int, autoscale: bool|string} */
+    /** `game_interface_width` of the served tree's gameinfos, with BGA's defaults. */
     public function interfaceWidth(): array
     {
         $width = Jsonc::game($this->h->gameDir, 'gameinfos')['game_interface_width'] ?? [];
@@ -405,13 +405,13 @@ final class Shell
         return substr($html, 0, $start) . json_encode($prefs, JSON_UNESCAPED_SLASHES) . substr($html, $end);
     }
 
-    /** @return array<string, array> gamepreferences.jsonc, by id */
+    /** Returns gamepreferences.jsonc, by id */
     private function gamePrefs(): array
     {
         return Jsonc::game($this->h->gameDir, 'gamepreferences');
     }
 
-    /** @return array<int, array> a preference's values by value: a list (BGA's generic ones) is numbered from 0 */
+    /** Returns a preference's values by value: a list (BGA's generic ones) is numbered from 0 */
     private static function prefValues(array $pref): array
     {
         $values = [];
@@ -422,7 +422,7 @@ final class Shell
         return $values;
     }
 
-    /** @return list<int> the player ids by `player_no` */
+    /** Returns the player ids by `player_no` */
     private function seats(array $players): array
     {
         $seats = array_map(fn(array $p): int => (int) $p['no'], $players);

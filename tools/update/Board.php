@@ -13,7 +13,6 @@ final class Board
 {
     private const FIRST_PLAYER = 2001;
 
-    /** @return list<int> */
     public static function seats(int $players): array
     {
         return range(self::FIRST_PLAYER, self::FIRST_PLAYER + $players - 1);
@@ -59,7 +58,6 @@ final class Board
         return $this->variable('stackCtx') ?? [];
     }
 
-    /** @return list<array> */
     public function atoms(int $state): array
     {
         return array_values(array_filter($this->variable('stack') ?? [], fn(array $atom) => $atom['state'] === $state));

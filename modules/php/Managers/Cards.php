@@ -1,5 +1,6 @@
 <?php
 namespace Bga\Games\Bang\Managers;
+use Bga\Games\Bang\Helpers\Collection;
 use Bga\Games\Bang\Helpers\Utils;
 use Bga\Games\Bang\Core\Notifications;
 use Bga\Games\Bang\Game;
@@ -197,13 +198,7 @@ class Cards extends \Bga\Games\Bang\Helpers\Pieces
     Cards::move($cId, [LOCATION_HAND, $player->getId()]);
   }
 
-  /**
-   * @param string $name
-   * @param int $nbr
-   * @param string $fromLocation
-   * @return \Bga\Games\Bang\Helpers\Collection
-   */
-  public static function drawForLocation($name, $nbr, $fromLocation = LOCATION_DECK, $discardBeforeDraw = true)
+  public static function drawForLocation(string $name, int $nbr, string $fromLocation = LOCATION_DECK, bool $discardBeforeDraw = true): Collection
   {
     if ($discardBeforeDraw) {
       $cards = Cards::getInLocation($name);
@@ -225,11 +220,7 @@ class Cards extends \Bga\Games\Bang\Helpers\Pieces
     self::insertOnTop($cId, LOCATION_DECK);
   }
 
-  /**
-   * @param int[] $cardsIds
-   * @return void
-   */
-  public static function putManyOnDeck($cardsIds)
+  public static function putManyOnDeck(array $cardsIds): void
   {
     foreach ($cardsIds as $cardId) {
       self::insertOnTop($cardId, LOCATION_DECK);

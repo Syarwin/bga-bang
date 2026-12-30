@@ -68,8 +68,8 @@ if ($names === []) {
 }
 
 /**
- * @param array<string, list<string>> $jobs name => arguments of this script
- * @return list<string> the names that failed
+ * $jobs: name => arguments of this script
+ * Returns the names that failed
  */
 function runAll(array $jobs): array
 {

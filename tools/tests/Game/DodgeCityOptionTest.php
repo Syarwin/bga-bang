@@ -115,13 +115,12 @@ final class DodgeCityOptionTest extends TestCase
         return ['a table without the option' => [[]], 'off' => [[OPTION_DODGE_CITY => 0]]];
     }
 
-    /** @return list<int> */
     private function expansions(): array
     {
         return $this->h->loadPage($this->playerId(1))['gamedatas']['expansions'];
     }
 
-    /** @return list<string> type, value and suit */
+    /** Returns type, value and suit */
     private function cardsOfTheTable(): array
     {
         $cards = $this->h->read(fn() => array_values(

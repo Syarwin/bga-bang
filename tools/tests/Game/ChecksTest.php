@@ -28,8 +28,6 @@ final class ChecksTest extends TestCase
 
     /**
      * The Sheriff, in seat 1, is at playCard.
-     *
-     * @param list<string> $rules
      */
     #[DataProvider('brokenTables')]
     public function testABrokenTableIsNoticed(array $rules, string ...$sql): void
@@ -80,10 +78,6 @@ final class ChecksTest extends TestCase
         ];
     }
 
-    /**
-     * @param list<string>         $rules
-     * @param array<string, mixed> $args
-     */
     #[DataProvider('notifications')]
     public function testABadNotificationIsNoticed(array $rules, string $type, string $log, array $args): void
     {
@@ -106,10 +100,7 @@ final class ChecksTest extends TestCase
         ];
     }
 
-    /**
-     * @param list<string> $failures
-     * @return list<string> the ids of the rules broken
-     */
+    /** Returns the ids of the rules broken */
     private static function rules(array $failures): array
     {
         return array_values(array_unique(array_map(fn(string $failure) => strstr($failure, ':', true), $failures)));

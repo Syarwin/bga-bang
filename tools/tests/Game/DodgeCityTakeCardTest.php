@@ -245,7 +245,7 @@ final class DodgeCityTakeCardTest extends TestCase
         $this->give(1, CARD_MISSED);
     }
 
-    /** @return array{int, ?int} the card, ready to be played, and the one discarded with it */
+    /** Returns the card, ready to be played, and the one discarded with it */
     private function ready(int $card): array
     {
         return $card === CARD_RAG_TIME ? $this->give(1, $card, CARD_JAIL) : [$this->inPlay(1, $card)[0], null];

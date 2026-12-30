@@ -31,7 +31,6 @@ final class HiddenInformationTest extends TestCase
         ],
     ];
 
-    /** @param array<int, int> $options */
     #[DataProvider('games')]
     public function testAWholeGameKeepsItsSecrets(string $style, array $options): void
     {
@@ -204,10 +203,7 @@ final class HiddenInformationTest extends TestCase
         $this->assertContains('H3', self::rules($now->inPage($this->playerId(1), $page)));
     }
 
-    /**
-     * @param list<string> $leaks
-     * @return list<string> the ids of the rules broken
-     */
+    /** Returns the ids of the rules broken */
     private static function rules(array $leaks): array
     {
         $rules = array_values(array_unique(array_map(fn(string $leak) => strstr($leak, ':', true), $leaks)));

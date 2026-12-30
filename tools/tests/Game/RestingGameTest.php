@@ -37,10 +37,6 @@ final class RestingGameTest extends TestCase
         ],
     ];
 
-    /**
-     * @param array<int, int> $options
-     * @param array<int, int> $characters
-     */
     #[DataProvider('tables')]
     public function testTheGameReachesItsEnd(int $players, array $options, array $characters): void
     {
@@ -58,13 +54,13 @@ final class RestingGameTest extends TestCase
         }
     }
 
-    /** @return array<int, int> seat => score */
+    /** Returns seat => score */
     private function scores(): array
     {
         return $this->perSeat(fn($player) => $player->getUiData()['score']);
     }
 
-    /** @return array<int, int> seat => 1 for the winners, by who is left */
+    /** Returns seat => 1 for the winners, by who is left */
     private function expectedScores(): array
     {
         $roles = $this->perSeat(fn($player) => $player->getRole());
@@ -81,7 +77,7 @@ final class RestingGameTest extends TestCase
         return array_map(fn(int $role) => in_array($role, $winners, true) ? 1 : 0, $roles);
     }
 
-    /** @return array<int, mixed> seat => what `$fn` returns for the player's model */
+    /** Returns seat => what `$fn` returns for the player's model */
     private function perSeat(callable $fn): array
     {
         $seats = range(1, $this->h->read(fn() => count(Players::getAll())));

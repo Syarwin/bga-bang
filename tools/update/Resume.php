@@ -46,7 +46,7 @@ final class Resume
     {
     }
 
-    /** @return bool false: a check failed */
+    /** Returns false if a check failed */
     public static function one(string $root, string $name, string $schema, bool $toEnd): bool
     {
         $resume = new self($root, $name, $schema);
@@ -130,7 +130,7 @@ final class Resume
         return "{$old['name']}, {$played} moves" . ($ended ? ' to the end' : '');
     }
 
-    /** @return array{state: int, name: string, active: list<int>, move: array} from the old code, in a process of its own */
+    /** From the old code, in a process of its own */
     private function oldPage(): array
     {
         $this->step = 'the old page';
@@ -167,7 +167,7 @@ final class Resume
         Assert::assertSame([], DbState::diff($rows, DbState::capture()));
     }
 
-    /** @return array<string, array{type: string, default: ?string}> `table.column` => what it is, of the current schema */
+    /** Returns `table.column` => what it is, of the current schema */
     private function columns(): array
     {
         $columns = [];
@@ -350,7 +350,7 @@ final class Resume
         $this->play(new RandomPlayer($seed), self::MOVES);
     }
 
-    /** The bot's list of known bugs: once it is gone, quitting is tried everywhere. @return list<int> */
+    /** The bot's list of known bugs: once it is gone, quitting is tried everywhere. */
     private static function statesNobodyCanQuit(): array
     {
         return (new \ReflectionClass(RandomPlayTest::class))->getConstant('NO_ZOMBIE') ?: [];

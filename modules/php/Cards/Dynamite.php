@@ -71,7 +71,7 @@ class Dynamite extends \Bga\Games\Bang\Models\BlueCard
     return null;
   }
 
-  public function play($player, $args)
+  public function play(Player $player, array $args): void
   {
     Cards::equip($this->id, $player->getId());
   }

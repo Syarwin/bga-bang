@@ -263,7 +263,7 @@ final class DodgeCityBrawlTest extends TestCase
         $this->give(1, CARD_MISSED);
     }
 
-    /** @return array{int, int} the Brawl and the Jail discarded with it */
+    /** Returns the Brawl and the Jail discarded with it */
     private function brawl(): array
     {
         [$brawl, $jail] = $this->give(1, CARD_BRAWL, CARD_JAIL);

@@ -55,8 +55,7 @@ class Snapshots
   }
 
   /**
-   * Puts the table back to what it was $steps actions ago, or as far as the snapshots go
-   * @return int how many actions were taken back
+   * Puts the table back to what it was $steps actions ago, or as far as the snapshots go. Returns how many actions were taken back
    */
   public static function restore(int $steps = 1): int
   {
@@ -203,7 +202,6 @@ class Snapshots
     return $value === null ? 'NULL' : "'" . Game::escapeStringForDB((string) $value) . "'";
   }
 
-  /** @param int[] $multiactive */
   private static function restoreState(int $state, int $active, array $multiactive): void
   {
     $gamestate = Game::get()->gamestate;

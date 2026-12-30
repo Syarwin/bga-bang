@@ -32,10 +32,9 @@ final class Secrets
     ];
 
     /**
-     * @param array<int, string>                                                               $places  card id => location
-     * @param ?int                                                                             $chooser the only player to see the selection
-     * @param array<int, array{role: int, isRoleShown: bool, characters: list<int>, isChosen: bool}> $players
-     * @param ?int                                                                             $event   type of the active event
+     * $places: card id => location
+     * $chooser: the only player to see the selection
+     * $event: type of the active event
      */
     private function __construct(
         private readonly array $places,
@@ -77,8 +76,7 @@ final class Secrets
      * up, a card played earlier in the request and {@see self::isShownByTheRules()}. A role stays shown once it was,
      * also when Dead Man brings its player back.
      *
-     * @param list<array{player: ?int, type: string, log: string, args: array}> $notifications one request's
-     * @return list<string>
+     * $notifications: one request's
      */
     public static function inNotifications(array $notifications, self $before, self $after): array
     {
@@ -122,7 +120,7 @@ final class Secrets
      * - told to one of the two whose hand a card came into or left, and it moved on;
      * - played, discarded or flipped, before the pile was reshuffled or drawn from.
      *
-     * @param list<array{player: ?int, type: string, log: string, args: array}> $later the rest of the request
+     * $later: the rest of the request
      */
     private function isShownByTheRules(int $viewer, string $type, array $payload, array $later): bool
     {
@@ -139,10 +137,7 @@ final class Secrets
             && array_any($later, fn(array $n): bool => $n['type'] === 'reshuffle' || ($n['type'] === 'cardsGained' && $n['args']['src'] === LOCATION_DISCARD));
     }
 
-    /**
-     * @param array{gamedatas: array, args: ?array} $page what {@see Harness::loadPage()} gives the viewer
-     * @return list<string>
-     */
+    /** $page: what {@see Harness::loadPage()} gives the viewer */
     public function inPage(int $viewer, array $page): array
     {
         return $this->find(['gamedatas' => $page['gamedatas'], 'args' => $page['args']], $viewer, $this->hiddenFrom($viewer), 'page');
@@ -158,7 +153,7 @@ final class Secrets
         return new self($this->places, $this->chooser, $players, $this->event);
     }
 
-    /** @return array<int, string> card id => where it is */
+    /** Returns card id => where it is */
     private function hiddenFrom(int $viewer): array
     {
         return array_filter($this->places, fn(string $place): bool => match (true) {
@@ -168,10 +163,7 @@ final class Secrets
         });
     }
 
-    /**
-     * @param array<int, string> $hidden card id => where it is
-     * @return list<string>
-     */
+    /** $hidden: card id => where it is */
     private function find(array $payload, int $viewer, array $hidden, string $path, string $key = ''): array
     {
         $who = $viewer === self::SPECTATOR ? 'everybody' : "player {$viewer}";
@@ -203,7 +195,6 @@ final class Secrets
         return $leaks;
     }
 
-    /** @return list<string> */
     private function findPlayer(array $payload, int $viewer, string $told): array
     {
         $leaks = [];
@@ -226,7 +217,6 @@ final class Secrets
         return $leaks;
     }
 
-    /** @return list<int> */
     private function charactersKnownTo(int $viewer): array
     {
         $known = [];

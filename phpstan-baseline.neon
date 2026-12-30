@@ -19,12 +19,6 @@ parameters:
 			path: modules/php/States/PhaseOneDrawCards.php
 
 		-
-			message: '#^Parameter \#3 \$silent of static method Bga\\Games\\Bang\\Core\\Notifications\:\:drawCardFromDiscard\(\) expects string, true given\.$#'
-			identifier: argument.type
-			count: 1
-			path: modules/php/States/Peyote.php
-
-		-
 			message: '#^Comparison operation "\>" between int\<1, max\> and 0 is always true\.$#'
 			identifier: greater.alwaysTrue
 			count: 1
@@ -47,12 +41,6 @@ parameters:
 			identifier: arguments.count
 			count: 1
 			path: modules/php/Cards/Dynamite.php
-
-		-
-			message: '#^PHPDoc tag @param references unknown parameter\: \$card$#'
-			identifier: parameter.notFound
-			count: 1
-			path: modules/php/Cards/Events/LawOfTheWest.php
 
 		-
 			message: '#^Method Bga\\Games\\Bang\\Models\\AbstractCard\:\:__construct\(\) invoked with 2 parameters, 0\-1 required\.$#'
@@ -157,42 +145,6 @@ parameters:
 			path: modules/php/Core/Notifications.php
 
 		-
-			message: '#^Default value of the parameter \#3 \$silent \(false\) of method Bga\\Games\\Bang\\Core\\Notifications\:\:drawCardFromDiscard\(\) is incompatible with type string\.$#'
-			identifier: parameter.defaultValue
-			count: 1
-			path: modules/php/Core/Notifications.php
-
-		-
-			message: '#^PHPDoc tag @param references unknown parameter\: \$character$#'
-			identifier: parameter.notFound
-			count: 1
-			path: modules/php/Core/Notifications.php
-
-		-
-			message: '#^PHPDoc tag @param references unknown parameter\: \$msgOthersForced$#'
-			identifier: parameter.notFound
-			count: 1
-			path: modules/php/Core/Notifications.php
-
-		-
-			message: '#^Parameter \#5 \$silent of static method Bga\\Games\\Bang\\Core\\Notifications\:\:drawCards\(\) expects bool, string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: modules/php/Core/Notifications.php
-
-		-
-			message: '#^PHPDoc tag @param references unknown parameter\: \$type$#'
-			identifier: parameter.notFound
-			count: 1
-			path: modules/php/Core/Stack.php
-
-		-
-			message: '#^Method Bga\\Games\\Bang\\Helpers\\GameOptions\:\:isEvents\(\) should return string but returns bool\.$#'
-			identifier: return.type
-			count: 1
-			path: modules/php/Helpers/GameOptions.php
-
-		-
 			message: '#^Unreachable statement \- code above always terminates\.$#'
 			identifier: deadCode.unreachable
 			count: 1
@@ -281,12 +233,6 @@ parameters:
 			identifier: phpDoc.parseError
 			count: 1
 			path: modules/php/Models/AbstractEventCard.php
-
-		-
-			message: '#^PHPDoc tag @param references unknown parameter\: \$lastCard$#'
-			identifier: parameter.notFound
-			count: 1
-			path: modules/php/Models/Player.php
 
 		-
 			message: '#^Right side of \|\| is always false\.$#'

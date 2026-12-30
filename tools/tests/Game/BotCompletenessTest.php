@@ -41,7 +41,6 @@ final class BotCompletenessTest extends TestCase
         $this->assertEqualsCanonicalizing(array_values($types), RandomPlayer::TARGET_TYPES);
     }
 
-    /** @return array<int, array{possibleactions: list<string>}> */
     private function states(): array
     {
         $this->newGame();

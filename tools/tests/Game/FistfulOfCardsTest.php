@@ -881,7 +881,6 @@ final class FistfulOfCardsTest extends TestCase
         $this->h->arrange(fn() => Cards::move($this->discardPileIds(), LOCATION_DECK));
     }
 
-    /** @return list<int> */
     private function discardPileIds(): array
     {
         return array_values(Cards::getInLocation(LOCATION_DISCARD)->getIds());
@@ -941,7 +940,7 @@ final class FistfulOfCardsTest extends TestCase
     /**
      * The event comes in play at the start of the Sheriff's second turn, with the hands as given.
      *
-     * @param array<int, list<int>> $hands seat => cards; the other hands are empty
+     * $hands: seat => cards; the other hands are empty
      */
     private function reveals(int $event, array $hands): void
     {

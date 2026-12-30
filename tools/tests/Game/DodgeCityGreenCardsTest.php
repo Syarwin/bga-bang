@@ -518,13 +518,12 @@ final class DodgeCityGreenCardsTest extends TestCase
         $this->play(1, $bang, target: 2);
     }
 
-    /** @return list<int> */
     private function usable(int $seat): array
     {
         return $this->player($seat, fn($player) => array_values($player->getUsableGreenCards()->getIds()));
     }
 
-    /** @return list<int> what a reloaded page dims */
+    /** Returns what a reloaded page dims */
     private function shownAsWaiting(): array
     {
         return $this->h->loadPage($this->playerId(3))['gamedatas']['greenNotReady'];

@@ -40,7 +40,7 @@ class Brawl extends \Bga\Games\Bang\Models\BrownCard
     return null;
   }
 
-  public function play($player, $args)
+  public function play(Player $player, array $args): void
   {
     $this->discardPlayed($player, $args);
     foreach (array_reverse($player->getOrderedOtherPlayers()) as $victimId) {

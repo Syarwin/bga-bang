@@ -154,7 +154,7 @@ final class RegressionTest extends TestCase
         $this->assertEquals($bullets[1] / array_sum($bullets) * 100, $this->h->read(fn($game) => $game->getGameProgression()));
     }
 
-    /** @return list<int> the cards to pick from; seat 1, whose turn it is, is first, with a Beer in hand, the others with nothing */
+    /** Returns the cards to pick from; seat 1, whose turn it is, is first, with a Beer in hand, the others with nothing */
     private function openTheGeneralStore(): array
     {
         $this->newGame();

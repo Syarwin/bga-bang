@@ -1,6 +1,7 @@
 <?php
 namespace Bga\Games\Bang\Characters;
 use Bga\Games\Bang\Managers\Rules;
+use Bga\Games\Bang\Models\AbstractCard;
 
 class SlabtheKiller extends \Bga\Games\Bang\Models\Player
 {
@@ -13,7 +14,7 @@ class SlabtheKiller extends \Bga\Games\Bang\Models\Player
     parent::__construct($row);
   }
 
-  public function getReactAtomForAttack($card, $targetCardId, $secondMissedNeeded)
+  public function getReactAtomForAttack(AbstractCard $card, ?int $targetCardId, bool $secondMissedNeeded): array
   {
     $secondMissedNeeded = $secondMissedNeeded || ($card->getType() === CARD_BANG && Rules::isAbilityAvailable());
     return parent::getReactAtomForAttack($card, $targetCardId, $secondMissedNeeded);

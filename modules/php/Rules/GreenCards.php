@@ -22,7 +22,6 @@ final class GreenCards
 
   /**
    * Only those still in play: one taken or discarded since may be hidden by now
-   * @return int[]
    */
   public static function getNotReadyInPlay(): array
   {

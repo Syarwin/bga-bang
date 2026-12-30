@@ -23,7 +23,7 @@ final class ZombieTest extends TestCase
 
     private int $sheriff;
 
-    /** @return array<string, array{int, int}> the seat that quits, the Sheriff's seat */
+    /** Returns the seat that quits, the Sheriff's seat */
     public static function quitters(): array
     {
         return ['in the first seat' => [1, 4], 'in the last seat' => [4, 3], 'the Sheriff' => [1, 1]];
@@ -416,7 +416,6 @@ final class ZombieTest extends TestCase
         }
     }
 
-    /** @param ?callable(): void $before */
     private function beginTheQuittersTurnUnder(int $event, ?callable $before = null): void
     {
         if ($this->quitter === $this->sheriff) {
@@ -434,7 +433,7 @@ final class ZombieTest extends TestCase
     /**
      * Once round the table, to have the card revealed as the next event.
      *
-     * @param ?callable(): void $before arranges the table just before the reveal
+     * $before: arranges the table just before the reveal
      */
     private function revealToTheSheriff(int $event, ?callable $before = null): void
     {
@@ -448,7 +447,7 @@ final class ZombieTest extends TestCase
         }
     }
 
-    /** @return int the seat next to the quitter's whose turn it now is: the Sheriff, or else the one after them */
+    /** Returns the seat next to the quitter's whose turn it now is: the Sheriff, or else the one after them */
     private function beginTheAttackersTurn(): int
     {
         if ($this->quitter !== $this->sheriff) {

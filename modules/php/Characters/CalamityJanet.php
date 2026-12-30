@@ -7,6 +7,7 @@ use Bga\Games\Bang\Core\Stack;
 use Bga\Games\Bang\Managers\Cards;
 use Bga\Games\Bang\Cards\Bang;
 use Bga\Games\Bang\Managers\Rules;
+use Bga\Games\Bang\Models\AbstractCard;
 
 class CalamityJanet extends \Bga\Games\Bang\Models\Player
 {
@@ -19,7 +20,7 @@ class CalamityJanet extends \Bga\Games\Bang\Models\Player
     parent::__construct($row);
   }
 
-  public function getReactAtomForAttack($card, $targetCardId, $secondMissedNeeded)
+  public function getReactAtomForAttack(AbstractCard $card, ?int $targetCardId, bool $secondMissedNeeded): array
   {
     $atom = parent::getReactAtomForAttack($card, $targetCardId, $secondMissedNeeded);
     if ($card->getType() == CARD_MISSED) {
@@ -47,7 +48,7 @@ class CalamityJanet extends \Bga\Games\Bang\Models\Player
     return $res;
   }
 
-  public function getDefensiveOptions()
+  public function getDefensiveOptions(): array
   {
     $missed = parent::getDefensiveOptions();
     if (Rules::isAbilityAvailable()) {
@@ -82,12 +83,12 @@ class CalamityJanet extends \Bga\Games\Bang\Models\Player
     return $res;
   }
 
-  public function getBangCardTypes()
+  public function getBangCardTypes(): array
   {
     return array_merge(parent::getBangCardTypes(), [CARD_MISSED]);
   }
 
-  public function playCard($card, $args)
+  public function playCard(AbstractCard $card, array $args)
   {
     if ($card->getType() == CARD_MISSED) {
       $args['asBang'] = true;

@@ -57,9 +57,9 @@ trait PlaysTheGame
     /**
      * A table in the Sheriff's first turn: at playCard, or at the choice their character has in phase one.
      *
-     * @param array<int, int> $options    option id => value
-     * @param array<int, int> $characters seat => character; the other seats get plain ones
-     * @param array<int, int> $roles      seat => role; the other seats share what is left, the Sheriff first
+     * $options: option id => value
+     * $characters: seat => character; the other seats get plain ones
+     * $roles: seat => role; the other seats share what is left, the Sheriff first
      */
     protected function newGame(int $players = 4, array $options = [], array $characters = [], array $roles = [], int $seed = 1): void
     {
@@ -99,10 +99,9 @@ trait PlaysTheGame
     }
 
     /**
-     * @param list<int>       $seats
-     * @param array<int, int> $wanted    seat => value
-     * @param list<int>       $available in the order the other seats take them
-     * @return array<int, int> seat => value
+     * $wanted: seat => value
+     * $available: in the order the other seats take them
+     * Returns seat => value
      */
     private static function fillSeats(array $seats, array $wanted, array $available, string $what): array
     {
@@ -122,7 +121,7 @@ trait PlaysTheGame
 
     // ── Arranging ────────────────────────────────────────────────────────────
 
-    /** @return list<int> the ids of the cards added to the hand, in the order asked */
+    /** Returns the ids of the cards added to the hand, in the order asked */
     protected function give(int $seat, int|string ...$cards): array
     {
         return $this->place($cards, function (int $id) use ($seat): void {
@@ -131,7 +130,7 @@ trait PlaysTheGame
         });
     }
 
-    /** @return list<int> the ids of the cards now in front of the player, in the order asked */
+    /** Returns the ids of the cards now in front of the player, in the order asked */
     protected function inPlay(int $seat, int|string ...$cards): array
     {
         return $this->place($cards, fn(int $id) => Cards::equip($id, $this->playerId($seat)));
@@ -163,17 +162,15 @@ trait PlaysTheGame
     }
 
     /**
-     * @param list<int|string> $cards the next cards drawn or flipped, first one first
-     * @return list<int> their ids
+     * $cards: the next cards drawn or flipped, first one first
+     * Returns their ids
      */
     protected function stackDeck(array $cards): array
     {
         return array_reverse($this->place(array_reverse($cards), fn(int $id) => Cards::putOnDeck($id)));
     }
 
-    /**
-     * @return list<int> the ids of the cards put on the discard pile, in the order asked: the last one is on top
-     */
+    /** Returns the ids of the cards put on the discard pile, in the order asked: the last one is on top */
     protected function discard(int|string ...$cards): array
     {
         return $this->place($cards, fn(int $id) => Cards::discard($id));
@@ -182,7 +179,7 @@ trait PlaysTheGame
     /**
      * From the Sheriff's turn, goes once round a table of four to have the card revealed as the next event.
      *
-     * @param ?callable(): void $before arranges the table just before the reveal
+     * $before: arranges the table just before the reveal
      */
     protected function reveal(int $type, ?callable $before = null): void
     {
@@ -228,11 +225,6 @@ trait PlaysTheGame
         return EventCards::get($other->getId());
     }
 
-    /**
-     * @param array<int|string>   $cards
-     * @param callable(int): void $move
-     * @return list<int>
-     */
     private function place(array $cards, callable $move): array
     {
         $ids = [];
@@ -320,7 +312,7 @@ trait PlaysTheGame
         });
     }
 
-    /** @param int ...$ids the cards Sid Ketchum discards */
+    /** $ids: the cards Sid Ketchum discards */
     protected function useAbility(int $seat, int ...$ids): void
     {
         $this->actAs($seat, 'actUseAbility', ['cards' => implode(';', $ids)]);
@@ -341,7 +333,6 @@ trait PlaysTheGame
         $this->actAs($seat, 'actDiscardExcess', ['cards' => implode(';', $ids)]);
     }
 
-    /** @param array<string, mixed> $args */
     protected function actAs(int $seat, string $action, array $args = []): void
     {
         $this->sent = [];
@@ -361,13 +352,11 @@ trait PlaysTheGame
         return $this->h->read(fn() => $fn(Players::get($this->playerId($seat))));
     }
 
-    /** @return list<int> */
     protected function hand(int $seat): array
     {
         return $this->player($seat, fn($player) => array_values($player->getHand()->getIds()));
     }
 
-    /** @return list<int> */
     protected function cardsInPlay(int $seat): array
     {
         return $this->player($seat, fn($player) => array_values($player->getCardsInPlay()->getIds()));
@@ -395,31 +384,29 @@ trait PlaysTheGame
         });
     }
 
-    /** @return array<int, ?array> card id => what the client is offered for it */
+    /** Returns card id => what the client is offered for it */
     protected function options(int $seat): array
     {
         return array_column($this->player($seat, fn($player) => $player->getHandOptions())['cards'], 'options', 'id');
     }
 
-    /** @return list<int> player ids */
+    /** Returns player ids */
     protected function offeredTargets(int $seat, int $id): array
     {
         return array_values($this->options($seat)[$id]['targets']);
     }
 
-    /** @return list<int> */
     protected function discardPile(): array
     {
         return $this->h->read(fn() => array_values(Cards::getInLocation(LOCATION_DISCARD)->getIds()));
     }
 
-    /** @return list<int> */
     protected function selection(): array
     {
         return $this->h->read(fn() => array_values(Cards::getSelection()->getIds()));
     }
 
-    /** @return list<int> ids of the cards the last action named to the whole table as drawn */
+    /** Returns ids of the cards the last action named to the whole table as drawn */
     protected function cardsShownToEverybody(): array
     {
         $ids = [];
@@ -454,7 +441,7 @@ trait PlaysTheGame
         $this->assertArrayNotHasKey($id, $this->options($seat));
     }
 
-    /** @param int ...$types every card in the hand, in any order */
+    /** $types: every card in the hand, in any order */
     protected function assertHand(int $seat, int ...$types): void
     {
         $hand = $this->player($seat, fn($player) => array_values($player->getHand()->map(fn($card) => $card->getType())->toArray()));
@@ -468,7 +455,6 @@ trait PlaysTheGame
         $this->assertStringContainsString($text, implode("\n", $lines));
     }
 
-    /** @param class-string<\Throwable> $exception */
     protected function assertRefused(callable $action, string $exception = \BgaSystemException::class): void
     {
         try {
@@ -481,7 +467,6 @@ trait PlaysTheGame
         $this->fail('The action was accepted');
     }
 
-    /** @param array{log: string, args: array} $notification */
     private static function logLine(array $notification): string
     {
         return preg_replace_callback(

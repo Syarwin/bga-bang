@@ -23,8 +23,7 @@ final class BlueCardsTest extends TestCase
      * Of seven players, seats 2 to 7 are at distance 1, 2, 3, 4, 2 and 1: seat 5 is Paul Regret, one further than he
      * sits. A Mustang takes its seat one further still.
      *
-     * @param list<int> $mustangs  seats with a Mustang
-     * @param list<int> $reachable seats
+     * $mustangs and $reachable are seats.
      */
     #[DataProvider('weapons')]
     public function testAWeaponReachesItsRangeAndNoFurther(?int $weapon, array $mustangs, array $reachable): void
@@ -470,7 +469,7 @@ final class BlueCardsTest extends TestCase
         $this->give(1, CARD_MISSED);
     }
 
-    /** @return list<int> the Barrel of seat 2, shot at by seat 1, then the cards in its hand */
+    /** Returns the Barrel of seat 2, shot at by seat 1, then the cards in its hand */
     private function shootAtABarrel(int ...$hand): array
     {
         $this->table();

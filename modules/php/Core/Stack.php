@@ -186,10 +186,7 @@ class Stack
     Stack::set($stack);
   }
 
-  /**
-   * @param string $type
-   */
-  public static function removeAllAtomsWithState($state)
+  public static function removeAllAtomsWithState(int $state)
   {
     $stack = Stack::get();
     Utils::filter($stack, function ($atom) use ($state) {
@@ -319,12 +316,9 @@ class Stack
   }
 
   /**
-   * Finds the first atom matching all $properties and returns its index
-   *
-   * @param array $properties
-   * @return int -1 if no atom matches $properties, atom position otherwise
+   * Finds the first atom matching all $properties and returns its index, -1 if there is none
    */
-  public static function getFirstIndex($properties)
+  public static function getFirstIndex(array $properties): int
   {
     $stack = Stack::get();
     foreach ($stack as $index => $atom) {

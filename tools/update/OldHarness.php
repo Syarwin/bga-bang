@@ -46,8 +46,6 @@ final class OldHarness
 
     /**
      * A request through `action_bang`, as the old client's `ajaxcall` makes it.
-     *
-     * @param array<string, mixed> $args
      */
     public static function act(Harness $h, int $playerId, string $action, array $args): void
     {

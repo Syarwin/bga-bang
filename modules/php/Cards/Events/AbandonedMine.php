@@ -14,11 +14,7 @@ class AbandonedMine extends AbstractEventCard
     $this->expansion = FISTFUL_OF_CARDS;
   }
 
-  /**
-   * @param string $requestedLocation
-   * @return string
-   */
-  public function getDrawCardsLocation($requestedLocation)
+  public function getDrawCardsLocation(string $requestedLocation): string
   {
     switch ($requestedLocation) {
       case LOCATION_DECK:

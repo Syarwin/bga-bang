@@ -24,13 +24,13 @@ class GreenCard extends AbstractCard
     return true;
   }
 
-  public function getPlayOptions($player)
+  public function getPlayOptions(Player $player)
   {
     $isPlayable = Rules::isCanPlayBlueGreenCards() && !$player->hasCardCopyInPlay($this);
     return $isPlayable ? ['target_types' => [TARGET_NONE]] : null;
   }
 
-  public function play($player, $args)
+  public function play(Player $player, array $args): void
   {
     Cards::equip($this->id, $player->getId());
     GreenCards::markPlayed($this->id);

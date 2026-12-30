@@ -16,10 +16,7 @@ class Peyote extends AbstractEventCard
     $this->expansion = FISTFUL_OF_CARDS;
   }
 
-  /**
-   * @param Player $player
-   */
-  public function resolveEffect($player = null)
+  public function resolveEffect(?Player $player = null): void
   {
     $atom = Stack::newAtom(ST_PEYOTE, [
       'pId' => $player->getId(),
@@ -28,16 +25,12 @@ class Peyote extends AbstractEventCard
     Stack::insertOnTop($atom);
   }
 
-  /**
-   * @param Player $player
-   * @return int
-   */
-  public function getPhaseOneAmountOfCardsToDraw($player)
+  public function getPhaseOneAmountOfCardsToDraw(Player $player): int
   {
     return 0;
   }
 
-  public function isAllowPlayerPhaseOne()
+  public function isAllowPlayerPhaseOne(): bool
   {
     return false;
   }

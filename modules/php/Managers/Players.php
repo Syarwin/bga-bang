@@ -145,11 +145,7 @@ class Players extends \Bga\Games\Bang\Helpers\DB_Manager
     return self::DB()->get(false);
   }
 
-  /**
-   * @param int|null $pId
-   * @return Player
-   */
-  public static function get($pId = null)
+  public static function get(int|string|null $pId = null): Player
   {
     $pId = $pId ?: self::getActiveId();
     return self::DB()
@@ -157,10 +153,7 @@ class Players extends \Bga\Games\Bang\Helpers\DB_Manager
       ->getSingle();
   }
 
-  /**
-   * @return Player
-   */
-  public static function getActive()
+  public static function getActive(): Player
   {
     return self::get();
   }
@@ -300,23 +293,15 @@ class Players extends \Bga\Games\Bang\Helpers\DB_Manager
   }
 
   /**
-   * returns an array of the ids of all living players
-   * @param int $exceptId
-   * @return Collection
+   * returns all living players by id
    */
-  public static function getLivingPlayers($exceptId = null)
+  public static function getLivingPlayers(?int $exceptId = null): Collection
   {
     $playerIds = self::getLivingPlayerIdsStartingWith(null, false, $exceptId);
     return self::idsArrayToCollection($playerIds);
   }
 
-  /**
-   * @param Player|null $player
-   * @param bool $includeGhosts
-   * @param int|null $exceptId
-   * @return array
-   */
-  public static function getLivingPlayerIdsStartingWith($player, $includeGhosts = false, $exceptId = null)
+  public static function getLivingPlayerIdsStartingWith(?Player $player, bool $includeGhosts = false, ?int $exceptId = null): array
   {
     $and = '';
     if ($exceptId !== null) {
@@ -333,23 +318,13 @@ class Players extends \Bga\Games\Bang\Helpers\DB_Manager
     }, $playerIds);
   }
 
-  /**
-   * @param Player $player
-   * @param bool $includeGhosts
-   * @param int|null $exceptId
-   * @return Collection
-   */
-  public static function getLivingPlayersStartingWith($player, $includeGhosts = false, $exceptId = null)
+  public static function getLivingPlayersStartingWith(?Player $player, bool $includeGhosts = false, ?int $exceptId = null): Collection
   {
     $playerIds = self::getLivingPlayerIdsStartingWith($player, $includeGhosts, $exceptId);
     return self::idsArrayToCollection($playerIds);
   }
 
-  /**
-   * @param array $playerIds
-   * @return Collection
-   */
-  private static function idsArrayToCollection($playerIds)
+  private static function idsArrayToCollection(array $playerIds): Collection
   {
     $playersAssoc = [];
     foreach($playerIds as $playerId) {
@@ -358,12 +333,7 @@ class Players extends \Bga\Games\Bang\Helpers\DB_Manager
     return new Collection($playersAssoc);
   }
 
-  /**
-   * @param Player $player
-   * @param boolean $includeGhosts
-   * @return int
-   */
-  public static function getNextId($player, $includeGhosts = false)
+  public static function getNextId(Player $player, bool $includeGhosts = false): int
   {
     $playersIds = self::getLivingPlayerIdsStartingWith($player, $includeGhosts);
     // But current player might not be alive already... Let's find them
@@ -374,22 +344,12 @@ class Players extends \Bga\Games\Bang\Helpers\DB_Manager
     return $playersIds[$currentIndex + 1];
   }
 
-  /**
-   * @param Player $player
-   * @param boolean $includeGhosts
-   * @return Player
-   */
-  public static function getNext($player, $includeGhosts = false)
+  public static function getNext(Player $player, bool $includeGhosts = false): Player
   {
     return self::get(self::getNextId($player, $includeGhosts));
   }
 
-  /**
-   * @param Player $player
-   * @param boolean $includeGhosts
-   * @return Player
-   */
-  public static function getPreviousId($player, $includeGhosts = false)
+  public static function getPreviousId(Player $player, bool $includeGhosts = false): int
   {
     $players = self::getLivingPlayerIdsStartingWith($player, $includeGhosts);
     return $players[count($players)-1];
@@ -397,9 +357,8 @@ class Players extends \Bga\Games\Bang\Helpers\DB_Manager
 
   /**
    * Returns a whole list of all players who agreed to Ghost Town/resurrection possibility disclaimer
-   * @return array
    */
-  public static function getNotAgreedToDisclaimerList()
+  public static function getNotAgreedToDisclaimerList(): array
   {
     $notAgreedToDisclaimer = self::getLivingPlayers()->map(function ($player) {
       return !$player->isAgreedToDisclaimer();

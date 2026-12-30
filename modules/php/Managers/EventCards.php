@@ -131,26 +131,17 @@ class EventCards extends \Bga\Games\Bang\Helpers\Pieces
     return self::countInLocation(LOCATION_EVENTS_DECK);
   }
 
-  /**
-   * @return AbstractEventCard|null
-   */
-  public static function getActive()
+  public static function getActive(): ?AbstractEventCard
   {
     return GameOptions::isEvents() ? self::getTopOf(LOCATION_EVENTS_DISCARD) : null;
   }
 
-  /**
-   * @return AbstractEventCard|null
-   */
-  public static function getNext()
+  public static function getNext(): ?AbstractEventCard
   {
     return GameOptions::isEvents() ? self::getTopOf(LOCATION_EVENTS_DECK) : null;
   }
 
-  /**
-   * @return AbstractEventCard|null
-   */
-  public static function next()
+  public static function next(): ?AbstractEventCard
   {
     $next = self::getNext();
     if ($next) {
@@ -159,21 +150,13 @@ class EventCards extends \Bga\Games\Bang\Helpers\Pieces
     return self::getActive();
   }
 
-  /**
-   * @param Player $player
-   * @return boolean
-   */
-  public static function isResurrectionPossible($player = null)
+  public static function isResurrectionPossible(?Player $player = null): bool
   {
     $active = self::getActive();
     return (!is_null($active) && $active->isResurrectionEffect($player)) || self::isResurrectionToCome($player);
   }
 
-  /**
-   * @param Player $player
-   * @return boolean
-   */
-  public static function isResurrectionToCome($player = null)
+  public static function isResurrectionToCome(?Player $player = null): bool
   {
     $resurrectionCards = self::getInLocation(LOCATION_EVENTS_DECK)->filter(function ($card) use ($player) {
       return $card->isResurrectionEffect($player);
@@ -181,11 +164,7 @@ class EventCards extends \Bga\Games\Bang\Helpers\Pieces
     return count($resurrectionCards) > 0;
   }
 
-  /**
-   * @param array $expansions
-   * @return int
-   */
-  private static function getCurrentExpansionLastCardType($expansions)
+  private static function getCurrentExpansionLastCardType(array $expansions): int
   {
     $currentEventExpansions = self::getCurrentExpansionsIntersection($expansions);
     switch (count($currentEventExpansions)) {
@@ -202,11 +181,7 @@ class EventCards extends \Bga\Games\Bang\Helpers\Pieces
     }
   }
 
-  /**
-   * @param array $expansions
-   * @return array
-   */
-  private static function getCurrentExpansionsIntersection($expansions)
+  private static function getCurrentExpansionsIntersection(array $expansions): array
   {
     $eventExpansions = [HIGH_NOON, FISTFUL_OF_CARDS];
     return array_intersect($expansions, $eventExpansions);

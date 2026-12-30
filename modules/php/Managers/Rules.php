@@ -56,11 +56,7 @@ class Rules extends DB_Manager
     }
   }
 
-  /**
-   * @param Player $player
-   * @param AbstractEventCard $eventCard
-   */
-  public static function setNewTurnRules($player, $eventCard = null)
+  public static function setNewTurnRules(Player $player, ?AbstractEventCard $eventCard = null)
   {
     $amountOfCardsToDraw = $eventCard ? $eventCard->getPhaseOneAmountOfCardsToDraw($player) : $player->defaultCardsToDraw();
     $defaultRules = (new AbstractEventCard())->getRules();
@@ -93,10 +89,7 @@ class Rules extends DB_Manager
     return self::getRule(RULE_PHASE_ONE_PLAYER_ABILITY_DRAW) === '1';
   }
 
-  /**
-   * @return boolean
-   */
-  public static function isPhaseOneEventSpecialDraw()
+  public static function isPhaseOneEventSpecialDraw(): bool
   {
     $eventCard = EventCards::getActive();
     return $eventCard && $eventCard->isPhaseOneSpecialDraw();
@@ -123,11 +116,7 @@ class Rules extends DB_Manager
     return (int) self::getRule(RULE_BANGS_AMOUNT_LEFT);
   }
 
-  /**
-   * @param string $requestedLocation
-   * @return string
-   */
-  public static function getDrawOrDiscardCardsLocation($requestedLocation)
+  public static function getDrawOrDiscardCardsLocation(string $requestedLocation): string
   {
     $eventCard = EventCards::getActive();
     $ctx = Stack::getCtx();
@@ -146,55 +135,37 @@ class Rules extends DB_Manager
     }
   }
 
-  /**
-   * @return boolean
-   */
-  public static function isDistanceForcedToOne()
+  public static function isDistanceForcedToOne(): bool
   {
     $eventCard = EventCards::getActive();
     return $eventCard && $eventCard->isDistanceForcedToOne();
   }
 
-  /**
-   * @return boolean
-   */
-  public static function isAimingCards()
+  public static function isAimingCards(): bool
   {
     $eventCard = EventCards::getActive();
     return $eventCard && $eventCard->isAimingCards();
   }
 
-  /**
-   * @return boolean
-   */
-  public static function isBangStrictlyForbidden()
+  public static function isBangStrictlyForbidden(): bool
   {
     $activeEvent = EventCards::getActive();
     return $activeEvent && $activeEvent->isBangStrictlyForbidden();
   }
 
-  /**
-   * @return boolean
-   */
-  public static function isBangCouldBePlayedWithAnotherBang()
+  public static function isBangCouldBePlayedWithAnotherBang(): bool
   {
     $activeEvent = EventCards::getActive();
     return $activeEvent && $activeEvent->isBangCouldBePlayedWithAnotherBang();
   }
 
-  /**
-   * @return boolean
-   */
-  public static function isCanPlayBlueGreenCards()
+  public static function isCanPlayBlueGreenCards(): bool
   {
     $activeEvent = EventCards::getActive();
     return !$activeEvent || $activeEvent->isCanPlayBlueGreenCards();
   }
 
-  /**
-   * @return boolean
-   */
-  public static function isAllowPlayerPhaseOne()
+  public static function isAllowPlayerPhaseOne(): bool
   {
     $activeEvent = EventCards::getActive();
     return !$activeEvent || $activeEvent->isAllowPlayerPhaseOne();
@@ -203,13 +174,9 @@ class Rules extends DB_Manager
   /**
    * This method returns info about the flip of a card for some effect (i.e. Barrel,Dynamite,BlackJack...) that can be
    * modified by an active event (i.e. Curse,Blessing).
-   *
-   * @param AbstractCard $card The card flipped for the effect
-   * @param string|array $flipSuccessSuit The suit(s) that a specific effect requires to activate
-   * @return array Containing 'flipSuccessful' and 'eventChangedResult' keys. 'eventChangedResult' can be either false or
-   *               an array containing 'event' and 'eventSuitOverride'.
+   * 'eventChangedResult' is either false or an array containing 'eventName' and 'eventSuitOverride'.
    */
-  public static function getSuitOverrideInfo($card, $flipSuccessSuit)
+  public static function getSuitOverrideInfo(AbstractCard $card, string|array $flipSuccessSuit): array
   {
     if (!is_array($flipSuccessSuit)) $flipSuccessSuit = [$flipSuccessSuit];
 
@@ -234,11 +201,7 @@ class Rules extends DB_Manager
     ];
   }
 
-  /**
-   * @param int | null $exceptId
-   * @return boolean
-   */
-  public static function isIgnoreCardsInPlay($exceptId = null) {
+  public static function isIgnoreCardsInPlay(?int $exceptId = null): bool {
     // $exceptId would be used for Belle Star later
     $eventCard = EventCards::getActive();
     return $eventCard && $eventCard->isIgnoreCardsInPlay();

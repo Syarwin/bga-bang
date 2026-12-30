@@ -376,14 +376,8 @@ class Pieces extends DB_Manager
   /**
    * Pick the first "$nbr" pieces on top of specified deck and place it in target location
    * Return pieces infos or void array if no card in the specified location
-   * @param int $nbr
-   * @param string $fromLocation
-   * @param string|array $toLocation
-   * @param null|int $state
-   * @param bool $deckReform
-   * @return Collection
    */
-  public static function pickForLocation($nbr, $fromLocation, $toLocation, $state = 0, $deckReform = true)
+  public static function pickForLocation(int $nbr, string $fromLocation, string|array $toLocation, ?int $state = 0, bool $deckReform = true): Collection
   {
     self::checkLocation($fromLocation);
     self::checkLocation($toLocation);

@@ -14,10 +14,7 @@ class Sniper extends AbstractEventCard
     $this->expansion = FISTFUL_OF_CARDS;
   }
 
-  /**
-   * @return boolean
-   */
-  public function isBangCouldBePlayedWithAnotherBang()
+  public function isBangCouldBePlayedWithAnotherBang(): bool
   {
     return true;
   }

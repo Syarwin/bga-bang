@@ -588,7 +588,7 @@ final class CharactersBTest extends TestCase
         $this->emptyHand(1);
     }
 
-    /** @return list<int> the cards in the hand of seat 2, who is being shot at by Slab the Killer */
+    /** Returns the cards in the hand of seat 2, who is being shot at by Slab the Killer */
     private function slabShoots(int $held, int $alsoHeld = 0, int $character = ROSE_DOOLAN): array
     {
         $this->table(second: $character, first: SLAB_THE_KILLER);

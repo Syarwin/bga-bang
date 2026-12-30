@@ -169,7 +169,7 @@ final class SnapshotsTest extends TestCase
         return (int) Db::value('SELECT COUNT(*) FROM `bang_snapshot`');
     }
 
-    /** @return array<string, array> every row but what an undo leaves alone */
+    /** Returns every row but what an undo leaves alone */
     private function picture(): array
     {
         return DbState::capture(['bang_snapshot', 'log', 'gamelog', 'harness_sent', 'stats'], ['global' => ['3']]);

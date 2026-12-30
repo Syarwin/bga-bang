@@ -66,10 +66,7 @@ class Collection extends \ArrayObject
     return count($this->getArrayCopy());
   }
 
-  /**
-   * @return Collection
-   */
-  public function push($element)
+  public function push($element): Collection
   {
     $current = $this->toAssoc();
     $current[$element->getId()] = $element;

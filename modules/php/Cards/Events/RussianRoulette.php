@@ -4,6 +4,7 @@ use Bga\Games\Bang\Cards\Bang;
 use Bga\Games\Bang\Core\Stack;
 use Bga\Games\Bang\Managers\Players;
 use Bga\Games\Bang\Models\AbstractEventCard;
+use Bga\Games\Bang\Models\Player;
 
 class RussianRoulette extends AbstractEventCard
 {
@@ -17,7 +18,7 @@ class RussianRoulette extends AbstractEventCard
     $this->expansion = FISTFUL_OF_CARDS;
   }
 
-  public function resolveEffect($player = null)
+  public function resolveEffect(?Player $player = null): void
   {
     $players = Players::getLivingPlayersStartingWith($player);
 

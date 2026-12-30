@@ -4,6 +4,7 @@ use Bga\Games\Bang\Managers\Players;
 use Bga\Games\Bang\Managers\Cards;
 use Bga\Games\Bang\Core\Notifications;
 use Bga\Games\Bang\Managers\Rules;
+use Bga\Games\Bang\Models\Player;
 
 class Beer extends \Bga\Games\Bang\Models\BrownCard
 {
@@ -26,7 +27,7 @@ class Beer extends \Bga\Games\Bang\Models\BrownCard
     ];
   }
 
-  public function play($player, $args)
+  public function play(Player $player, array $args): void
   {
     if (!Rules::isBeerAvailable()) {
       throw new \Bga\GameFramework\VisibleSystemException('Error: Beer was playable but not available at the same time. Please report this to BGA bug tracker');
@@ -42,7 +43,7 @@ class Beer extends \Bga\Games\Bang\Models\BrownCard
     }
   }
 
-  public function getPlayOptions($player)
+  public function getPlayOptions(Player $player)
   {
     if (!Rules::isBeerAvailable()) {
       return null;

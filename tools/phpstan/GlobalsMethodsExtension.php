@@ -34,7 +34,6 @@ final class GlobalsMethodsExtension implements MethodsClassReflectionExtension
         }, $type);
     }
 
-    /** @return array{0: 'get'|'set'|'inc', 1: string}|null */
     private function resolve(ClassReflection $classReflection, string $methodName): ?array
     {
         if (!str_ends_with($classReflection->getName(), '\\Core\\Globals')

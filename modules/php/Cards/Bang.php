@@ -29,9 +29,8 @@ class Bang extends BangActionCard
 
   /**
    * Only one bang per turn, unless unlimitedBangs granted by Volcanic or by character
-   * @param Player $player
    */
-  public function getPlayOptions($player)
+  public function getPlayOptions(Player $player)
   {
     $aimingCards = Rules::isAimingCards();
     $bangPossible = !Rules::isBangStrictlyForbidden() && ($player->hasUnlimitedBangs() || Rules::getBangsAmountLeft() > 0);
@@ -65,11 +64,7 @@ class Bang extends BangActionCard
     return $playOptions;
   }
 
-  /**
-   * @param Player $player
-   * @return array
-   */
-  private function getBangsWithoutThisCard($player)
+  private function getBangsWithoutThisCard(Player $player): array
   {
     $bangOptions = [ 'targets' => Players::getLivingPlayers($player->getId())->getIds() ];
     return array_values(array_filter($player->getBangCards($bangOptions)['cards'], function ($card) {
@@ -77,7 +72,7 @@ class Bang extends BangActionCard
     }));
   }
 
-  public function play($player, $args)
+  public function play(Player $player, array $args): void
   {
     // FAQ, Q07. Sniper doesn't count as Bang! (secondCardId is set)
     // FAQ, Q09, Ricochet doesn't count as Bang! ($args['type'] should be 'player', not 'inPlay')

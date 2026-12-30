@@ -28,7 +28,6 @@ use Bga\Games\Bang\Managers\Players;
 use Bga\Games\Bang\Managers\Cards;
 use Bga\Games\Bang\Managers\EventCards;
 use Bga\Games\Bang\Managers\Rules;
-use Bga\Games\Bang\Models\AbstractCard;
 use Bga\Games\Bang\Rules\GreenCards;
 
 require_once __DIR__ . '/constants.inc.php';
@@ -197,18 +196,11 @@ class Game extends Table
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8');
   }
 
-  /**
-   * @return int[]
-   */
   public function parseIds(string $ids): array
   {
     return array_map('intval', array_values(array_filter(explode(';', $ids), fn($id) => $id !== '')));
   }
 
-  /**
-   * @param AbstractCard[] $cards
-   * @return int[]
-   */
   public function idsOf(array $cards): array
   {
     return array_values(array_map(fn($card) => $card->getId(), $cards));
@@ -216,8 +208,6 @@ class Game extends Table
 
   /**
    * Validates a choice sent by a client: all distinct, all among the options it was offered, as many as allowed
-   * @param array<int|string> $chosen
-   * @param array<int|string> $offered
    */
   public function checkOffered(array $chosen, array $offered, int $min = 1, ?int $max = 1): void
   {

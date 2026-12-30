@@ -16,7 +16,6 @@ trait ReactsTrait
 {
   abstract public function getArgs(): array;
 
-  /** @param int[] $ids */
   abstract private function checkReaction(array $ids): void;
 
   abstract private function resolveReaction(Player $player, ?array $ids): void;

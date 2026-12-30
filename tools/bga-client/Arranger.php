@@ -28,11 +28,7 @@ final class Arranger extends Assert
      * The Sheriff's first turn, as `newGame()` leaves it, then each seat's cards.
      * A seat named in `hands` holds exactly those, else what it was dealt.
      *
-     * @param array{players?: int, seed?: int, options?: array<int, int>, characters?: array<int, string>,
-     *     roles?: array<int, string>, hands?: array<int, list<string>>, inPlay?: array<int, list<string>>,
-     *     hp?: array<int, int>, deck?: list<string>, discard?: list<string>, event?: string} $table
-     *
-     * @return array{players: list<int>, hands: array<int, list<int>>, inPlay: array<int, list<int>>, deck: list<int>}
+     * $table's keys, all optional: players, seed, options, characters, roles, hands, inPlay, hp, deck, discard, event
      */
     public function arrange(array $table): array
     {

@@ -526,7 +526,6 @@ final class HarnessTest extends TestCase
         $this->assertSame(['1', '2'], $this->db('getSingleValueList', 'SELECT `id` FROM `fixture_marker` ORDER BY `id`'));
     }
 
-    /** @return iterable<string, array{string, string, 2?: array}> */
     public static function refusedQueries(): iterable
     {
         yield "a framework table" => ['getObjectList', 'SELECT * FROM `player`'];

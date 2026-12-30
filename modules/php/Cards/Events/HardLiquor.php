@@ -16,10 +16,7 @@ class HardLiquor extends AbstractEventCard
     $this->expansion = FISTFUL_OF_CARDS;
   }
 
-  /**
-   * @param Player $player
-   */
-  public function resolveEffect($player = null)
+  public function resolveEffect(?Player $player = null): void
   {
       $atom = Stack::newAtom(ST_HARD_LIQUOR, [
         'pId' => $player->getId(),
@@ -27,7 +24,7 @@ class HardLiquor extends AbstractEventCard
       Stack::insertOnTop($atom);
   }
 
-  public function isAllowPlayerPhaseOne()
+  public function isAllowPlayerPhaseOne(): bool
   {
     return false;
   }

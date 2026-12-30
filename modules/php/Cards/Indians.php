@@ -23,13 +23,7 @@ class Indians extends \Bga\Games\Bang\Models\BrownCard
     ];
   }
 
-  /**
-   * @param Player $player
-   * @param array $args
-   * @return void
-   */
-
-  public function play($player, $args)
+  public function play(Player $player, array $args): void
   {
     parent::play($player, $args);
     $ids = $player->getOrderedOtherPlayers();
@@ -41,7 +35,7 @@ class Indians extends \Bga\Games\Bang\Models\BrownCard
     return $player->getBangCards();
   }
 
-  public function pass($player)
+  public function pass(Player $player)
   {
     $player->loseLife();
   }

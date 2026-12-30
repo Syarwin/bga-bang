@@ -3,6 +3,7 @@ namespace Bga\Games\Bang\Cards\Events;
 use Bga\Games\Bang\Core\Stack;
 use Bga\Games\Bang\Managers\Players;
 use Bga\Games\Bang\Models\AbstractEventCard;
+use Bga\Games\Bang\Models\Player;
 
 class Daltons extends AbstractEventCard
 {
@@ -16,7 +17,7 @@ class Daltons extends AbstractEventCard
     $this->expansion = HIGH_NOON;
   }
 
-  public function resolveEffect($player = null)
+  public function resolveEffect(?Player $player = null): void
   {
     $players = Players::getLivingPlayersStartingWith($player);
     $playersWithBlueCards = $players->filter(function ($player) {

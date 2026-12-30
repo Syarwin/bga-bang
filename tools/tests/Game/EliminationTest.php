@@ -322,9 +322,6 @@ final class EliminationTest extends TestCase
 
     /**
      * The Sheriff keeps a Missed!; nobody else has a card.
-     *
-     * @param array<int, int> $roles
-     * @param array<int, int> $characters
      */
     private function table(int $players = 4, array $roles = [], array $characters = []): void
     {
@@ -350,7 +347,7 @@ final class EliminationTest extends TestCase
         $this->passInTurn();
     }
 
-    /** @param list<int> $dying seats left with one life point; everyone else shot at has a full life */
+    /** $dying: seats left with one life point; everyone else shot at has a full life */
     private function gatling(array $dying): void
     {
         [$gatling] = $this->give(1, CARD_GATLING);

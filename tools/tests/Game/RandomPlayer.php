@@ -79,7 +79,7 @@ final class RandomPlayer extends Bot
     private const CHANGE_PREFERENCE = 0.005;
     private const AGREE_TO_DISCLAIMER = 0.05;
 
-    /** @param list<int> $wanted the characters to take when offered */
+    /** $wanted: the characters to take when offered */
     public function __construct(int $seed, private readonly array $wanted = [])
     {
         parent::__construct($seed);
@@ -112,10 +112,7 @@ final class RandomPlayer extends Bot
         return null;
     }
 
-    /**
-     * @param array<int, array> $players the gamedatas of the players, as `$me` sees them
-     * @return array{action: string, args: array<string, mixed>}
-     */
+    /** $players: the gamedatas of the players, as `$me` sees them */
     private function move(int $stateId, array $args, array $players, int $me): array
     {
         $offered = $args['_private'] ?? [];
@@ -149,7 +146,6 @@ final class RandomPlayer extends Bot
         };
     }
 
-    /** @param list<array{characterId: int}> $offered */
     private function chooseCharacter(array $offered): array
     {
         $ids = array_column($offered, 'characterId');
@@ -192,7 +188,7 @@ final class RandomPlayer extends Bot
     /**
      * Law Of The West: the server refuses another card of the highlighted card's kind, and says so.
      *
-     * @return list<array{id: int}> the cards a player would click
+     * Returns the cards a player would click
      */
     private static function highlightedFirst(array $cards, array $player): array
     {
@@ -214,8 +210,7 @@ final class RandomPlayer extends Bot
     /**
      * Everything the client can send after a click on this card.
      *
-     * @param array<int, array> $cards the offered cards by id
-     * @return list<array<string, mixed>>
+     * $cards: the offered cards by id
      */
     private function waysToPlay(array $card, array $cards, array $players, int $me, int $alsoDiscarded = 0): array
     {
@@ -300,7 +295,6 @@ final class RandomPlayer extends Bot
         return self::send('actReact', ['cards' => implode(';', $chosen)]);
     }
 
-    /** @param list<int> $handIds */
     private function reactBeer(array $args, array $handIds): array
     {
         $beers = $args['_private']['cards'] ?? [];
@@ -335,10 +329,7 @@ final class RandomPlayer extends Bot
         return self::send('actDiscardCardsRanch', ['cardIds' => $this->someIds($cards, $this->random->getInt(1, count($cards)))]);
     }
 
-    /**
-     * @param list<array{id: int}> $cards
-     * @return string `$amount` of their ids, in random order, as the client sends them
-     */
+    /** Returns `$amount` of their ids, in random order, as the client sends them */
     private function someIds(array $cards, int $amount): string
     {
         if ($amount < 1 || $amount > count($cards)) {
@@ -348,10 +339,6 @@ final class RandomPlayer extends Bot
         return implode(';', array_slice($this->random->shuffleArray(array_column($cards, 'id')), 0, $amount));
     }
 
-    /**
-     * @param array<string, mixed> $args
-     * @return array{action: string, args: array<string, mixed>}
-     */
     private static function send(string $action, array $args = []): array
     {
         return ['action' => $action, 'args' => $args];

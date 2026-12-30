@@ -48,9 +48,8 @@ class AbstractCard implements \JsonSerializable
 
   /**
    * getUiData: used in frontend to display cards
-   * @return array
    */
-  public function getUIData()
+  public function getUIData(): array
   {
     return [
       'type' => $this->type,
@@ -168,16 +167,15 @@ class AbstractCard implements \JsonSerializable
    * getPlayOption : default function to know which card can be played by $player
    * return: type of option and targets if any
    */
-  public function getPlayOptions($player)
+  public function getPlayOptions(Player $player)
   {
     return [];
   }
 
   /**
    * play : default function to play a card that. Can be used for cards that have only symbols
-   * return: null if the game should continue the play loop, "stateName" if another state need to be called
    */
-  public function play($player, $args)
+  public function play(Player $player, array $args): void
   {
   }
 
@@ -220,9 +218,8 @@ class AbstractCard implements \JsonSerializable
 
   /**
    * pass: default function to handle reaction by clicking "pass" button
-   * @param Player $player
    */
-  public function pass($player)
+  public function pass(Player $player)
   {
     if ($this->effect['type'] === BASIC_ATTACK) {
       Stack::unsuspendNext(ST_REACT);

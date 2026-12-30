@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace Bga\Games\Bang\Cards;
 
 use Bga\Games\Bang\Core\Notifications;
+use Bga\Games\Bang\Models\Player;
 
 class Whisky extends \Bga\Games\Bang\Models\BrownCard
 {
@@ -28,7 +29,7 @@ class Whisky extends \Bga\Games\Bang\Models\BrownCard
     ];
   }
 
-  public function getPlayOptions($player)
+  public function getPlayOptions(Player $player)
   {
     $options = parent::getPlayOptions($player);
     if (!is_null($options) && $player->getHp() === $player->getBullets()) {
@@ -37,7 +38,7 @@ class Whisky extends \Bga\Games\Bang\Models\BrownCard
     return $options;
   }
 
-  public function play($player, $args)
+  public function play(Player $player, array $args): void
   {
     if ($player->getHp() === $player->getBullets()) {
       Notifications::tell(unreleased('Whisky had no effect because ${player_name} has maximum amount of life points'), ['player' => $player]);

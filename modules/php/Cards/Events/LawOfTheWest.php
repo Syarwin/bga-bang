@@ -5,7 +5,6 @@ use Bga\Games\Bang\Core\Notifications;
 use Bga\Games\Bang\Core\Stack;
 use Bga\Games\Bang\Managers\Cards;
 use Bga\Games\Bang\Managers\Rules;
-use Bga\Games\Bang\Models\AbstractCard;
 use Bga\Games\Bang\Models\AbstractEventCard;
 use Bga\Games\Bang\Models\Player;
 
@@ -21,29 +20,19 @@ class LawOfTheWest extends AbstractEventCard
     $this->expansion = FISTFUL_OF_CARDS;
   }
 
-  /**
-   * @return array
-   */
-  public function getRules()
+  public function getRules(): array
   {
     return parent::getRules() + [
       RULE_PHASE_ONE_CARDS_DRAW_BEGINNING => 1,
     ];
   }
 
-  /**
-   * @return boolean
-   */
-  public function isPhaseOneSpecialDraw()
+  public function isPhaseOneSpecialDraw(): bool
   {
     return true;
   }
 
-  /**
-   * @param Player $player
-   * @return void
-   */
-  public function drawCardsPhaseOne($player)
+  public function drawCardsPhaseOne(Player $player): void
   {
     $ctx = Stack::getCtx();
     // Looks like a character already have drawn something!
@@ -64,22 +53,13 @@ class LawOfTheWest extends AbstractEventCard
     }
   }
 
-  /**
-   * @param Player $player
-   * @return int
-   */
-  private function drawACardPublicly($player)
+  private function drawACardPublicly(Player $player): int
   {
     $cards = $player->drawCards(1, true);
     return $cards->first()->getId();
   }
 
-  /**
-   * @param AbstractCard $card
-   * @param Player $player
-   * @return void
-   */
-  public function resolveEffect($player = null)
+  public function resolveEffect(?Player $player = null): void
   {
     if (Globals::getMustPlayCardId() !== 0) {
       $card = Cards::get(Globals::getMustPlayCardId());

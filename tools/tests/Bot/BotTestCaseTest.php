@@ -130,7 +130,7 @@ final class BotTestCaseTest extends TestCase
         $this->fail("the bot did not notice: {$fault}");
     }
 
-    /** @return string the results file */
+    /** Returns the results file */
     private function onTheFarm(): string
     {
         mkdir($this->dir);
@@ -141,13 +141,11 @@ final class BotTestCaseTest extends TestCase
         return "{$this->dir}/results.jsonl";
     }
 
-    /** @return list<array<string, mixed>> */
     private function results(string $file): array
     {
         return array_map(fn(string $line) => json_decode($line, true), file($file));
     }
 
-    /** @return list<array<string, mixed>> */
     private function log(): array
     {
         return iterator_to_array(BotRuns::each(), false);

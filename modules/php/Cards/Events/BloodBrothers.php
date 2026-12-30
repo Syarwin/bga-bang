@@ -16,11 +16,7 @@ class BloodBrothers extends AbstractEventCard
     $this->expansion = FISTFUL_OF_CARDS;
   }
 
-  /**
-   * @param Player|null $player
-   * @return void
-   */
-  public function resolveEffect($player = null)
+  public function resolveEffect(?Player $player = null): void
   {
     $atom = Stack::newSimpleAtom(ST_BLOOD_BROTHERS, $player->getId());
     Stack::insertOnTop($atom);
