@@ -26,7 +26,7 @@ final class Secrets
     /** `src_id` is a card in play, an event or a player; `used` holds card types and characters. */
     private const OTHER_NUMBERS = [
         'active_player', 'amount', 'amountToPick', 'attacker', 'bangsLeft', 'bullets', 'character', 'characterId', 'color', 'deckCount',
-        'distances', 'eliminated', 'eventsDeckCount', 'handCount', 'hp', 'ignore', 'missedNeeded', 'n', 'no', 'notAgreedToDisclaimer',
+        'distances', 'eliminated', 'eventsDeckCount', 'expansions', 'handCount', 'hp', 'ignore', 'missedNeeded', 'n', 'no', 'notAgreedToDisclaimer',
         'opponent', 'options', 'pId', 'playerTurn', 'player_id', 'player_id2', 'players', 'preferences', 'role', 'roundNumber', 'score',
         'src', 'src_id', 'state', 'target_types', 'targets', 'total', 'type', 'used', 'value', 'who_quits',
     ];

@@ -1,9 +1,7 @@
 $transparentWhite:rgba(255,255,255,0.5);
 $darkgray: rgba(50,50,50, 0.8);
 
-$numberOfCharacters:15;
-$numberOfCards:21;
-$numberOfEvents:29;
+$numberOfCharacters: 31;
 $guns: 0,1,2,3,4;
 $actions: 5,6,7,8,9,10,11,12,13,14,15,16;
 $equipments: 17,18,19,20,21;
@@ -116,3 +114,17 @@ $layoutSmall:(
   )
 
 );
+
+@function spritePosition($i, $columns, $rows) {
+  @return ($i % $columns) * 100% / ($columns - 1) (($i - $i % $columns) / $columns) * 100% / ($rows - 1);
+}
+
+@mixin characterSheet($background) {
+  #{$background} {
+    background-image: url("img/card_characters.jpg");
+    background-size: 800% 400%;
+  }
+  @for $i from 0 to $numberOfCharacters {
+    &[data-character="#{$i}"] #{$background} { background-position: spritePosition($i, 8, 4); }
+  }
+}

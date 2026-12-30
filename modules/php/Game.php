@@ -106,7 +106,8 @@ class Game extends Table
       'playerTurn' => Rules::getCurrentPlayerId(),
       'cards' => $cards,
       'distances' => Players::getDistances(),
-      'roundNumber' => Globals::getRoundNumber()
+      'roundNumber' => Globals::getRoundNumber(),
+      'expansions' => GameOptions::getExpansions(),
     ]);
   }
 

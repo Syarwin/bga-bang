@@ -172,8 +172,6 @@
           width: 90px;
           height: 90px;
           margin:5px;
-          background-image:url("img/card_characters.jpg");
-          background-size:cover;
         }
       }
 
@@ -184,9 +182,7 @@
         font-size: 12px;
       }
 
-      @for $i from 0 through $numberOfCharacters {
-        &[data-character="#{$i}"] .dialog-character-background { background-position:$i * 100% / $numberOfCharacters center; }
-      }
+      @include characterSheet(".dialog-character-background");
     }
   }
 }

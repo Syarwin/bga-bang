@@ -74,6 +74,8 @@ interface BangGamedatas extends Gamedatas<BangPlayer> {
     playerTurn: number;
     distances: BangDistances;
     roundNumber: number;
+    /** HIGH_NOON, DODGE_CITY, FISTFUL_OF_CARDS */
+    expansions: number[];
     /** The next four only with an event expansion */
     eventsDeckCount?: number;
     eventActive?: BangEventCard | null;

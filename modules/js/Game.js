@@ -4,6 +4,7 @@ import { initAnimationSpeed } from './anim.js';
 import { Cards } from './cards.js';
 import { IGNORABLE_NOTIFICATIONS } from './constants.js';
 import { showGhostTownDisclaimer } from './disclaimer.js';
+import { skipOtherExpansionsImages } from './expansions.js';
 import { Hand } from './hand.js';
 import { showPlayersHelp } from './help.js';
 import { formatLog } from './logFormat.js';
@@ -36,6 +37,7 @@ export class Game {
     }
     setup(gamedatas) {
         const { bga } = this;
+        skipOtherExpansionsImages(bga, gamedatas.expansions);
         initAnimationSpeed(bga);
         bga.gameArea.getElement().insertAdjacentHTML('beforeend', tplBoard());
         const model = new Model(bga, gamedatas);

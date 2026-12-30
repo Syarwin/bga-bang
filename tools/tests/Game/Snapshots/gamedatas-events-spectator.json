@@ -32,6 +32,9 @@
         "type": "int"
     },
     "eventsDeckCount": "int",
+    "expansions": {
+        "*": "int"
+    },
     "notAgreedToDisclaimer": {
         "|": "null",
         "*": "int"

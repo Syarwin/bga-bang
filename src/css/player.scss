@@ -55,8 +55,6 @@ div.bang-character-tooltip {
     width: $cardW / 106 * 90;
     height: $cardH * 105 / 200;
     margin: 5px auto;
-    background-image: url('img/card_characters.jpg');
-    background-size: cover;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -72,11 +70,7 @@ div.bang-character-tooltip {
       background-repeat: no-repeat;
     }
   }
-  @for $i from 0 through $numberOfCharacters {
-    &[data-character='#{$i}'] .player-character-background {
-      background-position: $i * 100% / $numberOfCharacters center;
-    }
-  }
+  @include characterSheet(".player-character-background");
 
   &.empty {
     display: flex;

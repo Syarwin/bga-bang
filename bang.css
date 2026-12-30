@@ -639,8 +639,6 @@ div.bang-character-tooltip div.bang-character-tooltip-sizing .player-character-p
   width: 90.2122641509px;
   height: 89.25px;
   margin: 5px auto;
-  background-image: url("img/card_characters.jpg");
-  background-size: cover;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -655,53 +653,102 @@ div.bang-character-tooltip div.bang-character-tooltip-sizing .player-character-p
   border-radius: 10px;
   background-repeat: no-repeat;
 }
+.player-info .player-character-background {
+  background-image: url("img/card_characters.jpg");
+  background-size: 800% 400%;
+}
 .player-info[data-character="0"] .player-character-background {
-  background-position: 0% center;
+  background-position: 0% 0%;
 }
 .player-info[data-character="1"] .player-character-background {
-  background-position: 6.6666666667% center;
+  background-position: 14.2857142857% 0%;
 }
 .player-info[data-character="2"] .player-character-background {
-  background-position: 13.3333333333% center;
+  background-position: 28.5714285714% 0%;
 }
 .player-info[data-character="3"] .player-character-background {
-  background-position: 20% center;
+  background-position: 42.8571428571% 0%;
 }
 .player-info[data-character="4"] .player-character-background {
-  background-position: 26.6666666667% center;
+  background-position: 57.1428571429% 0%;
 }
 .player-info[data-character="5"] .player-character-background {
-  background-position: 33.3333333333% center;
+  background-position: 71.4285714286% 0%;
 }
 .player-info[data-character="6"] .player-character-background {
-  background-position: 40% center;
+  background-position: 85.7142857143% 0%;
 }
 .player-info[data-character="7"] .player-character-background {
-  background-position: 46.6666666667% center;
+  background-position: 100% 0%;
 }
 .player-info[data-character="8"] .player-character-background {
-  background-position: 53.3333333333% center;
+  background-position: 0% 33.3333333333%;
 }
 .player-info[data-character="9"] .player-character-background {
-  background-position: 60% center;
+  background-position: 14.2857142857% 33.3333333333%;
 }
 .player-info[data-character="10"] .player-character-background {
-  background-position: 66.6666666667% center;
+  background-position: 28.5714285714% 33.3333333333%;
 }
 .player-info[data-character="11"] .player-character-background {
-  background-position: 73.3333333333% center;
+  background-position: 42.8571428571% 33.3333333333%;
 }
 .player-info[data-character="12"] .player-character-background {
-  background-position: 80% center;
+  background-position: 57.1428571429% 33.3333333333%;
 }
 .player-info[data-character="13"] .player-character-background {
-  background-position: 86.6666666667% center;
+  background-position: 71.4285714286% 33.3333333333%;
 }
 .player-info[data-character="14"] .player-character-background {
-  background-position: 93.3333333333% center;
+  background-position: 85.7142857143% 33.3333333333%;
 }
 .player-info[data-character="15"] .player-character-background {
-  background-position: 100% center;
+  background-position: 100% 33.3333333333%;
+}
+.player-info[data-character="16"] .player-character-background {
+  background-position: 0% 66.6666666667%;
+}
+.player-info[data-character="17"] .player-character-background {
+  background-position: 14.2857142857% 66.6666666667%;
+}
+.player-info[data-character="18"] .player-character-background {
+  background-position: 28.5714285714% 66.6666666667%;
+}
+.player-info[data-character="19"] .player-character-background {
+  background-position: 42.8571428571% 66.6666666667%;
+}
+.player-info[data-character="20"] .player-character-background {
+  background-position: 57.1428571429% 66.6666666667%;
+}
+.player-info[data-character="21"] .player-character-background {
+  background-position: 71.4285714286% 66.6666666667%;
+}
+.player-info[data-character="22"] .player-character-background {
+  background-position: 85.7142857143% 66.6666666667%;
+}
+.player-info[data-character="23"] .player-character-background {
+  background-position: 100% 66.6666666667%;
+}
+.player-info[data-character="24"] .player-character-background {
+  background-position: 0% 100%;
+}
+.player-info[data-character="25"] .player-character-background {
+  background-position: 14.2857142857% 100%;
+}
+.player-info[data-character="26"] .player-character-background {
+  background-position: 28.5714285714% 100%;
+}
+.player-info[data-character="27"] .player-character-background {
+  background-position: 42.8571428571% 100%;
+}
+.player-info[data-character="28"] .player-character-background {
+  background-position: 57.1428571429% 100%;
+}
+.player-info[data-character="29"] .player-character-background {
+  background-position: 71.4285714286% 100%;
+}
+.player-info[data-character="30"] .player-character-background {
+  background-position: 85.7142857143% 100%;
 }
 .player-info.empty {
   display: flex;
@@ -1692,212 +1739,254 @@ div.bang-card[data-type="129"] .card-front {
   background-position: 100% center;
 }
 div.bang-card[data-type="0"] .card-background {
-  background-position-x: 0%;
-  background-position-y: 0%;
+  background-image: url("img/card_backgrounds.jpg");
+  background-size: 600% 400%;
+  background-position: 0% 0%;
 }
 div.bang-card[data-type="1"] .card-background {
-  background-position-x: 20%;
-  background-position-y: 0%;
+  background-image: url("img/card_backgrounds.jpg");
+  background-size: 600% 400%;
+  background-position: 20% 0%;
 }
 div.bang-card[data-type="2"] .card-background {
-  background-position-x: 40%;
-  background-position-y: 0%;
+  background-image: url("img/card_backgrounds.jpg");
+  background-size: 600% 400%;
+  background-position: 40% 0%;
 }
 div.bang-card[data-type="3"] .card-background {
-  background-position-x: 60%;
-  background-position-y: 0%;
+  background-image: url("img/card_backgrounds.jpg");
+  background-size: 600% 400%;
+  background-position: 60% 0%;
 }
 div.bang-card[data-type="4"] .card-background {
-  background-position-x: 80%;
-  background-position-y: 0%;
+  background-image: url("img/card_backgrounds.jpg");
+  background-size: 600% 400%;
+  background-position: 80% 0%;
 }
 div.bang-card[data-type="5"] .card-background {
-  background-position-x: 100%;
-  background-position-y: 0%;
+  background-image: url("img/card_backgrounds.jpg");
+  background-size: 600% 400%;
+  background-position: 100% 0%;
 }
 div.bang-card[data-type="6"] .card-background {
-  background-position-x: 0%;
-  background-position-y: 11.1111111111%;
+  background-image: url("img/card_backgrounds.jpg");
+  background-size: 600% 400%;
+  background-position: 0% 33.3333333333%;
 }
 div.bang-card[data-type="7"] .card-background {
-  background-position-x: 20%;
-  background-position-y: 11.1111111111%;
+  background-image: url("img/card_backgrounds.jpg");
+  background-size: 600% 400%;
+  background-position: 20% 33.3333333333%;
 }
 div.bang-card[data-type="8"] .card-background {
-  background-position-x: 40%;
-  background-position-y: 11.1111111111%;
+  background-image: url("img/card_backgrounds.jpg");
+  background-size: 600% 400%;
+  background-position: 40% 33.3333333333%;
 }
 div.bang-card[data-type="9"] .card-background {
-  background-position-x: 60%;
-  background-position-y: 11.1111111111%;
+  background-image: url("img/card_backgrounds.jpg");
+  background-size: 600% 400%;
+  background-position: 60% 33.3333333333%;
 }
 div.bang-card[data-type="10"] .card-background {
-  background-position-x: 80%;
-  background-position-y: 11.1111111111%;
+  background-image: url("img/card_backgrounds.jpg");
+  background-size: 600% 400%;
+  background-position: 80% 33.3333333333%;
 }
 div.bang-card[data-type="11"] .card-background {
-  background-position-x: 100%;
-  background-position-y: 11.1111111111%;
+  background-image: url("img/card_backgrounds.jpg");
+  background-size: 600% 400%;
+  background-position: 100% 33.3333333333%;
 }
 div.bang-card[data-type="12"] .card-background {
-  background-position-x: 0%;
-  background-position-y: 22.2222222222%;
+  background-image: url("img/card_backgrounds.jpg");
+  background-size: 600% 400%;
+  background-position: 0% 66.6666666667%;
 }
 div.bang-card[data-type="13"] .card-background {
-  background-position-x: 20%;
-  background-position-y: 22.2222222222%;
+  background-image: url("img/card_backgrounds.jpg");
+  background-size: 600% 400%;
+  background-position: 20% 66.6666666667%;
 }
 div.bang-card[data-type="14"] .card-background {
-  background-position-x: 40%;
-  background-position-y: 22.2222222222%;
+  background-image: url("img/card_backgrounds.jpg");
+  background-size: 600% 400%;
+  background-position: 40% 66.6666666667%;
 }
 div.bang-card[data-type="15"] .card-background {
-  background-position-x: 60%;
-  background-position-y: 22.2222222222%;
+  background-image: url("img/card_backgrounds.jpg");
+  background-size: 600% 400%;
+  background-position: 60% 66.6666666667%;
 }
 div.bang-card[data-type="16"] .card-background {
-  background-position-x: 80%;
-  background-position-y: 22.2222222222%;
+  background-image: url("img/card_backgrounds.jpg");
+  background-size: 600% 400%;
+  background-position: 80% 66.6666666667%;
 }
 div.bang-card[data-type="17"] .card-background {
-  background-position-x: 100%;
-  background-position-y: 22.2222222222%;
+  background-image: url("img/card_backgrounds.jpg");
+  background-size: 600% 400%;
+  background-position: 100% 66.6666666667%;
 }
 div.bang-card[data-type="18"] .card-background {
-  background-position-x: 0%;
-  background-position-y: 33.3333333333%;
+  background-image: url("img/card_backgrounds.jpg");
+  background-size: 600% 400%;
+  background-position: 0% 100%;
 }
 div.bang-card[data-type="19"] .card-background {
-  background-position-x: 20%;
-  background-position-y: 33.3333333333%;
+  background-image: url("img/card_backgrounds.jpg");
+  background-size: 600% 400%;
+  background-position: 20% 100%;
 }
 div.bang-card[data-type="20"] .card-background {
-  background-position-x: 40%;
-  background-position-y: 33.3333333333%;
+  background-image: url("img/card_backgrounds.jpg");
+  background-size: 600% 400%;
+  background-position: 40% 100%;
 }
 div.bang-card[data-type="21"] .card-background {
-  background-position-x: 60%;
-  background-position-y: 33.3333333333%;
+  background-image: url("img/card_backgrounds.jpg");
+  background-size: 600% 400%;
+  background-position: 60% 100%;
 }
 div.bang-card[data-type="100"] .card-background {
-  background-position-x: 0%;
-  background-position-y: 44.4444444444%;
+  background-image: url("img/card_backgrounds_high_noon.jpg");
+  background-size: 500% 300%;
+  background-position: 0% 0%;
 }
 div.bang-card[data-type="101"] .card-background {
-  background-position-x: 20%;
-  background-position-y: 44.4444444444%;
+  background-image: url("img/card_backgrounds_high_noon.jpg");
+  background-size: 500% 300%;
+  background-position: 25% 0%;
 }
 div.bang-card[data-type="102"] .card-background {
-  background-position-x: 40%;
-  background-position-y: 44.4444444444%;
+  background-image: url("img/card_backgrounds_high_noon.jpg");
+  background-size: 500% 300%;
+  background-position: 50% 0%;
 }
 div.bang-card[data-type="103"] .card-background {
-  background-position-x: 60%;
-  background-position-y: 44.4444444444%;
+  background-image: url("img/card_backgrounds_high_noon.jpg");
+  background-size: 500% 300%;
+  background-position: 75% 0%;
 }
 div.bang-card[data-type="104"] .card-background {
-  background-position-x: 80%;
-  background-position-y: 44.4444444444%;
+  background-image: url("img/card_backgrounds_high_noon.jpg");
+  background-size: 500% 300%;
+  background-position: 100% 0%;
 }
 div.bang-card[data-type="105"] .card-background {
-  background-position-x: 0%;
-  background-position-y: 55.5555555556%;
+  background-image: url("img/card_backgrounds_high_noon.jpg");
+  background-size: 500% 300%;
+  background-position: 0% 50%;
 }
 div.bang-card[data-type="106"] .card-background {
-  background-position-x: 20%;
-  background-position-y: 55.5555555556%;
+  background-image: url("img/card_backgrounds_high_noon.jpg");
+  background-size: 500% 300%;
+  background-position: 25% 50%;
 }
 div.bang-card[data-type="107"] .card-background {
-  background-position-x: 40%;
-  background-position-y: 55.5555555556%;
+  background-image: url("img/card_backgrounds_high_noon.jpg");
+  background-size: 500% 300%;
+  background-position: 50% 50%;
 }
 div.bang-card[data-type="108"] .card-background {
-  background-position-x: 60%;
-  background-position-y: 55.5555555556%;
+  background-image: url("img/card_backgrounds_high_noon.jpg");
+  background-size: 500% 300%;
+  background-position: 75% 50%;
 }
 div.bang-card[data-type="109"] .card-background {
-  background-position-x: 80%;
-  background-position-y: 55.5555555556%;
+  background-image: url("img/card_backgrounds_high_noon.jpg");
+  background-size: 500% 300%;
+  background-position: 100% 50%;
 }
 div.bang-card[data-type="110"] .card-background {
-  background-position-x: 0%;
-  background-position-y: 66.6666666667%;
+  background-image: url("img/card_backgrounds_high_noon.jpg");
+  background-size: 500% 300%;
+  background-position: 0% 100%;
 }
 div.bang-card[data-type="111"] .card-background {
-  background-position-x: 20%;
-  background-position-y: 66.6666666667%;
+  background-image: url("img/card_backgrounds_high_noon.jpg");
+  background-size: 500% 300%;
+  background-position: 25% 100%;
 }
 div.bang-card[data-type="112"] .card-background {
-  background-position-x: 40%;
-  background-position-y: 66.6666666667%;
-}
-div.bang-card[data-type="113"] .card-background {
-  background-position-x: 60%;
-  background-position-y: 66.6666666667%;
-}
-div.bang-card[data-type="114"] .card-background {
-  background-position-x: 80%;
-  background-position-y: 66.6666666667%;
+  background-image: url("img/card_backgrounds_high_noon.jpg");
+  background-size: 500% 300%;
+  background-position: 50% 100%;
 }
 div.bang-card[data-type="115"] .card-background {
-  background-position-x: 0%;
-  background-position-y: 77.7777777778%;
+  background-image: url("img/card_backgrounds_fistful.jpg");
+  background-size: 500% 300%;
+  background-position: 0% 0%;
 }
 div.bang-card[data-type="116"] .card-background {
-  background-position-x: 20%;
-  background-position-y: 77.7777777778%;
+  background-image: url("img/card_backgrounds_fistful.jpg");
+  background-size: 500% 300%;
+  background-position: 25% 0%;
 }
 div.bang-card[data-type="117"] .card-background {
-  background-position-x: 40%;
-  background-position-y: 77.7777777778%;
+  background-image: url("img/card_backgrounds_fistful.jpg");
+  background-size: 500% 300%;
+  background-position: 50% 0%;
 }
 div.bang-card[data-type="118"] .card-background {
-  background-position-x: 60%;
-  background-position-y: 77.7777777778%;
+  background-image: url("img/card_backgrounds_fistful.jpg");
+  background-size: 500% 300%;
+  background-position: 75% 0%;
 }
 div.bang-card[data-type="119"] .card-background {
-  background-position-x: 80%;
-  background-position-y: 77.7777777778%;
+  background-image: url("img/card_backgrounds_fistful.jpg");
+  background-size: 500% 300%;
+  background-position: 100% 0%;
 }
 div.bang-card[data-type="120"] .card-background {
-  background-position-x: 0%;
-  background-position-y: 88.8888888889%;
+  background-image: url("img/card_backgrounds_fistful.jpg");
+  background-size: 500% 300%;
+  background-position: 0% 50%;
 }
 div.bang-card[data-type="121"] .card-background {
-  background-position-x: 20%;
-  background-position-y: 88.8888888889%;
+  background-image: url("img/card_backgrounds_fistful.jpg");
+  background-size: 500% 300%;
+  background-position: 25% 50%;
 }
 div.bang-card[data-type="122"] .card-background {
-  background-position-x: 40%;
-  background-position-y: 88.8888888889%;
+  background-image: url("img/card_backgrounds_fistful.jpg");
+  background-size: 500% 300%;
+  background-position: 50% 50%;
 }
 div.bang-card[data-type="123"] .card-background {
-  background-position-x: 60%;
-  background-position-y: 88.8888888889%;
+  background-image: url("img/card_backgrounds_fistful.jpg");
+  background-size: 500% 300%;
+  background-position: 75% 50%;
 }
 div.bang-card[data-type="124"] .card-background {
-  background-position-x: 80%;
-  background-position-y: 88.8888888889%;
+  background-image: url("img/card_backgrounds_fistful.jpg");
+  background-size: 500% 300%;
+  background-position: 100% 50%;
 }
 div.bang-card[data-type="125"] .card-background {
-  background-position-x: 0%;
-  background-position-y: 100%;
+  background-image: url("img/card_backgrounds_fistful.jpg");
+  background-size: 500% 300%;
+  background-position: 0% 100%;
 }
 div.bang-card[data-type="126"] .card-background {
-  background-position-x: 20%;
-  background-position-y: 100%;
+  background-image: url("img/card_backgrounds_fistful.jpg");
+  background-size: 500% 300%;
+  background-position: 25% 100%;
 }
 div.bang-card[data-type="127"] .card-background {
-  background-position-x: 40%;
-  background-position-y: 100%;
+  background-image: url("img/card_backgrounds_fistful.jpg");
+  background-size: 500% 300%;
+  background-position: 50% 100%;
 }
 div.bang-card[data-type="128"] .card-background {
-  background-position-x: 60%;
-  background-position-y: 100%;
+  background-image: url("img/card_backgrounds_fistful.jpg");
+  background-size: 500% 300%;
+  background-position: 75% 100%;
 }
 div.bang-card[data-type="129"] .card-background {
-  background-position-x: 80%;
-  background-position-y: 100%;
+  background-image: url("img/card_backgrounds_fistful.jpg");
+  background-size: 500% 300%;
+  background-position: 100% 100%;
 }
 div.bang-card .card-front {
   background-image: url("img/card_borders.png");
@@ -1924,8 +2013,6 @@ div.bang-card .card-front .card-background {
   left: 8.5px;
   width: 89.25px;
   height: 123.25px;
-  background-image: url("img/card_backgrounds.jpg");
-  background-size: 600% 1000%;
 }
 div.bang-card .card-front .card-copy {
   position: absolute;
@@ -2293,8 +2380,6 @@ html[data-theme=dark] #role-card {
   width: 90px;
   height: 90px;
   margin: 5px;
-  background-image: url("img/card_characters.jpg");
-  background-size: cover;
 }
 #popin_playersHelp #dialog-players .dialog-character .dialog-character-desc {
   padding: 5px 10px;
@@ -2302,53 +2387,102 @@ html[data-theme=dark] #role-card {
   text-align: center;
   font-size: 12px;
 }
+#popin_playersHelp #dialog-players .dialog-character .dialog-character-background {
+  background-image: url("img/card_characters.jpg");
+  background-size: 800% 400%;
+}
 #popin_playersHelp #dialog-players .dialog-character[data-character="0"] .dialog-character-background {
-  background-position: 0% center;
+  background-position: 0% 0%;
 }
 #popin_playersHelp #dialog-players .dialog-character[data-character="1"] .dialog-character-background {
-  background-position: 6.6666666667% center;
+  background-position: 14.2857142857% 0%;
 }
 #popin_playersHelp #dialog-players .dialog-character[data-character="2"] .dialog-character-background {
-  background-position: 13.3333333333% center;
+  background-position: 28.5714285714% 0%;
 }
 #popin_playersHelp #dialog-players .dialog-character[data-character="3"] .dialog-character-background {
-  background-position: 20% center;
+  background-position: 42.8571428571% 0%;
 }
 #popin_playersHelp #dialog-players .dialog-character[data-character="4"] .dialog-character-background {
-  background-position: 26.6666666667% center;
+  background-position: 57.1428571429% 0%;
 }
 #popin_playersHelp #dialog-players .dialog-character[data-character="5"] .dialog-character-background {
-  background-position: 33.3333333333% center;
+  background-position: 71.4285714286% 0%;
 }
 #popin_playersHelp #dialog-players .dialog-character[data-character="6"] .dialog-character-background {
-  background-position: 40% center;
+  background-position: 85.7142857143% 0%;
 }
 #popin_playersHelp #dialog-players .dialog-character[data-character="7"] .dialog-character-background {
-  background-position: 46.6666666667% center;
+  background-position: 100% 0%;
 }
 #popin_playersHelp #dialog-players .dialog-character[data-character="8"] .dialog-character-background {
-  background-position: 53.3333333333% center;
+  background-position: 0% 33.3333333333%;
 }
 #popin_playersHelp #dialog-players .dialog-character[data-character="9"] .dialog-character-background {
-  background-position: 60% center;
+  background-position: 14.2857142857% 33.3333333333%;
 }
 #popin_playersHelp #dialog-players .dialog-character[data-character="10"] .dialog-character-background {
-  background-position: 66.6666666667% center;
+  background-position: 28.5714285714% 33.3333333333%;
 }
 #popin_playersHelp #dialog-players .dialog-character[data-character="11"] .dialog-character-background {
-  background-position: 73.3333333333% center;
+  background-position: 42.8571428571% 33.3333333333%;
 }
 #popin_playersHelp #dialog-players .dialog-character[data-character="12"] .dialog-character-background {
-  background-position: 80% center;
+  background-position: 57.1428571429% 33.3333333333%;
 }
 #popin_playersHelp #dialog-players .dialog-character[data-character="13"] .dialog-character-background {
-  background-position: 86.6666666667% center;
+  background-position: 71.4285714286% 33.3333333333%;
 }
 #popin_playersHelp #dialog-players .dialog-character[data-character="14"] .dialog-character-background {
-  background-position: 93.3333333333% center;
+  background-position: 85.7142857143% 33.3333333333%;
 }
 #popin_playersHelp #dialog-players .dialog-character[data-character="15"] .dialog-character-background {
-  background-position: 100% center;
+  background-position: 100% 33.3333333333%;
+}
+#popin_playersHelp #dialog-players .dialog-character[data-character="16"] .dialog-character-background {
+  background-position: 0% 66.6666666667%;
+}
+#popin_playersHelp #dialog-players .dialog-character[data-character="17"] .dialog-character-background {
+  background-position: 14.2857142857% 66.6666666667%;
+}
+#popin_playersHelp #dialog-players .dialog-character[data-character="18"] .dialog-character-background {
+  background-position: 28.5714285714% 66.6666666667%;
+}
+#popin_playersHelp #dialog-players .dialog-character[data-character="19"] .dialog-character-background {
+  background-position: 42.8571428571% 66.6666666667%;
+}
+#popin_playersHelp #dialog-players .dialog-character[data-character="20"] .dialog-character-background {
+  background-position: 57.1428571429% 66.6666666667%;
+}
+#popin_playersHelp #dialog-players .dialog-character[data-character="21"] .dialog-character-background {
+  background-position: 71.4285714286% 66.6666666667%;
+}
+#popin_playersHelp #dialog-players .dialog-character[data-character="22"] .dialog-character-background {
+  background-position: 85.7142857143% 66.6666666667%;
+}
+#popin_playersHelp #dialog-players .dialog-character[data-character="23"] .dialog-character-background {
+  background-position: 100% 66.6666666667%;
+}
+#popin_playersHelp #dialog-players .dialog-character[data-character="24"] .dialog-character-background {
+  background-position: 0% 100%;
+}
+#popin_playersHelp #dialog-players .dialog-character[data-character="25"] .dialog-character-background {
+  background-position: 14.2857142857% 100%;
+}
+#popin_playersHelp #dialog-players .dialog-character[data-character="26"] .dialog-character-background {
+  background-position: 28.5714285714% 100%;
+}
+#popin_playersHelp #dialog-players .dialog-character[data-character="27"] .dialog-character-background {
+  background-position: 42.8571428571% 100%;
+}
+#popin_playersHelp #dialog-players .dialog-character[data-character="28"] .dialog-character-background {
+  background-position: 57.1428571429% 100%;
+}
+#popin_playersHelp #dialog-players .dialog-character[data-character="29"] .dialog-character-background {
+  background-position: 71.4285714286% 100%;
+}
+#popin_playersHelp #dialog-players .dialog-character[data-character="30"] .dialog-character-background {
+  background-position: 85.7142857143% 100%;
 }
 
 #popin_bang-information-dialog {

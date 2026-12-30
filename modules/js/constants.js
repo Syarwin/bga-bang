@@ -1,4 +1,7 @@
 export const CLIENT_VERSION = 1;
+export const HIGH_NOON = 1;
+export const DODGE_CITY = 2;
+export const FISTFUL_OF_CARDS = 3;
 export const TARGET_NONE = 0;
 export const TARGET_CARD = 1;
 export const TARGET_PLAYER = 2;
