@@ -69,9 +69,10 @@ export class Cards {
         return all('#discard .bang-card').length;
     }
 
-    private stack(element: HTMLElement | null, order: number): void {
-        element?.style.setProperty('--stack-order', String(order));
-        element?.classList.add('stacked');
+    /** Only for cards lying there: a flying one passes in front of everything, by its `slide` class */
+    private stack(element: HTMLElement, order: number): void {
+        element.style.setProperty('--stack-order', String(order));
+        element.classList.add('stacked');
     }
 
     private async fly(html: string, sourceId: string, targetId: string, duration: number, delay: number = 0): Promise<void> {
@@ -86,8 +87,6 @@ export class Cards {
             this.stack(element, this.discardSize());
             element.classList.add('discarded');
         });
-        // A flight of 1 ms, as in replays, can be over before this line
-        this.stack(byId(`bang-card-${flying.uid}`), this.discardSize());
         this.hand.center();
     }
 
@@ -193,11 +192,6 @@ export class Cards {
                 if (targetId === 'hand' && !args.isSelection) this.add(card, 'hand-cards');
                 if (args.target === 'inPlay') this.add(card, targetId);
             });
-
-            if (args.src === 'deck' || args.src === 'discard') {
-                // Make sure it will pass in front of the discard pile
-                this.stack(byId(`bang-card-${flying.uid}`), this.discardSize() + i);
-            }
         });
 
         if (args.src === 'deck') this.updateDeckCount(args.deckCount!);

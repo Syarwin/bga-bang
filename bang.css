@@ -1626,6 +1626,27 @@ div.bang-card[data-type="15"] .card-front {
 div.bang-card[data-type="16"] .card-front {
   background-position: 20% center;
 }
+div.bang-card[data-type="22"] .card-front {
+  background-position: 20% center;
+}
+div.bang-card[data-type="23"] .card-front {
+  background-position: 20% center;
+}
+div.bang-card[data-type="25"] .card-front {
+  background-position: 20% center;
+}
+div.bang-card[data-type="26"] .card-front {
+  background-position: 20% center;
+}
+div.bang-card[data-type="27"] .card-front {
+  background-position: 20% center;
+}
+div.bang-card[data-type="28"] .card-front {
+  background-position: 20% center;
+}
+div.bang-card[data-type="29"] .card-front {
+  background-position: 20% center;
+}
 div.bang-card[data-type="17"] .card-front {
   background-position: 40% center;
 }
@@ -1639,6 +1660,12 @@ div.bang-card[data-type="20"] .card-front {
   background-position: 40% center;
 }
 div.bang-card[data-type="21"] .card-front {
+  background-position: 40% center;
+}
+div.bang-card[data-type="30"] .card-front {
+  background-position: 40% center;
+}
+div.bang-card[data-type="31"] .card-front {
   background-position: 40% center;
 }
 div.bang-card[data-type="0"] .card-front {

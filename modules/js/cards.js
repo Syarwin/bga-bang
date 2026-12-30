@@ -57,8 +57,8 @@ export class Cards {
         return all('#discard .bang-card').length;
     }
     stack(element, order) {
-        element?.style.setProperty('--stack-order', String(order));
-        element?.classList.add('stacked');
+        element.style.setProperty('--stack-order', String(order));
+        element.classList.add('stacked');
     }
     async fly(html, sourceId, targetId, duration, delay = 0) {
         await this.bga.gameui.slideTemporaryObject(html, 'board', sourceId, targetId, animDur(duration), animDur(delay)).promise;
@@ -70,7 +70,6 @@ export class Cards {
             this.stack(element, this.discardSize());
             element.classList.add('discarded');
         });
-        this.stack(byId(`bang-card-${flying.uid}`), this.discardSize());
         this.hand.center();
     }
     take(cardId, fallback) {
@@ -170,9 +169,6 @@ export class Cards {
                 if (args.target === 'inPlay')
                     this.add(card, targetId);
             });
-            if (args.src === 'deck' || args.src === 'discard') {
-                this.stack(byId(`bang-card-${flying.uid}`), this.discardSize() + i);
-            }
         });
         if (args.src === 'deck')
             this.updateDeckCount(args.deckCount);

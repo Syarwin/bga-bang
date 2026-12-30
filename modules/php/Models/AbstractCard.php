@@ -205,8 +205,17 @@ class AbstractCard implements \JsonSerializable
       } else {
         // E.g. reacting to Bang! using a barrel
         $card->activate($player);
+        return;
       }
+      $card->afterReaction($player);
     }
+  }
+
+  /**
+   * afterReaction: the second effect of a card that has just been used against an attack
+   */
+  public function afterReaction(Player $player): void
+  {
   }
 
   /**

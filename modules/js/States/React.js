@@ -40,6 +40,8 @@ export class React extends State {
             return;
         if (selection.selected.length === 0)
             selection.amount = undefined;
+        if (selection.isIncomplete)
+            selection.highlightCards(this.combinable());
         this.redraw();
         if (selection.amount !== undefined && selection.selected.length >= selection.amount) {
             actions.button('buttonConfirmReact', _('Confirm react'), () => this.confirm());
@@ -47,6 +49,9 @@ export class React extends State {
         else if (selection.selected.length === 1) {
             actions.button('buttonPlayerOneCard', _('Play single card'), () => this.confirm());
         }
+    }
+    combinable() {
+        return (this.args._private?.cards ?? []).filter((card) => card.amount > 1);
     }
     confirm() {
         const { actions, selection } = this.context;

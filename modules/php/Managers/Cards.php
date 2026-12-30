@@ -93,6 +93,8 @@ class Cards extends \Bga\Games\Bang\Helpers\Pieces
     CARD_PEPPERBOX => 'Pepperbox',
     CARD_BUFFALO_RIFLE => 'BuffaloRifle',
     CARD_DERRINGER => 'Derringer',
+    CARD_DODGE => 'Dodge',
+    CARD_BIBLE => 'Bible',
   ];
 
   /*
