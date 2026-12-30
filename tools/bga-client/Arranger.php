@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace BgaTools\Client;
 
+use Bga\Games\Bang\Managers\EventCards;
 use BgaTools\Harness\Harness;
 use BgaTools\Tests\Game\PlaysTheGame;
 use PHPUnit\Framework\Assert;
@@ -28,7 +29,8 @@ final class Arranger extends Assert
      * The Sheriff's first turn, as `newGame()` leaves it, then each seat's cards.
      * A seat named in `hands` holds exactly those, else what it was dealt.
      *
-     * $table's keys, all optional: players, seed, options, characters, roles, hands, inPlay, hp, deck, discard, event
+     * $table's keys, all optional: players, seed, options, characters, roles, hands, inPlay, hp, deck, discard, event,
+     * nextEvent (revealed at the start of the Sheriff's next turn)
      */
     public function arrange(array $table): array
     {
@@ -58,6 +60,10 @@ final class Arranger extends Assert
         }
         foreach ($table['hp'] ?? [] as $seat => $hp) {
             $this->hp((int) $seat, (int) $hp);
+        }
+        if (isset($table['nextEvent'])) {
+            $this->event((int) self::value($table['nextEvent']));
+            $this->h->arrange(fn() => EventCards::insertOnTop(EventCards::getActive()->getId(), LOCATION_EVENTS_DECK));
         }
         if (isset($table['event'])) {
             $this->event((int) self::value($table['event']));

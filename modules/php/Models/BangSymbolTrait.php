@@ -16,7 +16,9 @@ trait BangSymbolTrait
   {
     if ($card->getType() != CARD_BARREL) {
       // Barrel knows how to handle this
-      $missedNeeded = Stack::top()['missedNeeded'] - 1;
+      $atom = Stack::top();
+      // A Ricochet is over once the card it is aimed at has been used
+      $missedNeeded = $card->getId() === ($atom['targetCardId'] ?? null) ? 0 : $atom['missedNeeded'] - 1;
       if ($missedNeeded > 0) {
         Stack::suspendCtx();
       }

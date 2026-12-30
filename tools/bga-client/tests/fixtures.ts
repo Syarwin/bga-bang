@@ -48,6 +48,8 @@ export interface Arranged {
     deck?: string[];
     discard?: string[];
     event?: string;
+    /** Revealed at the start of the Sheriff's next turn */
+    nextEvent?: string;
     prefs?: Record<string, number>;
 }
 

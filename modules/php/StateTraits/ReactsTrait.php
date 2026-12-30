@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace Bga\Games\Bang\StateTraits;
 
 use Bga\GameFramework\States\PossibleAction;
+use Bga\Games\Bang\Cards\Events\RussianRoulette;
 use Bga\Games\Bang\Core\Notifications;
 use Bga\Games\Bang\Core\Snapshots;
 use Bga\Games\Bang\Core\Stack;
@@ -28,9 +29,13 @@ trait ReactsTrait
     $noBarrel = empty($options['cards']);
     $noSpecialAbility = !isset($options['character']) || is_null($options['character']);
     $noCardsInHand = $player->getHand()->empty();
+    $isRussianRoulette = ($args['type'] ?? null) === REACT_TYPE_RUSSIAN_ROULETTE;
+    if ($isRussianRoulette) {
+      RussianRoulette::queueNextRound();
+    }
     // Auto pass
     if ($noBarrel && $noSpecialAbility && $noCardsInHand) {
-      if (isset($args['type']) && $args['type'] === REACT_TYPE_RUSSIAN_ROULETTE) {
+      if ($isRussianRoulette) {
         $this->doEndRussianRoulette();
       } else {
         $this->doReact(null);

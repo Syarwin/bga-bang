@@ -3,6 +3,7 @@ namespace Bga\Games\Bang\Cards\Events;
 use Bga\Games\Bang\Cards\Bang;
 use Bga\Games\Bang\Core\Stack;
 use Bga\Games\Bang\Managers\Players;
+use Bga\Games\Bang\Managers\Rules;
 use Bga\Games\Bang\Models\AbstractEventCard;
 use Bga\Games\Bang\Models\Player;
 
@@ -20,27 +21,32 @@ class RussianRoulette extends AbstractEventCard
 
   public function resolveEffect(?Player $player = null): void
   {
-    $players = Players::getLivingPlayersStartingWith($player);
+    self::queueRound($player, 0);
+  }
 
-    for ($i = 0; $i < 7; $i++) {
-      // Why 7? There's 12 Missed! in a game. Let's say we have 4 players, 2 of them are Jourdonnais and somebody with a Barrel
-      // If Jourdonnais and Barrel ALWAYS work and other 2 players have 6 Missed each, there will be maximum 6 rounds + 1 just in case
-      foreach (array_reverse($players->toArray()) as $player) {
-        $msgActive = clienttranslate('${you} must react to a Russian Roulette event with a Missed! or lose 2 life points');
-        $msgInactive = clienttranslate('${actplayer} must react to a Russian Roulette event with a Missed! or lose 2 life points');
-        $atom = Stack::newAtom(ST_REACT, [
-          'pId' => $player->getId(),
-          'type' => REACT_TYPE_RUSSIAN_ROULETTE,
-          'msgActive' => $msgActive,
-          'msgInactive' => $msgInactive,
-          'src_name' => $this->name,
-          // We need this fake id to insert Bart Cassidy (maybe other) effects after RR resolution
-          'src' => (new Bang(['id' => 999]))->jsonSerialize(),
-          'missedNeeded' => 1,
-          'suspended' => true,
-        ]);
-        Stack::insertOnTop($atom);
-      }
+  /** Called whenever a player is asked: the last one of a round brings the next, so the Roulette can't run out of rounds */
+  public static function queueNextRound(): void
+  {
+    if ((Stack::getNextState()['type'] ?? null) !== REACT_TYPE_RUSSIAN_ROULETTE) {
+      self::queueRound(Players::get(Rules::getCurrentPlayerId()), 1);
+    }
+  }
+
+  private static function queueRound(Player $first, int $position): void
+  {
+    foreach (array_reverse(Players::getLivingPlayersStartingWith($first)->toArray()) as $player) {
+      $atom = Stack::newAtom(ST_REACT, [
+        'pId' => $player->getId(),
+        'type' => REACT_TYPE_RUSSIAN_ROULETTE,
+        'msgActive' => clienttranslate('${you} must react to a Russian Roulette event with a Missed! or lose 2 life points'),
+        'msgInactive' => clienttranslate('${actplayer} must react to a Russian Roulette event with a Missed! or lose 2 life points'),
+        'src_name' => (new self())->name,
+        // We need this fake id to insert Bart Cassidy (maybe other) effects after RR resolution
+        'src' => (new Bang(['id' => 999]))->jsonSerialize(),
+        'missedNeeded' => 1,
+        'suspended' => true,
+      ]);
+      Stack::insertAfter($atom, $position);
     }
   }
 }

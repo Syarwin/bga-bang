@@ -621,6 +621,7 @@ class Player extends \Bga\Games\Bang\Helpers\DB_Manager
   public function getDefensiveOptions(): array
   {
     $missedNeeded = Stack::top()['missedNeeded'] ?? 1;
+    $targetCardId = Stack::top()['targetCardId'] ?? null;
 
     // Defensive cards in hand, then green ones in play
     $res = $this->getHand()
@@ -631,10 +632,11 @@ class Player extends \Bga\Games\Bang\Helpers\DB_Manager
       ->filter(function ($card) {
         return $card->getEffectType() == DEFENSIVE;
       })
-      ->map(function ($card) use ($missedNeeded) {
+      ->map(function ($card) use ($missedNeeded, $targetCardId) {
         return [
           'id' => $card->getId(),
-          'amount' => $missedNeeded,
+          // The card a Ricochet is aimed at is used on its own
+          'amount' => $card->getId() === $targetCardId ? 1 : $missedNeeded,
           'options' => ['target_types' => [TARGET_NONE]],
         ];
       })
