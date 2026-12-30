@@ -15,7 +15,7 @@ final class DodgeCityOptionTest extends TestCase
     use PlaysTheGame;
 
     /** The publisher's card list, doc/RULES_DODGE_CITY.md §2 */
-    private const COPIES_OF_BASE_CARDS = [
+    private const ADDED_CARDS = [
         CARD_BARREL => ['AC'],
         CARD_DYNAMITE => ['10C'],
         CARD_MUSTANG => ['5H'],
@@ -28,9 +28,11 @@ final class DodgeCityOptionTest extends TestCase
         CARD_GENERAL_STORE => ['AS'],
         CARD_INDIANS => ['5D'],
         CARD_PANIC => ['JH'],
+        CARD_BINOCULAR => ['10D'],
+        CARD_HIDEOUT => ['KD'],
     ];
 
-    public function testDodgeCityAddsItsCopiesOfBaseCards(): void
+    public function testDodgeCityAddsItsCards(): void
     {
         $this->newGame();
         $base = $this->cardsOfTheTable();
@@ -39,14 +41,14 @@ final class DodgeCityOptionTest extends TestCase
         $this->newGame(options: [OPTION_DODGE_CITY => 1]);
 
         $added = $base;
-        foreach (self::COPIES_OF_BASE_CARDS as $type => $copies) {
+        foreach (self::ADDED_CARDS as $type => $copies) {
             foreach ($copies as $copy) {
                 $added[] = "{$type} {$copy}";
             }
         }
         sort($added);
         $this->assertCount(80, $base);
-        $this->assertCount(96, $added);
+        $this->assertCount(98, $added);
         $this->assertSame($added, $this->cardsOfTheTable());
     }
 

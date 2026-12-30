@@ -339,3 +339,12 @@ define('REACT_TYPE_RUSSIAN_ROULETTE', 'russian_roulette');
 
 // Raise it, here and in src/ts/constants.ts, when a page loaded before a deploy must be reloaded
 define('CLIENT_VERSION', 1);
+
+/**
+ * In place of BGA's translation marker on the texts of an unreleased expansion: BGA scans the code for its markers, and
+ * translators would see them. On release, put the real marker back.
+ */
+function unreleased(string $text): string
+{
+  return $text;
+}

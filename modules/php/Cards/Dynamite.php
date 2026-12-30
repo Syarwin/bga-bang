@@ -5,6 +5,7 @@ use Bga\Games\Bang\Core\Stack;
 use Bga\Games\Bang\Managers\Cards;
 use Bga\Games\Bang\Managers\Players;
 use Bga\Games\Bang\Managers\Rules;
+use Bga\Games\Bang\Models\Player;
 
 class Dynamite extends \Bga\Games\Bang\Models\BlueCard
 {
@@ -50,11 +51,24 @@ class Dynamite extends \Bga\Games\Bang\Models\BlueCard
       $player->discardCard($this, true); // Discard Dynamite itself
       $player->loseLife(3);
     } else {
-      // TODO : move to next player WITHOUT a dynamite (not needed for base game)
-      $next = Players::getNext($player);
+      $next = $this->getNextHolder($player);
+      if ($next === null) {
+        Notifications::tell(unreleased('${card_name} stays in front of ${player_name}'), ['card' => $this, 'player' => $player]);
+        return;
+      }
       Cards::equip($this->id, $next->getId());
       Notifications::moveCard($this, $player, $next);
     }
+  }
+
+  private function getNextHolder(Player $player): ?Player
+  {
+    foreach (Players::getLivingPlayersStartingWith($player, false, $player->getId()) as $next) {
+      if (!$next->hasCardCopyInPlay($this)) {
+        return $next;
+      }
+    }
+    return null;
   }
 
   public function play($player, $args)
