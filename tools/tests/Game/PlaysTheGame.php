@@ -281,8 +281,9 @@ trait PlaysTheGame
      * @param ?int $target       seat of the player clicked
      * @param ?int $targetCard   id of the card in play clicked, instead of a player
      * @param ?int $secondCard   id of the second BANG! (Sniper)
+     * @param ?int $another      id of the card discarded together with it ("discard another card" symbol)
      */
-    protected function play(int $seat, int $id, ?int $target = null, ?int $targetCard = null, ?int $secondCard = null): void
+    protected function play(int $seat, int $id, ?int $target = null, ?int $targetCard = null, ?int $secondCard = null, ?int $another = null): void
     {
         if ($target !== null && $targetCard !== null) {
             throw new \LogicException('The client sends a player or a card in play, not both');
@@ -296,6 +297,9 @@ trait PlaysTheGame
         }
         if ($secondCard !== null) {
             $args['secondCardId'] = $secondCard;
+        }
+        if ($another !== null) {
+            $args['additionalCardId'] = $another;
         }
         $this->actAs($seat, 'actPlayCard', $args);
     }

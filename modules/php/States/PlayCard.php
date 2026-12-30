@@ -62,6 +62,7 @@ class PlayCard extends GameState
     ?string $optionType = null,
     ?int $optionArg = null,
     ?int $secondCardId = null,
+    ?int $additionalCardId = null,
     int $clientVersion = 0
   ): void {
     $this->game->checkClientVersion($clientVersion);
@@ -71,6 +72,7 @@ class PlayCard extends GameState
       'player' => $player,
       'arg' => $optionArg,
       'secondCardId' => $secondCardId,
+      'additionalCardId' => $additionalCardId,
     ]);
   }
 
@@ -79,9 +81,14 @@ class PlayCard extends GameState
   {
     $this->game->checkClientVersion($clientVersion);
     Snapshots::take();
-    Players::getActive()->forgetLostMustPlayCard();
+    $player = Players::getActive();
+    $player->forgetLostMustPlayCard();
     if (Globals::getIsMustPlayCard()) {
-      throw new \Bga\GameFramework\UserException(clienttranslate('You must play the highlighted card before ending your turn'));
+      if ($player->isCardPlayable(Cards::get(Globals::getMustPlayCardId()))) {
+        throw new \Bga\GameFramework\UserException(clienttranslate('You must play the highlighted card before ending your turn'));
+      }
+      // Sid Ketchum has discarded every card that could go with it
+      Globals::setIsMustPlayCard(false);
     }
     Stack::unsuspendNext(ST_PLAY_CARD);
     Stack::finishState();
@@ -110,10 +117,16 @@ class PlayCard extends GameState
    */
   private function checkPlayArgs(int $cardId, array $args, array $options, Player $player): array
   {
+    if (isset($options['additional_cards'])) {
+      $this->game->checkOffered(array_filter([$args['additionalCardId']]), $options['additional_cards']);
+    } else {
+      $args['additionalCardId'] = null;
+    }
+
     $targetTypes = $options['target_types'];
     if (in_array(TARGET_NONE, $targetTypes)) {
       // The client may still send the target of a choice the player has given up
-      return array_fill_keys(array_keys($args), null);
+      return ['additionalCardId' => $args['additionalCardId']] + array_fill_keys(array_keys($args), null);
     }
 
     $isCardInPlay = $args['type'] === LOCATION_INPLAY;

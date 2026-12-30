@@ -1,12 +1,15 @@
 import { CARD_CAT_BALOU, CARD_JAIL, CARD_PANIC, TARGET_ALL_CARDS, TARGET_CARD, TARGET_NONE, TARGET_PLAYER } from '../constants.js';
 import { all, byId, waitForDisappearance } from '../dom.js';
+import { unreleased } from '../unreleased.js';
 import { State } from './State.js';
 export class PlayCard extends State {
     constructor() {
         super(...arguments);
+        this.offered = [];
         this.card = null;
         this.secondCard = null;
         this.isToSelectSecondCard = false;
+        this.additionalCardId = null;
     }
     enter() {
         if (!this.isActive)
@@ -33,8 +36,10 @@ export class PlayCard extends State {
         this.card = null;
         this.secondCard = null;
         this.isToSelectSecondCard = false;
+        this.additionalCardId = null;
     }
     offer(cards) {
+        this.offered = cards;
         this.context.selection.makeCards(cards, (card) => this.onCard(card));
         this.context.actions.title(_('You can play a card'));
     }
@@ -48,21 +53,37 @@ export class PlayCard extends State {
         }
     }
     pick(card) {
-        const { selection } = this.context;
-        const { options } = card;
         if (this.card && !this.card.options.with_another_card?.cards.some(({ id }) => id === card.id))
             return;
-        all('#hand .bang-card, .player-inplay .bang-card').forEach((element) => {
-            element.classList.remove('selectable', 'mustplay');
-            element.classList.add('unselectable');
-        });
-        this.markSelected(card);
+        this.greyOutCards();
+        this.markSelected(card.id);
         if (this.card) {
-            this.markSelected(this.card);
+            this.markSelected(this.card.id);
         }
         else {
             this.card = card;
         }
+        if (card.options.additional_cards) {
+            this.offerAdditionalCards(card, card.options.additional_cards);
+        }
+        else {
+            this.chooseTarget(card);
+        }
+    }
+    offerAdditionalCards(card, ids) {
+        this.startChoice(unreleased('You must choose another card to discard'));
+        this.context.selection.makeCards(ids.map((id) => ({ id })), ({ id }) => {
+            this.additionalCardId = id;
+            this.greyOutCards();
+            this.markSelected(card.id);
+            this.markSelected(id);
+            this.chooseTarget(card);
+        });
+        this.markSelected(card.id);
+    }
+    chooseTarget(card) {
+        const { selection } = this.context;
+        const { options } = card;
         if (options.with_another_card?.strict && !this.isToSelectSecondCard) {
             selection.highlightCards(options.with_another_card.cards);
             this.startChoice(_('You must choose a second card to play with'));
@@ -101,21 +122,26 @@ export class PlayCard extends State {
             this.offerCardsOf(others, true, options.status_bar_message);
         }
     }
-    markSelected(card) {
-        const element = byId(`bang-card-${card.id}`);
+    greyOutCards() {
+        all('#hand .bang-card, .player-inplay .bang-card').forEach((element) => {
+            element.classList.remove('selectable', 'mustplay');
+            element.classList.add('unselectable');
+        });
+    }
+    markSelected(cardId) {
+        const element = byId(`bang-card-${cardId}`);
         element.classList.remove('unselectable');
         element.classList.add('selected');
     }
     startChoice(title) {
-        const { actions, selection } = this.context;
+        const { actions } = this.context;
         if (title)
             actions.title(title);
         actions.removeButtons();
-        const offered = [...selection.cards];
         actions.button('buttonCancel', _('Undo'), () => {
             this.reset();
             this.redraw();
-            this.offer(offered);
+            this.offer(this.offered);
         }, 'secondary');
     }
     offerPlayers(players) {
@@ -166,7 +192,12 @@ export class PlayCard extends State {
         }
     }
     send(choice) {
-        const data = { id: this.card.id, ...choice, secondCardId: this.secondCard?.id ?? null };
+        const data = {
+            id: this.card.id,
+            ...choice,
+            secondCardId: this.secondCard?.id ?? null,
+            additionalCardId: this.additionalCardId,
+        };
         const isSent = this.context.actions.perform('actPlayCard', data, () => this.restart());
         this.resetChoice();
         if (isSent) {

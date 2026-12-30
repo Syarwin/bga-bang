@@ -406,10 +406,8 @@ class Player extends \Bga\Games\Bang\Helpers\DB_Manager
       return;
     }
 
+    $amount = min($amount, $this->bullets - $this->hp);
     $this->hp += $amount;
-    if ($this->hp > $this->bullets) {
-      $this->hp = $this->bullets;
-    }
     $this->save();
     Notifications::gainedLife($this, $amount);
   }

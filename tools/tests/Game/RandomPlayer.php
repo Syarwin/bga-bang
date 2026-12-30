@@ -219,6 +219,12 @@ final class RandomPlayer extends Bot
         $options = $card['options'];
         $types = $options['target_types'];
         $id = $card['id'];
+        if (isset($options['additional_cards'])) {
+            unset($card['options']['additional_cards']);
+            $discarded = ['additionalCardId' => $this->pick($options['additional_cards'], 'another card to discard')];
+
+            return array_map(fn(array $way) => $way + $discarded, $this->waysToPlay($card, $cards, $players, $me));
+        }
         if (in_array(\TARGET_NONE, $types, true)) {
             return [['id' => $id]];
         }

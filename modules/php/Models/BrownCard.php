@@ -8,6 +8,9 @@ class BrownCard extends AbstractCard
 {
   use CardEffectTrait;
 
+  /** The "discard another card" symbol: it takes another card of the hand to play this one */
+  protected bool $needsAnotherCard = false;
+
   public function getColor()
   {
     return BROWN;
@@ -19,7 +22,12 @@ class BrownCard extends AbstractCard
 
   public function getPlayOptions($player)
   {
-    return $this->getEffectOptions($player);
+    $options = $this->getEffectOptions($player);
+    if (!$this->needsAnotherCard || is_null($options)) {
+      return $options;
+    }
+    $otherCards = array_values(array_diff($player->getHand()->getIds(), [$this->id]));
+    return $otherCards === [] ? null : $options + ['additional_cards' => $otherCards];
   }
 
   public function play($player, $args)

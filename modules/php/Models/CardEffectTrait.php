@@ -61,11 +61,8 @@ trait CardEffectTrait
         if (in_array($this->effect['impacts'], [NONE, ALL, ALL_OTHER])) {
           return ['target_types' => [TARGET_NONE]];
         }
-        if ($this->effect['type'] === BASIC_ATTACK) {
-          $targets = $this->getTargetablePlayers($player);
-          return $targets === [] ? null : ['target_types' => [TARGET_PLAYER], 'targets' => $targets];
-        }
-        break;
+        $targets = $this->getTargetablePlayers($player);
+        return $targets === [] ? null : ['target_types' => [TARGET_PLAYER], 'targets' => $targets];
 
       case DRAW:
       case DISCARD:
@@ -96,6 +93,11 @@ trait CardEffectTrait
   {
     // Played card always go to the discard
     $this->discard();
+    if (isset($args['additionalCardId'])) {
+      $additionalCard = Cards::get($args['additionalCardId']);
+      $additionalCard->discard();
+      Notifications::discardedCard($player, $additionalCard);
+    }
 
     switch ($this->effect['type']) {
       case BASIC_ATTACK:

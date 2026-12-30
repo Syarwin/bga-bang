@@ -105,8 +105,9 @@ trait PlaysWholeGames
     private function playAtTheFirstTarget(int $seat, array $card): void
     {
         $types = $card['options']['target_types'];
+        $another = $card['options']['additional_cards'][0] ?? null;
         if (in_array(TARGET_NONE, $types, true)) {
-            $this->play($seat, $card['id']);
+            $this->play($seat, $card['id'], another: $another);
 
             return;
         }
@@ -118,12 +119,12 @@ trait PlaysWholeGames
         usort($targets, fn(int $a, int $b) => ($a === $seat) <=> ($b === $seat));
         foreach ($targets as $target) {
             if (in_array(TARGET_PLAYER, $types, true) || $this->hand($target) !== []) {
-                $this->play($seat, $card['id'], target: $target, secondCard: $secondCard);
+                $this->play($seat, $card['id'], target: $target, secondCard: $secondCard, another: $another);
 
                 return;
             }
             if ($this->cardsInPlay($target) !== []) {
-                $this->play($seat, $card['id'], targetCard: $this->cardsInPlay($target)[0]);
+                $this->play($seat, $card['id'], targetCard: $this->cardsInPlay($target)[0], another: $another);
 
                 return;
             }

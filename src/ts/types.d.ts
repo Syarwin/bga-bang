@@ -100,6 +100,8 @@ interface BangPlayOptions {
         cards: { id: number }[];
         targets?: number[];
     };
+    /** One of these has to be discarded together with the card */
+    additional_cards?: number[];
 }
 
 interface BangHandCard {

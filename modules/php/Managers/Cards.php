@@ -95,6 +95,9 @@ class Cards extends \Bga\Games\Bang\Helpers\Pieces
     CARD_DERRINGER => 'Derringer',
     CARD_DODGE => 'Dodge',
     CARD_BIBLE => 'Bible',
+    CARD_WHISKY => 'Whisky',
+    CARD_TEQUILA => 'Tequila',
+    CARD_SPRINGFIELD => 'Springfield',
   ];
 
   /*
