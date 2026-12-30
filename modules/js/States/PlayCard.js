@@ -1,4 +1,4 @@
-import { CARD_CAT_BALOU, CARD_JAIL, CARD_PANIC, TARGET_ALL_CARDS, TARGET_CARD, TARGET_NONE, TARGET_PLAYER } from '../constants.js';
+import { CARD_CAN_CAN, CARD_CAT_BALOU, CARD_CONESTOGA, CARD_JAIL, CARD_PANIC, CARD_RAG_TIME, TARGET_ALL_CARDS, TARGET_CARD, TARGET_NONE, TARGET_PLAYER, } from '../constants.js';
 import { all, byId, waitForDisappearance } from '../dom.js';
 import { unreleased } from '../unreleased.js';
 import { State } from './State.js';
@@ -151,27 +151,35 @@ export class PlayCard extends State {
         players.forEach((playerId) => actions.button(`buttonSelectPlayer${playerId}`, model.player(playerId).name, () => selection.clickPlayer(playerId)));
     }
     offerCardsOf(playerIds, cardsOnly, message) {
-        const { model, selection } = this.context;
+        const { selection } = this.context;
         this.startChoice(message ? _(message) : undefined);
         if (!selection.hasPlayers && !cardsOnly) {
-            const withCards = playerIds.filter((playerId) => model.player(playerId).handCount > 0);
+            const withCards = playerIds.filter((playerId) => this.cardsLeftInHand(playerId) > 0);
             selection.makePlayers(withCards, (playerId) => this.onPlayer(playerId));
         }
         const cards = playerIds.flatMap((playerId) => {
             if (!cardsOnly)
                 selection.highlightPlayer(playerId);
-            return all(`#bang-player-${playerId} .bang-card`).map((element) => ({
-                id: Number(element.dataset['id']),
-                playerId,
-            }));
+            return all(`#bang-player-${playerId} .bang-card`)
+                .map((element) => ({ id: Number(element.dataset['id']), playerId }))
+                .filter(({ id }) => id !== this.card.id);
         });
         selection.makeCards(cards, (card) => this.onTargetCard(card));
+        this.markSelected(this.card.id);
+        if (this.additionalCardId !== null)
+            this.markSelected(this.additionalCardId);
+    }
+    cardsLeftInHand(playerId) {
+        const { model } = this.context;
+        const played = playerId === model.playerId ? all('#hand-cards .bang-card.selected').length : 0;
+        return model.player(playerId).handCount - played;
     }
     onPlayer(playerId) {
         const questions = {
             [CARD_JAIL]: _('Are you sure you want to put yourself to Jail?'),
             [CARD_PANIC]: _('Are you sure you want to use Panic! against yourself?'),
             [CARD_CAT_BALOU]: _('Are you sure you want to use Cat balou against yourself?'),
+            ...this.dodgeCityQuestions(unreleased('Are you sure you want to use ${card_name} against yourself?')),
         };
         this.sendUnlessRegretted({ player: playerId, optionType: 'player' }, playerId, questions);
     }
@@ -179,8 +187,13 @@ export class PlayCard extends State {
         const questions = {
             [CARD_PANIC]: _('Are you sure you want to use Panic! against your card?'),
             [CARD_CAT_BALOU]: _('Are you sure you want to use Cat balou against your card?'),
+            ...this.dodgeCityQuestions(unreleased('Are you sure you want to use ${card_name} against your card?')),
         };
         this.sendUnlessRegretted({ player: card.playerId, optionType: 'inPlay', optionArg: card.id }, card.playerId, questions);
+    }
+    dodgeCityQuestions(question) {
+        const types = [CARD_RAG_TIME, CARD_CONESTOGA, CARD_CAN_CAN];
+        return Object.fromEntries(types.map((type) => [type, question.replace('${card_name}', this.context.model.cardName(type))]));
     }
     sendUnlessRegretted(choice, targetId, questions) {
         const question = targetId === this.context.model.playerId ? questions[this.card?.type ?? -1] : undefined;

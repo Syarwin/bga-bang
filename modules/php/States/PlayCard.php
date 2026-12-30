@@ -151,7 +151,8 @@ class PlayCard extends GameState
     }
     $this->game->checkOffered([$args['player']], $targets);
     if ($isCardInPlay) {
-      $this->game->checkOffered([$args['arg']], Cards::getInPlay($args['player'])->getIds());
+      // A green card being used is on its way to the discard pile
+      $this->game->checkOffered([$args['arg']], array_diff(Cards::getInPlay($args['player'])->getIds(), [$cardId]));
     }
     return $args;
   }

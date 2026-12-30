@@ -214,7 +214,7 @@ final class RandomPlayer extends Bot
      * @param array<int, array> $cards the offered cards by id
      * @return list<array<string, mixed>>
      */
-    private function waysToPlay(array $card, array $cards, array $players, int $me): array
+    private function waysToPlay(array $card, array $cards, array $players, int $me, int $alsoDiscarded = 0): array
     {
         $options = $card['options'];
         $types = $options['target_types'];
@@ -223,7 +223,7 @@ final class RandomPlayer extends Bot
             unset($card['options']['additional_cards']);
             $discarded = ['additionalCardId' => $this->pick($options['additional_cards'], 'another card to discard')];
 
-            return array_map(fn(array $way) => $way + $discarded, $this->waysToPlay($card, $cards, $players, $me));
+            return array_map(fn(array $way) => $way + $discarded, $this->waysToPlay($card, $cards, $players, $me, 1));
         }
         if (in_array(\TARGET_NONE, $types, true)) {
             return [['id' => $id]];
@@ -251,12 +251,16 @@ final class RandomPlayer extends Bot
             }
         }
         if (in_array(\TARGET_CARD, $types, true)) {
+            $isInHand = in_array($id, array_column($players[$me]['hand'], 'id'), true);
+            $played = ($isInHand ? 1 : 0) + $alsoDiscarded;
             foreach ($options['targets'] as $target) {
-                // The card being played still counts in the client; the server then says the hand is empty
-                if ($players[$target]['handCount'] > ($target === $me ? 1 : 0)) {
+                if ($players[$target]['handCount'] > ($target === $me ? $played : 0)) {
                     $ways[] = $atPlayer($target);
                 }
                 foreach ($players[$target]['inPlay'] as $inPlay) {
+                    if ($inPlay['id'] === $id) {
+                        continue;
+                    }
                     $ways[] = $atCard($target, $inPlay['id']);
                 }
             }

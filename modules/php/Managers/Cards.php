@@ -98,6 +98,9 @@ class Cards extends \Bga\Games\Bang\Helpers\Pieces
     CARD_WHISKY => 'Whisky',
     CARD_TEQUILA => 'Tequila',
     CARD_SPRINGFIELD => 'Springfield',
+    CARD_RAG_TIME => 'RagTime',
+    CARD_CONESTOGA => 'Conestoga',
+    CARD_CAN_CAN => 'CanCan',
   ];
 
   /*

@@ -27,7 +27,7 @@ class BrownCard extends AbstractCard
       return $options;
     }
     $otherCards = array_values(array_diff($player->getHand()->getIds(), [$this->id]));
-    return $otherCards === [] ? null : $options + ['additional_cards' => $otherCards];
+    return $otherCards === [] ? null : $this->withCardsToTake($player, $options + ['additional_cards' => $otherCards], 2);
   }
 
   public function play($player, $args)

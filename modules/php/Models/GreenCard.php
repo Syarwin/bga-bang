@@ -39,7 +39,8 @@ class GreenCard extends AbstractCard
   /** The options of the card once it is in play and ready, null if it can't be used in its owner's turn */
   public function getUseOptions(Player $player): ?array
   {
-    return $this->getEffectOptions($player);
+    $options = $this->getEffectOptions($player);
+    return is_null($options) ? null : $this->withCardsToTake($player, $options, 1);
   }
 
   public function use(Player $player, array $args): void

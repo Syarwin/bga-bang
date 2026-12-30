@@ -87,13 +87,9 @@ class Notifications
         $data['msgYou'] = clienttranslate('${You} play ${card_name} as BANG! and choose ${player_name2} as target');
       }
       if ($args['type'] === LOCATION_INPLAY) {
-        $targetCard = Cards::get($args['arg']);
         $msg = clienttranslate('${player_name} plays ${card_name} and chooses ${player_name2}\'s card ${target_card_name} as a target');
         $data['msgYou'] = clienttranslate('${You} play ${card_name} and choose ${player_name2}\'s card ${target_card_name} as a target');
-        $data['target_card'] = $targetCard;
-        $data['target_card_name'] = $targetCard->getName();
-        $data['i18n'][] = 'target_card_name';
-        $data['preserve'][] = $targetCard;
+        $data += self::targetCardArgs($args['arg']);
       }
 
       $data['player2'] = Players::get($args['player']);
@@ -103,6 +99,17 @@ class Notifications
     }
 
     self::notifyAll('cardPlayed', $msg, $data);
+  }
+
+  private static function targetCardArgs($cardId): array
+  {
+    $targetCard = Cards::get($cardId);
+    return [
+      'target_card' => $targetCard,
+      'target_card_name' => $targetCard->getName(),
+      'i18n' => ['target_card_name'],
+      'preserve' => [$targetCard],
+    ];
   }
 
   /** From in front of the player to the discard pile */
@@ -118,6 +125,11 @@ class Notifications
     if (isset($args['player'])) {
       $msg = unreleased('${player_name} uses ${card_name} and chooses ${player_name2} as target');
       $data['msgYou'] = unreleased('${You} use ${card_name} and choose ${player_name2} as target');
+      if ($args['type'] === LOCATION_INPLAY) {
+        $msg = unreleased('${player_name} uses ${card_name} and chooses ${player_name2}\'s card ${target_card_name} as a target');
+        $data['msgYou'] = unreleased('${You} use ${card_name} and choose ${player_name2}\'s card ${target_card_name} as a target');
+        $data += self::targetCardArgs($args['arg']);
+      }
       $data['player2'] = Players::get($args['player']);
     }
 

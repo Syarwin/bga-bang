@@ -85,6 +85,23 @@ trait CardEffectTrait
   }
 
   /**
+   * Without the targets who have nothing to take a card from, null if nobody is left
+   * @param int $spentCards how many of their own cards the player spends to choose a target
+   */
+  protected function withCardsToTake(Player $player, array $options, int $spentCards): ?array
+  {
+    if (!in_array(TARGET_CARD, $options['target_types'], true)) {
+      return $options;
+    }
+    $options['targets'] = array_values(array_filter($options['targets'], function ($pId) use ($player, $spentCards) {
+      $target = Players::get($pId);
+      $spent = $target->getId() === $player->getId() ? $spentCards : 0;
+      return $target->countHand() + $target->getCardsInPlay()->count() > $spent;
+    }));
+    return $options['targets'] === [] ? null : $options;
+  }
+
+  /**
    * @param Player $player
    * @param array $args
    * @return void
