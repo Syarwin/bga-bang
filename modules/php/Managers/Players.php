@@ -218,6 +218,7 @@ class Players extends \Bga\Games\Bang\Helpers\DB_Manager
     PAT_BRENNAN => 'PatBrennan',
     BELLE_STAR => 'BelleStar',
     APACHE_KID => 'ApacheKid',
+    MOLLY_STARK => 'MollyStark',
   ];
 
   public static function getAvailableCharacters($expansions)

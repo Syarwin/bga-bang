@@ -949,10 +949,14 @@ class Player extends \Bga\Games\Bang\Helpers\DB_Manager
 
       foreach ($ids as $id) {
         $reactionCard = Cards::get($id);
+        $isFromHand = in_array($id, $this->getHand()->getIds());
         $attackingCard->react($reactionCard, $this);
         // A General Store pick is gained, not played, so Law Of The West doesn't restrict it
         if ($this->getId() === Rules::getCurrentPlayerId() && $attackingCard->getType() !== CARD_GENERAL_STORE) {
           MustPlayCard::check($reactionCard, $this);
+        }
+        if ($isFromHand) {
+          $this->onHandCardUsedToReact($reactionCard);
         }
         $this->onChangeHand();
         $this->notifyAboutAnotherMissed();
@@ -1102,6 +1106,13 @@ class Player extends \Bga\Games\Bang\Helpers\DB_Manager
       Cards::discard($card);
       Notifications::discardedCard($this, $card);
     }
+  }
+
+  /**
+   * called once a card of the hand has answered an attack, or a Beer has been drunk by a dying player
+   */
+  public function onHandCardUsedToReact(AbstractCard $card): void
+  {
   }
 
   /**

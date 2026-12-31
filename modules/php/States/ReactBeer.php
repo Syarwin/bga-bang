@@ -65,6 +65,7 @@ class ReactBeer extends GameState
     } else {
       foreach (Cards::getMany($ids) as $card) {
         $player->playCard($card, []);
+        $player->onHandCardUsedToReact($card);
       }
       $player->addRevivalAtomOrEliminate();
     }
