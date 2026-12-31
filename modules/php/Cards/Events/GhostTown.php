@@ -5,6 +5,7 @@ use Bga\Games\Bang\Core\Stack;
 use Bga\Games\Bang\Managers\Players;
 use Bga\Games\Bang\Models\AbstractEventCard;
 use Bga\Games\Bang\Models\Player;
+use Bga\Games\Bang\Rules\VeraCopy;
 
 class GhostTown extends AbstractEventCard
 {
@@ -29,6 +30,7 @@ class GhostTown extends AbstractEventCard
     ]);
     Stack::setup($stack);
     Stack::insertAfter($atom, 5); // Between ST_DISCARD_EXCESS and ST_END_OF_TURN to ensure death
+    VeraCopy::queueChoice($player);
     $player->resurrect();
     Notifications::updateDistances();
   }

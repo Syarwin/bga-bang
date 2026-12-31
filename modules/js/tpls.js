@@ -134,6 +134,11 @@ export function tplCharacter(card, powers) {
         </ul>
     </div>`;
 }
+export function tplCopiedCharacter(playerId, characterId) {
+    return `<div class="copied-character" id="copied-character-${playerId}" data-character="${characterId}">
+	<div class="copied-character-portrait"></div>
+</div>`;
+}
 export function tplCharacterTooltip(card, powers) {
     return `<div class="bang-character-tooltip">
 	<div class="bang-character-tooltip-sizing">

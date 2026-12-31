@@ -29,6 +29,8 @@ import { Ranch } from './States/Ranch.js';
 import { React } from './States/React.js';
 import { ReactBeer } from './States/ReactBeer.js';
 import { SelectCard } from './States/SelectCard.js';
+import { ShareCards } from './States/ShareCards.js';
+import { VeraChoose } from './States/VeraChoose.js';
 import { VicePenalty } from './States/VicePenalty.js';
 import { Tooltips } from './tooltips.js';
 import { tplBoard } from './tpls.js';
@@ -90,6 +92,8 @@ export class Game {
             ranch: Ranch,
             peyote: Peyote,
             brawlChoose: BrawlChoose,
+            shareCards: ShareCards,
+            veraChoose: VeraChoose,
         };
         Object.entries(states).forEach(([name, State]) => this.bga.states.register(name, new State(context)));
     }

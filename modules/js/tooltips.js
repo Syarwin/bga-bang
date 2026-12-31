@@ -16,7 +16,8 @@ export class Tooltips {
     eventCard(elementId, card) {
         this.bga.gameui.addTooltipHtml(elementId, tplEventCardTooltip(card));
     }
-    character(elementId, card) {
-        this.bga.gameui.addTooltipHtml(elementId, tplCharacterTooltip(card, formatPowers(card.powers)));
+    character(elementId, ...cards) {
+        const html = cards.map((card) => tplCharacterTooltip(card, formatPowers(card.powers))).join('');
+        this.bga.gameui.addTooltipHtml(elementId, html);
     }
 }

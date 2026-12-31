@@ -20,7 +20,9 @@ export class Tooltips {
         this.bga.gameui.addTooltipHtml(elementId, tplEventCardTooltip(card));
     }
 
-    character(elementId: string, card: { characterId: number | null; character: string; powers: string[] }): void {
-        this.bga.gameui.addTooltipHtml(elementId, tplCharacterTooltip(card, formatPowers(card.powers)));
+    /** The second one is the character whose ability the first one has */
+    character(elementId: string, ...cards: { characterId: number | null; character: string; powers: string[] }[]): void {
+        const html = cards.map((card) => tplCharacterTooltip(card, formatPowers(card.powers))).join('');
+        this.bga.gameui.addTooltipHtml(elementId, html);
     }
 }

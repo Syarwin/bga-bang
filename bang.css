@@ -753,6 +753,118 @@ div.bang-character-tooltip div.bang-character-tooltip-sizing .player-character-p
 .player-info.empty {
   display: flex;
 }
+.player-info .copied-character {
+  position: absolute;
+  top: 34px;
+  left: 6px;
+  width: 44px;
+  height: 44px;
+  border: 2px solid white;
+  border-radius: 50%;
+  box-shadow: 0 0 4px black;
+  overflow: hidden;
+}
+.player-info .copied-character .copied-character-portrait {
+  width: 100%;
+  height: 100%;
+}
+.player-info .copied-character .copied-character-portrait {
+  background-image: url("img/card_characters.jpg");
+  background-size: 800% 400%;
+}
+.player-info .copied-character[data-character="0"] .copied-character-portrait {
+  background-position: 0% 0%;
+}
+.player-info .copied-character[data-character="1"] .copied-character-portrait {
+  background-position: 14.2857142857% 0%;
+}
+.player-info .copied-character[data-character="2"] .copied-character-portrait {
+  background-position: 28.5714285714% 0%;
+}
+.player-info .copied-character[data-character="3"] .copied-character-portrait {
+  background-position: 42.8571428571% 0%;
+}
+.player-info .copied-character[data-character="4"] .copied-character-portrait {
+  background-position: 57.1428571429% 0%;
+}
+.player-info .copied-character[data-character="5"] .copied-character-portrait {
+  background-position: 71.4285714286% 0%;
+}
+.player-info .copied-character[data-character="6"] .copied-character-portrait {
+  background-position: 85.7142857143% 0%;
+}
+.player-info .copied-character[data-character="7"] .copied-character-portrait {
+  background-position: 100% 0%;
+}
+.player-info .copied-character[data-character="8"] .copied-character-portrait {
+  background-position: 0% 33.3333333333%;
+}
+.player-info .copied-character[data-character="9"] .copied-character-portrait {
+  background-position: 14.2857142857% 33.3333333333%;
+}
+.player-info .copied-character[data-character="10"] .copied-character-portrait {
+  background-position: 28.5714285714% 33.3333333333%;
+}
+.player-info .copied-character[data-character="11"] .copied-character-portrait {
+  background-position: 42.8571428571% 33.3333333333%;
+}
+.player-info .copied-character[data-character="12"] .copied-character-portrait {
+  background-position: 57.1428571429% 33.3333333333%;
+}
+.player-info .copied-character[data-character="13"] .copied-character-portrait {
+  background-position: 71.4285714286% 33.3333333333%;
+}
+.player-info .copied-character[data-character="14"] .copied-character-portrait {
+  background-position: 85.7142857143% 33.3333333333%;
+}
+.player-info .copied-character[data-character="15"] .copied-character-portrait {
+  background-position: 100% 33.3333333333%;
+}
+.player-info .copied-character[data-character="16"] .copied-character-portrait {
+  background-position: 0% 66.6666666667%;
+}
+.player-info .copied-character[data-character="17"] .copied-character-portrait {
+  background-position: 14.2857142857% 66.6666666667%;
+}
+.player-info .copied-character[data-character="18"] .copied-character-portrait {
+  background-position: 28.5714285714% 66.6666666667%;
+}
+.player-info .copied-character[data-character="19"] .copied-character-portrait {
+  background-position: 42.8571428571% 66.6666666667%;
+}
+.player-info .copied-character[data-character="20"] .copied-character-portrait {
+  background-position: 57.1428571429% 66.6666666667%;
+}
+.player-info .copied-character[data-character="21"] .copied-character-portrait {
+  background-position: 71.4285714286% 66.6666666667%;
+}
+.player-info .copied-character[data-character="22"] .copied-character-portrait {
+  background-position: 85.7142857143% 66.6666666667%;
+}
+.player-info .copied-character[data-character="23"] .copied-character-portrait {
+  background-position: 100% 66.6666666667%;
+}
+.player-info .copied-character[data-character="24"] .copied-character-portrait {
+  background-position: 0% 100%;
+}
+.player-info .copied-character[data-character="25"] .copied-character-portrait {
+  background-position: 14.2857142857% 100%;
+}
+.player-info .copied-character[data-character="26"] .copied-character-portrait {
+  background-position: 28.5714285714% 100%;
+}
+.player-info .copied-character[data-character="27"] .copied-character-portrait {
+  background-position: 42.8571428571% 100%;
+}
+.player-info .copied-character[data-character="28"] .copied-character-portrait {
+  background-position: 57.1428571429% 100%;
+}
+.player-info .copied-character[data-character="29"] .copied-character-portrait {
+  background-position: 71.4285714286% 100%;
+}
+.player-info .copied-character[data-character="30"] .copied-character-portrait {
+  background-position: 85.7142857143% 100%;
+}
 
 .bang-player.inactive .player-character-background .player-character-hourglass {
   display: none;

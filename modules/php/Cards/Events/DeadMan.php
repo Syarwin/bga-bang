@@ -5,6 +5,7 @@ use Bga\Games\Bang\Core\Notifications;
 use Bga\Games\Bang\Core\Stack;
 use Bga\Games\Bang\Models\AbstractEventCard;
 use Bga\Games\Bang\Models\Player;
+use Bga\Games\Bang\Rules\VeraCopy;
 
 class DeadMan extends AbstractEventCard
 {
@@ -23,6 +24,7 @@ class DeadMan extends AbstractEventCard
     if ($player->getId() === Globals::getEliminatedFirstPId()) {
       $stack = [ST_PRE_PHASE_ONE, ST_PHASE_ONE_SETUP, ST_PLAY_CARD, ST_DISCARD_EXCESS, ST_END_OF_TURN];
       Stack::setup($stack);
+      VeraCopy::queueChoice($player);
       $player->resurrect(2);
       Notifications::gainedLife($player, 2);
       Notifications::updateDistances();

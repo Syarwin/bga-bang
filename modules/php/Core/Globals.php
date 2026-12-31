@@ -22,6 +22,7 @@ class Globals extends \Bga\Games\Bang\Helpers\DB_Manager
     'eventExpansions' => 'obj',
     'greenPlayedThisTurn' => 'obj',
     'abilityUses' => 'obj',
+    'veraCopy' => 'obj',
   ];
 
   protected static $table = 'global_variables';

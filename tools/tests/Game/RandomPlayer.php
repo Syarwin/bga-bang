@@ -18,6 +18,7 @@ final class RandomPlayer extends Bot
         'actCancelEndTurn',
         'actChangePref',
         'actChooseCharacter',
+        'actChooseVeraCharacter',
         'actDeclineHardLiquor',
         'actDefautDiscardExcess',
         'actDefautDiscardVicePenalty',
@@ -37,6 +38,7 @@ final class RandomPlayer extends Bot
         'actReact',
         'actReactBloodBrothers',
         'actSelect',
+        'actShareCards',
         'actUseAbility',
     ];
 
@@ -60,6 +62,8 @@ final class RandomPlayer extends Bot
         \ST_RANCH,
         \ST_PEYOTE,
         \ST_BRAWL_CHOOSE,
+        \ST_VERA_CHOOSE,
+        \ST_SHARE_CARDS,
     ];
 
     /** The ways to target a card, each a branch of {@see waysToPlay()}. */
@@ -142,7 +146,9 @@ final class RandomPlayer extends Bot
             \ST_HARD_LIQUOR => self::send($this->pick(['actHardLiquorGainHP', 'actDeclineHardLiquor'], 'a button')),
             \ST_RANCH => $this->ranch($offered['cards']),
             \ST_PEYOTE => self::send('actPeyoteGuess', ['isRed' => $this->chance(0.5)]),
-            \ST_BRAWL_CHOOSE => $this->brawl($args),
+            \ST_BRAWL_CHOOSE => $this->chooseCardOfVictim('actBrawl', $args),
+            \ST_VERA_CHOOSE => self::send('actChooseVeraCharacter', ['character' => $this->pick($args['characters'], 'a character to copy')['characterId']]),
+            \ST_SHARE_CARDS => $this->chooseCardOfVictim('actShareCards', $args),
             default => throw new \LogicException("The bot has no move for state {$stateId}"),
         };
     }
@@ -222,8 +228,12 @@ final class RandomPlayer extends Bot
     private static function kind(int $id, array $player): ?int
     {
         $type = array_column($player['hand'], 'type', 'id')[$id] ?? null;
+        $ability = $player['copiedCharacterId'] ?? $player['characterId'];
+        if ($ability === \CALAMITY_JANET && $type === \CARD_MISSED) {
+            return \CARD_BANG;
+        }
 
-        return $player['characterId'] === \CALAMITY_JANET && $type === \CARD_MISSED ? \CARD_BANG : $type;
+        return $type;
     }
 
     /**
@@ -328,14 +338,14 @@ final class RandomPlayer extends Bot
         return self::send('actReact', ['cards' => $this->someIds($beers, $amount)]);
     }
 
-    private function brawl(array $args): array
+    private function chooseCardOfVictim(string $action, array $args): array
     {
         $ways = array_map(fn(array $card) => ['optionType' => \LOCATION_INPLAY, 'optionArg' => $card['id']], $args['cards']);
         if ($args['handCount'] > 0) {
             $ways[] = ['optionType' => 'player'];
         }
 
-        return self::send('actBrawl', $this->pick($ways, 'a card to have discarded'));
+        return self::send($action, $this->pick($ways, 'a card of the other player'));
     }
 
     private function ranch(array $cards): array

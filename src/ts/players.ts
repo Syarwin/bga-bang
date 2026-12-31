@@ -9,7 +9,7 @@ import type { Selection } from './selection.js';
 import type { Settings } from './settings.js';
 import { truncate } from './symbols.js';
 import type { Tooltips } from './tooltips.js';
-import { tplPlayer, tplPlayerNoCharacter } from './tpls.js';
+import { tplCopiedCharacter, tplPlayer, tplPlayerNoCharacter } from './tpls.js';
 
 /** The players' places around the table */
 export class Players {
@@ -66,6 +66,17 @@ export class Players {
         this.panels.addCharacterData(player);
     }
 
+    private showCopiedCharacter(player: BangPlayer): void {
+        const { copiedCharacterId } = player;
+        const id = `player-character-${player.id}`;
+        if (copiedCharacterId === undefined || !byId(id)) return;
+
+        destroy(`copied-character-${player.id}`);
+        const copied = copiedCharacterId === null ? [] : this.model.players().filter(({ characterId }) => characterId === copiedCharacterId);
+        copied.forEach(() => place(tplCopiedCharacter(player.id, copiedCharacterId!), id));
+        this.tooltips.character(id, ...[player, ...copied].map((shown) => ({ ...shown, character: _(shown.character!) })));
+    }
+
     private markOwnDistance(playerId: number): void {
         byId(`player-distance-${playerId}`)!.classList.add('current');
     }
@@ -85,6 +96,7 @@ export class Players {
                 if (player.id === this.model.playerId) this.hand.destroy();
             } else {
                 board?.setAttribute('data-no', String(seats[player.id]));
+                this.showCopiedCharacter(player);
             }
         });
         byId('board')!.setAttribute('data-players', String(Object.keys(seats).length));
@@ -186,6 +198,13 @@ export class Players {
     async notif_updatePlayersRoles(args: BangNotifArgs['updatePlayersRoles']): Promise<void> {
         Object.values(args.players).forEach((player) => this.panels.showRole(player.id, player.role));
         await this.wait(1);
+    }
+
+    async notif_characterCopied({ player_id: playerId, copiedCharacterId }: BangNotifArgs['characterCopied']): Promise<void> {
+        const player = this.model.player(playerId);
+        player.copiedCharacterId = copiedCharacterId;
+        this.showCopiedCharacter(player);
+        await this.wait(copiedCharacterId === null ? 1 : 500);
     }
 
     async notif_characterChosen(args: BangNotifArgs['characterChosen']): Promise<void> {

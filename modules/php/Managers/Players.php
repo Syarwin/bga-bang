@@ -7,6 +7,7 @@ use Bga\Games\Bang\Helpers\GameOptions;
 use Bga\Games\Bang\Helpers\QueryBuilder;
 use Bga\Games\Bang\Models\Player;
 use Bga\Games\Bang\Helpers\Collection;
+use Bga\Games\Bang\Rules\VeraCopy;
 use Bga\Games\Bang\Game;
 
 /*
@@ -26,8 +27,9 @@ class Players extends \Bga\Games\Bang\Helpers\DB_Manager
     if ((int) $row['player_character_chosen'] === 0) {
       return new Player($row);
     } else {
-      $cId = $row['player_character'];
-      return self::getCharacter($cId, $row);
+      $cId = (int) $row['player_character'];
+      $copiedId = $cId === VERA_CUSTER ? VeraCopy::get((int) $row['player_id']) : null;
+      return self::getCharacter($copiedId ?? $cId, $row);
     }
   }
 
@@ -219,6 +221,7 @@ class Players extends \Bga\Games\Bang\Helpers\DB_Manager
     BELLE_STAR => 'BelleStar',
     APACHE_KID => 'ApacheKid',
     MOLLY_STARK => 'MollyStark',
+    VERA_CUSTER => 'VeraCuster',
   ];
 
   public static function getAvailableCharacters($expansions)

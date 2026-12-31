@@ -44,6 +44,8 @@ final class Validate
         ST_TRIGGER_ABILITY => 'triggerAbility',
         ST_DRAW_FOR_CARD => 'drawForCard',
         ST_BRAWL_CHOOSE => 'brawlChoose',
+        ST_VERA_CHOOSE => 'veraChoose',
+        ST_SHARE_CARDS => 'shareCards',
         ST_DISCARD_EXCESS => 'discardExcess',
         ST_PRE_ELIMINATE_DISCARD => 'preEliminateDiscard',
         ST_PRE_ELIMINATE => 'preEliminate',
@@ -74,7 +76,7 @@ final class Validate
             foreach (Db::rows('SELECT * FROM `player`') as $row) {
                 $players[(int) $row['player_id']] = $row;
             }
-            $globals = array_column(Db::rows("SELECT * FROM `global_variables` WHERE `name` IN ('stack', 'stackCtx', 'greenPlayedThisTurn', 'abilityUses')"), 'value', 'name');
+            $globals = array_column(Db::rows("SELECT * FROM `global_variables` WHERE `name` IN ('stack', 'stackCtx', 'greenPlayedThisTurn', 'abilityUses', 'veraCopy')"), 'value', 'name');
             $stack = json_decode($globals['stack'] ?? '[]', true);
             $ctx = json_decode($globals['stackCtx'] ?? '[]', true);
             $cards = Db::rows('SELECT * FROM `card`');
@@ -89,6 +91,7 @@ final class Validate
                 ...self::roles($players),
                 ...self::lifePoints($players, $stack, $stateId),
                 ...self::abilityUses(json_decode($globals['abilityUses'] ?? '[]', true)),
+                ...self::copiedAbility(json_decode($globals['veraCopy'] ?? '[]', true), $players),
                 ...self::eliminated($cards, $players, $stack, $ctx, $stateId),
                 ...self::flow($game, $players, $stack, $ctx, $stateId),
                 ...self::snapshots(),
@@ -241,6 +244,23 @@ final class Validate
         $others = array_diff(array_keys($uses), [$current]);
 
         return $others === [] ? [] : ["P6: abilities counted in the turn of player {$current}: of " . implode(', ', $others)];
+    }
+
+    /** $copy: player id => character */
+    private static function copiedAbility(array $copy, array $players): array
+    {
+        $failures = [];
+        foreach ($copy as $pId => $character) {
+            if ((int) $players[$pId]['player_character'] !== VERA_CUSTER || self::isDead($players[$pId])) {
+                $failures[] = "P7: player {$pId} has a copied ability, but is not Vera Custer or out of the game";
+            }
+            $others = array_diff_key($players, [$pId => true]);
+            if (!in_array($character, array_map('intval', array_column($others, 'player_character')), true)) {
+                $failures[] = "P7: player {$pId} has the ability of character {$character}, who was never in the game";
+            }
+        }
+
+        return $failures;
     }
 
     private static function eliminated(array $cards, array $players, array $stack, array $ctx, int $stateId): array

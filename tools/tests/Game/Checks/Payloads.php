@@ -11,8 +11,8 @@ final class Payloads
 
     /** What the client has a `notif_…` for. */
     private const GAME_TYPES = [
-        'cardLost', 'cardLostToDeck', 'cardPlayed', 'cardsGained', 'characterChosen', 'debug', 'flipCard', 'newEvent',
-        'greenCardsReady', 'playerEliminated', 'playerUnconscious', 'reshuffle', 'showMessage', 'updateDistances', 'updateHP', 'updateHand',
+        'cardLost', 'cardLostToDeck', 'cardPlayed', 'cardsGained', 'characterChosen', 'characterCopied', 'debug', 'flipCard',
+        'newEvent', 'greenCardsReady', 'playerEliminated', 'playerUnconscious', 'reshuffle', 'showMessage', 'updateDistances', 'updateHP', 'updateHand',
         'updateOptions', 'updatePlayers', 'updatePlayersRoles', 'studioReload',
     ];
 

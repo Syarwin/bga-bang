@@ -61,6 +61,8 @@ interface BangPlayer extends Player {
     inPlay: BangCard[];
     /** Empty for everyone but the viewer */
     preferences: BangIdMap<number>;
+    /** Only Vera Custer: whose ability she has, null for nobody's */
+    copiedCharacterId?: number | null;
 }
 
 /** distances[from][to] */
@@ -197,14 +199,19 @@ interface BangDiscardBlueCardArgs {
     _private?: { cards: BangCard[] };
 }
 
-/** Whose card is to be chosen, and what they have */
-interface BangBrawlChooseArgs {
+/** brawlChoose and shareCards: whose card is to be chosen, and what they have */
+interface BangVictimsCardArgs {
     player_id: number;
     /** Coloured HTML once it has been shown in the title */
     player_name: string;
     /** In play */
     cards: BangCard[];
     handCount: number;
+}
+
+/** Empty while there are no abilities */
+interface BangVeraChooseArgs {
+    characters: { player_id: number; characterId: number }[];
 }
 
 interface BangBloodBrothersArgs {
@@ -298,6 +305,11 @@ interface BangNotifArgs {
     characterChosen: BangPlayerNotifArgs & {
         character: BangCharacter;
         character_name: string;
+    };
+    /** Vera Custer has the ability of another character, or no longer */
+    characterCopied: BangPlayerNotifArgs & {
+        copiedCharacterId: number | null;
+        character_name?: string;
     };
 }
 

@@ -14,6 +14,7 @@ use Bga\Games\Bang\Managers\Rules;
 use Bga\Games\Bang\Rules\EndOfGame;
 use Bga\Games\Bang\Rules\GreenCards;
 use Bga\Games\Bang\Rules\MustPlayCard;
+use Bga\Games\Bang\Rules\VeraCopy;
 use Bga\Games\Bang\Game;
 
 /*
@@ -39,6 +40,9 @@ class Player extends \Bga\Games\Bang\Helpers\DB_Manager
   protected $altCharacter;
   protected $character_name;
   protected $text;
+  // Whose ability it is: another character's when Vera Custer copies one
+  private ?int $abilityCharacter = null;
+  private ?string $abilityName = null;
   protected $bullets;
   protected $expansion = BASE_GAME;
   protected $characterChosen;
@@ -48,6 +52,8 @@ class Player extends \Bga\Games\Bang\Helpers\DB_Manager
 
   public function __construct($row)
   {
+    $this->abilityCharacter = $this->character;
+    $this->abilityName = $this->character_name;
     if ($row != null) {
       $this->characterChosen = !(array_key_exists('player_character_chosen', $row) && (int)$row['player_character_chosen'] === 0);
       $this->id = (int)$row['player_id'];
@@ -64,7 +70,17 @@ class Player extends \Bga\Games\Bang\Helpers\DB_Manager
       $this->altCharacter = (int) $row['player_alt_character'];
       $this->livingStatus = (int) $row['player_unconscious'];
       $this->agreedToDisclaimer = isset($row['player_agreed_to_disclaimer']) ? (int) $row['player_agreed_to_disclaimer'] === 1 : null;
+      if ($this->isCopying()) {
+        $printed = Players::getCharacter($this->character);
+        $this->character_name = $printed->getCharName();
+        $this->text = $printed->getText();
+      }
     }
+  }
+
+  private function isCopying(): bool
+  {
+    return $this->abilityCharacter !== null && $this->abilityCharacter !== $this->character;
   }
 
   /*
@@ -105,14 +121,22 @@ class Player extends \Bga\Games\Bang\Helpers\DB_Manager
     return $this->character;
   }
 
+  /**
+   * isCharacter: whether the player has the ability of this character, be it their own or a copied one
+   */
   public function isCharacter(int $character): bool
   {
-    return $this->character === $character;
+    return ($this->abilityCharacter ?? $this->character) === $character;
   }
 
   public function getCharName()
   {
     return $this->character_name;
+  }
+
+  public function getAbilityName(): ?string
+  {
+    return $this->abilityName;
   }
 
   public function isEliminated()
@@ -295,7 +319,7 @@ class Player extends \Bga\Games\Bang\Helpers\DB_Manager
           OPTION_GENERAL_STORE_LAST_CARD => $this->generalStore,
         ]
         : [],
-    ];
+    ] + ($this->character === VERA_CUSTER && $this->isCharacterChosen() ? ['copiedCharacterId' => VeraCopy::get($this->id)] : []);
   }
 
   /**
@@ -983,7 +1007,7 @@ class Player extends \Bga\Games\Bang\Helpers\DB_Manager
    */
   public function prepareSelection($source, $playerIds, $isPrivate, $amountToPick, $toResolveFlipped = false)
   {
-    $src = $source instanceof Player ? $source->getCharName() : $source->getName();
+    $src = $source instanceof Player ? $source->getAbilityName() : $source->getName();
     $ctx = Stack::getCtx();
     $atom = Stack::newAtom(ST_SELECT_CARD, [
       'src_name' => $src,
@@ -1031,6 +1055,7 @@ class Player extends \Bga\Games\Bang\Helpers\DB_Manager
       Notifications::playerUnconscious($this);
     }
     $this->save(true);
+    VeraCopy::forget($this);
 
     // Check if game should end
     if (Stack::isItLastElimination() && Players::isEndOfGame()) {
@@ -1088,6 +1113,12 @@ class Player extends \Bga\Games\Bang\Helpers\DB_Manager
    */
   public function onPlayerPreEliminated($player)
   {
+  }
+
+  public function takeByAbility(Player $victim, AbstractCard $card, bool $isInPlay): void
+  {
+    Cards::move($card->getId(), LOCATION_HAND, $this->id);
+    Notifications::stoleCard($this, $victim, $card, $isInPlay, byAbility: true);
   }
 
   /** The player leaves the game while choosing from the selection */

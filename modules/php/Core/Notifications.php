@@ -370,7 +370,7 @@ class Notifications
    */
   public static function flipCard($player, $card, $src, $isMessage = true)
   {
-    $src_name = $src instanceof AbstractCard || $src instanceof AbstractEventCard ? $src->getName() : $src->getCharName();
+    $src_name = $src instanceof AbstractCard || $src instanceof AbstractEventCard ? $src->getName() : $src->getAbilityName();
 
     $msgOthers = $isMessage ? clienttranslate('${player_name} draws ${card_name} for ${src_name}\'s effect') : '';
     $msgYou = $isMessage ? clienttranslate('${You} draw ${card_name} for ${src_name}\'s effect') : '';
@@ -484,6 +484,23 @@ class Notifications
     ]);
   }
 
+  /** $character: null when the copied ability is gone */
+  public static function characterCopied(Player $vera, ?int $character): void
+  {
+    $data = ['player' => $vera, 'copiedCharacterId' => $character];
+    if ($character === null) {
+      self::notifyAll('characterCopied', '', $data);
+      return;
+    }
+    self::notifyAll('characterCopied', unreleased('${player_name} has the ability of ${character_name} until their next turn'), $data + [
+      'msgYou' => unreleased('${You} have the ability of ${character_name} until your next turn'),
+      'character_name' => $vera->getAbilityName(),
+      // Her own, where byAbility would name the copied one
+      'ability_name' => $vera->getCharName(),
+      'i18n' => ['character_name'],
+    ]);
+  }
+
   public static function newEvent(AbstractEventCard $eventCard, ?AbstractEventCard $nextEventCard)
   {
     $msg = clienttranslate('${eventActiveName} is now active!');
@@ -535,7 +552,7 @@ class Notifications
   public static function updateArgs(&$data)
   {
     if ($data['byAbility'] ?? false) {
-      $data['ability_name'] = $data['player']->getCharName();
+      $data['ability_name'] = $data['player']->getAbilityName();
     }
     unset($data['byAbility']);
 

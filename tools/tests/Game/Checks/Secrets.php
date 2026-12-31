@@ -25,7 +25,7 @@ final class Secrets
 
     /** `src_id` is a card in play, an event or a player; `used` holds card types and characters. */
     private const OTHER_NUMBERS = [
-        'active_player', 'amount', 'amountToPick', 'attacker', 'bangsLeft', 'bullets', 'card_targets', 'character', 'characterId', 'color', 'deckCount',
+        'active_player', 'amount', 'amountToPick', 'attacker', 'bangsLeft', 'bullets', 'card_targets', 'character', 'characterId', 'color', 'copiedCharacterId', 'deckCount',
         'distances', 'eliminated', 'eventsDeckCount', 'expansions', 'handCount', 'hp', 'ignore', 'missedNeeded', 'n', 'no', 'notAgreedToDisclaimer',
         'opponent', 'options', 'pId', 'playerTurn', 'player_id', 'player_id2', 'players', 'preferences', 'role', 'roundNumber', 'score',
         'src', 'src_id', 'state', 'target_types', 'targets', 'total', 'type', 'used', 'value', 'who_quits',
@@ -55,6 +55,7 @@ final class Secrets
             // What Lucky Duke chooses from has been flipped in front of everybody
             $isPrivate = ($ctx['isPrivate'] ?? false) && !($ctx['toResolveFlipped'] ?? false);
             $isOver = $isFinished || Players::isEndOfGame();
+            $copy = json_decode((string) Db::value("SELECT `value` FROM `global_variables` WHERE `name` = 'veraCopy'"), true) ?? [];
             $players = [];
             foreach (Db::rows('SELECT * FROM `player`') as $row) {
                 $isShown = (int) $row['player_role'] === SHERIFF || (int) $row['player_eliminated'] === 1 || (int) $row['player_unconscious'] !== FULLY_ALIVE;
@@ -62,6 +63,7 @@ final class Secrets
                     'role' => (int) $row['player_role'],
                     'isRoleShown' => $isShown || $isOver,
                     'characters' => [(int) $row['player_character'], (int) $row['player_alt_character']],
+                    'ability' => $copy[$row['player_id']] ?? (int) $row['player_character'],
                     'isChosen' => (int) $row['player_character_chosen'] === 1,
                 ];
             }
@@ -126,7 +128,7 @@ final class Secrets
     {
         if ($type === 'cardsGained') {
             $isShowing = $this->event === CARD_LAW_OF_THE_WEST
-                || ($this->players[$payload['player_id']]['characters'][0] ?? null) === BLACK_JACK;
+                || ($this->players[$payload['player_id']]['ability'] ?? null) === BLACK_JACK;
 
             return $payload['src'] === LOCATION_DISCARD
                 || ($payload['src'] === LOCATION_DECK && $payload['amount'] === 1 && $isShowing)

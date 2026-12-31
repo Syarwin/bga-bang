@@ -1,7 +1,5 @@
 <?php
 namespace Bga\Games\Bang\Characters;
-use Bga\Games\Bang\Core\Notifications;
-use Bga\Games\Bang\Managers\Cards;
 use Bga\Games\Bang\Managers\Rules;
 
 class VultureSam extends \Bga\Games\Bang\Models\Player
@@ -22,12 +20,10 @@ class VultureSam extends \Bga\Games\Bang\Models\Player
     if (Rules::isAbilityAvailable()) {
       // TODO send a single notification?
       foreach ($player->getHand() as $card) {
-        Cards::move($card->getId(), LOCATION_HAND, $this->id);
-        Notifications::stoleCard($this, $player, $card, false, byAbility: true);
+        $this->takeByAbility($player, $card, false);
       }
       foreach ($player->getCardsInPlay() as $card) {
-        Cards::move($card->getId(), LOCATION_HAND, $this->id);
-        Notifications::stoleCard($this, $player, $card, true, byAbility: true);
+        $this->takeByAbility($player, $card, true);
       }
     }
   }

@@ -17,6 +17,7 @@ use Bga\Games\Bang\Managers\Players;
 use Bga\Games\Bang\Managers\Rules;
 use Bga\Games\Bang\Rules\AbilityUses;
 use Bga\Games\Bang\Rules\GreenCards;
+use Bga\Games\Bang\Rules\VeraCopy;
 
 class StartOfTurn extends GameState
 {
@@ -30,6 +31,8 @@ class StartOfTurn extends GameState
     Log::startTurn();
     GreenCards::startTurn();
     AbilityUses::startTurn();
+    $wasBelleStarsTurn = Rules::isBelleStarsTurn();
+    $isCopyGone = VeraCopy::forget(Players::getActive());
     $player = Players::getActive();
     $isSheriff = $player->getRole() === SHERIFF;
     $roundNumber = Globals::getRoundNumber();
@@ -41,9 +44,8 @@ class StartOfTurn extends GameState
     $eventCard = EventCards::getActive();
     $nextEventCard = EventCards::getNext();
     // TODO: we call this method twice if it's Sheriff's 2+ turn, this should be fixed (check setNewTurnRules usages)
-    $wasBelleStarsTurn = Rules::isBelleStarsTurn();
     Rules::setNewTurnRules($player, $eventCard);
-    if ($wasBelleStarsTurn !== Rules::isBelleStarsTurn()) {
+    if ($isCopyGone || $wasBelleStarsTurn !== Rules::isBelleStarsTurn()) {
       Notifications::updateDistances();
     }
     $stack = [
@@ -57,8 +59,15 @@ class StartOfTurn extends GameState
     $isAdditionalTurn = $eventCard && $eventCard instanceof Vendetta && Globals::getVendettaWasUsed();
     array_unshift($stack, ST_RESOLVE_BEFORE_PHASE_ONE_EVENT_EFFECT);
     array_unshift($stack, ST_PRE_PHASE_ONE);
-    if (GameOptions::isEvents() && !$isAdditionalTurn) {
+    $hasEventEffects = GameOptions::isEvents() && !$isAdditionalTurn;
+    if ($hasEventEffects) {
       array_unshift($stack, ST_RESOLVE_START_OF_TURN_EVENT_EFFECT);
+    }
+    // Whoever is brought back by an event chooses after that
+    if ($player->getCharacter() === VERA_CUSTER && !$player->isUnconscious()) {
+      array_unshift($stack, ST_VERA_CHOOSE);
+    }
+    if ($hasEventEffects) {
       // BangDebug: First event card would be drawn on Sheriff's first turn, not second if you change 1 to 0
       if ($player->getRole() === SHERIFF && $nextEventCard && $roundNumber > 1) {
         array_unshift($stack, ST_NEW_EVENT);

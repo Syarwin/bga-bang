@@ -79,6 +79,7 @@ class Game extends Table
     Globals::setRoundNumber(0);
     Globals::setGreenPlayedThisTurn([]);
     Globals::setAbilityUses([]);
+    Globals::setVeraCopy([]);
     $this->gamestate->changeActivePlayer($sheriff);
     return ST_PRE_CHOOSE_CHARACTER;
   }
