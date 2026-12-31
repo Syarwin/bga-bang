@@ -13,11 +13,22 @@
     </php>
     <testsuites>
         <!-- The longest tests first, so ParaTest does not end on a tail of
-             them. Empty until a test is slow enough to list here. -->
+             them: the classes with a test over 10 seconds. Each is listed
+             twice, here and in the excludes of "game". -->
         <testsuite name="slow">
+            <file>Game/UndoTest.php</file>
+            <file>Game/HiddenInformationTest.php</file>
+            <file>Bot/BotTestCaseTest.php</file>
+            <file>Game/RestingGameTest.php</file>
+            <file>Game/GamedatasShapeTest.php</file>
         </testsuite>
         <testsuite name="game">
             <directory>.</directory>
+            <exclude>Game/UndoTest.php</exclude>
+            <exclude>Game/HiddenInformationTest.php</exclude>
+            <exclude>Bot/BotTestCaseTest.php</exclude>
+            <exclude>Game/RestingGameTest.php</exclude>
+            <exclude>Game/GamedatasShapeTest.php</exclude>
         </testsuite>
     </testsuites>
     <!-- What coverage reports cover, when asked for. -->
