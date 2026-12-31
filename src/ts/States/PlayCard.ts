@@ -41,8 +41,8 @@ export class PlayCard extends State<BangPlayCardArgs> {
     protected override buttons(): void {
         if (!this.isActive) return;
 
-        const character = this.args._private?.character;
-        if (character != null && !this.card) this.context.abilities.button(character, () => this.restart());
+        const { character, ability } = this.args._private ?? {};
+        if (character != null && !this.card) this.context.abilities.button(character, () => this.restart(), ability);
         if (!this.card) this.useButtons(this.args._private?.cards ?? [], (card) => this.onCard(card));
         this.context.actions.button('buttonEndTurn', _('End of turn'), () => this.context.actions.perform('actEndTurn'));
     }

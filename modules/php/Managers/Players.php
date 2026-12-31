@@ -212,6 +212,9 @@ class Players extends \Bga\Games\Bang\Helpers\DB_Manager
     PIXIE_PETE => 'PixiePete',
     SEAN_MALLORY => 'SeanMallory',
     GREG_DIGGER => 'GregDigger',
+    JOSE_DELGADO => 'JoseDelgado',
+    CHUCK_WENGAM => 'ChuckWengam',
+    DOC_HOLYDAY => 'DocHolyday',
   ];
 
   public static function getAvailableCharacters($expansions)

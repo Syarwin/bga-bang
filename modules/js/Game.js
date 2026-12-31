@@ -51,7 +51,7 @@ export class Game {
         const cards = new Cards(bga, model, selection, tooltips, hand, dialogs);
         const panels = new PlayerPanels(bga, tooltips);
         const players = new Players(bga, model, selection, tooltips, cards, hand, panels, settings);
-        const abilities = new Abilities(actions, selection);
+        const abilities = new Abilities(actions, selection, model);
         this.model = model;
         this.players = players;
         settings.create(() => showPlayersHelp(model, dialogs), () => players.updateSeats());

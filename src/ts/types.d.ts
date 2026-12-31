@@ -128,11 +128,20 @@ interface BangDrawCardArgs {
     _private?: { options: (string | number)[] };
 }
 
+/** The cards to discard for an ability, then the player it is used on */
+interface BangAbilityOptions {
+    card_ids: number[];
+    amount: number;
+    targets?: number[];
+}
+
 interface BangPlayCardArgs {
     _private?: {
         cards: BangHandCard[];
         /** Set when the character's ability can be used now */
         character: number | null;
+        /** Only for an ability that asks for something */
+        ability?: BangAbilityOptions;
     };
 }
 

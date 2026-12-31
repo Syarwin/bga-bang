@@ -75,6 +75,7 @@ final class RandomPlayer extends Bot
     private const PASS = 0.25;
     private const SINGLE_MISSED = 0.2;
     private const ABILITY = 0.25;
+    private const DODGE_CITY_ABILITIES = [\JOSE_DELGADO, \CHUCK_WENGAM, \DOC_HOLYDAY];
     private const DEFAULT_ORDER = 0.3;
     private const CHANGE_PREFERENCE = 0.005;
     private const AGREE_TO_DISCLAIMER = 0.05;
@@ -160,6 +161,9 @@ final class RandomPlayer extends Bot
         if (($offered['character'] ?? null) === \SID_KETCHUM && count($hand) >= 2 && $this->chance(self::ABILITY)) {
             return self::send('actUseAbility', ['cards' => $this->someIds($hand, 2)]);
         }
+        if (in_array($offered['character'] ?? null, self::DODGE_CITY_ABILITIES, true) && $this->chance(self::ABILITY)) {
+            return self::send('actUseAbility', $this->abilityArgs($offered['ability'] ?? []));
+        }
         $cards = array_column(array_filter($offered['cards'], fn(array $card) => $card['options'] !== null), null, 'id');
         $mustPlay = array_find($cards, fn(array $card) => $card['mustPlay'] ?? false);
         $ways = array_filter(array_map(
@@ -183,6 +187,14 @@ final class RandomPlayer extends Bot
         }
 
         return self::send('actPlayCard', $this->pick($this->pick($ways, 'a card to play'), 'a way to play it'));
+    }
+
+    private function abilityArgs(array $asked): array
+    {
+        $cards = array_map(fn(int $id) => ['id' => $id], $asked['card_ids'] ?? []);
+
+        return ($cards === [] ? [] : ['cards' => $this->someIds($cards, $asked['amount'])])
+            + (isset($asked['targets']) ? ['player' => $this->pick($asked['targets'], 'a player to shoot at')] : []);
     }
 
     /**

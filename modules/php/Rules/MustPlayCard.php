@@ -7,6 +7,7 @@ use Bga\Games\Bang\Core\Globals;
 use Bga\Games\Bang\Core\Stack;
 use Bga\Games\Bang\Managers\Cards;
 use Bga\Games\Bang\Managers\EventCards;
+use Bga\Games\Bang\Managers\Rules;
 use Bga\Games\Bang\Models\AbstractCard;
 use Bga\Games\Bang\Models\Player;
 
@@ -45,7 +46,15 @@ final class MustPlayCard
       }
     }
 
-    // The card being played can make the highlighted one playable, or take that away
+    self::reconsider($player);
+  }
+
+  /** What the player does now can make the highlighted card playable, or take that away */
+  public static function reconsider(Player $player): void
+  {
+    if (Globals::getMustPlayCardId() === 0 || $player->getId() !== Rules::getCurrentPlayerId()) {
+      return;
+    }
     $event = EventCards::getActive();
     if ($event && $event->getEffect() === EFFECT_BEFORE_EACH_PLAY_CARD) {
       Stack::insertOnTop(Stack::newSimpleAtom(ST_RESOLVE_BEFORE_PLAY_CARD_EFFECT, $player));
