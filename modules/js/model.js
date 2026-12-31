@@ -23,6 +23,10 @@ export class Model {
     players() {
         return Object.values(this.gamedatas.players);
     }
+    copiedBy(player) {
+        const { copiedCharacterId: copiedId } = player;
+        return copiedId == null ? undefined : this.players().find(({ characterId }) => characterId === copiedId);
+    }
     cardName(type) {
         const printed = Object.values(this.gamedatas.cards).find((card) => card.type === type);
         return printed ? _(printed.name) : '';

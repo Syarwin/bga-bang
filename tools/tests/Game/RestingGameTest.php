@@ -37,7 +37,13 @@ final class RestingGameTest extends TestCase
         ],
     ];
 
+    private const DODGE_CITY = [
+        'Dodge City' => [OPTION_DODGE_CITY => 1],
+        'Dodge City, both, with ghosts' => [OPTION_DODGE_CITY => 1] + self::EVENTS['both, with ghosts'],
+    ];
+
     #[DataProvider('tables')]
+    #[DataProvider('dodgeCityTables')]
     public function testTheGameReachesItsEnd(int $players, array $options, array $characters): void
     {
         $this->newGame($players, $options, $characters);
@@ -45,9 +51,10 @@ final class RestingGameTest extends TestCase
         $this->h->requestSeed = 1;
 
         // Without events nobody is ever hurt at a table where everybody rests
-        $this->playToTheEnd(isShooting: $options === []);
+        $isDodgeCity = isset($options[OPTION_DODGE_CITY]);
+        $this->playToTheEnd(isShooting: $options === [], isFighting: $isDodgeCity);
 
-        $this->assertSame(80, $this->h->read(fn() => Cards::countInLocation('%')));
+        $this->assertSame($isDodgeCity ? 120 : 80, $this->h->read(fn() => Cards::countInLocation('%')));
         $this->assertSame($this->expectedScores(), $this->scores());
         foreach (range(1, $players) as $seat) {
             $this->assertCount($players, $this->h->loadPage($this->playerId($seat))['gamedatas']['players']);
@@ -94,6 +101,23 @@ final class RestingGameTest extends TestCase
                 $characters = [];
                 foreach (range(1, $players) as $seat) {
                     $characters[$seat] = (count($tables) + 3 * $seat) % (LUCKY_DUKE + 1);
+                }
+                $tables["{$name}, {$players} players"] = [$players, $options, $characters];
+            }
+        }
+
+        return $tables;
+    }
+
+    /** The same with the 15 characters of Dodge City, whose players also play their cards. */
+    public static function dodgeCityTables(): array
+    {
+        $tables = [];
+        foreach (self::DODGE_CITY as $name => $options) {
+            foreach ([4, 5, 6, 7] as $players) {
+                $characters = [];
+                foreach (range(1, $players) as $seat) {
+                    $characters[$seat] = MOLLY_STARK + (count($tables) + 2 * $seat) % 15;
                 }
                 $tables["{$name}, {$players} players"] = [$players, $options, $characters];
             }

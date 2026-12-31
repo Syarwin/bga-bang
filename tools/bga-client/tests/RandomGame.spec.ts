@@ -10,6 +10,7 @@
  *     RANDOM_SEED=3 npm test -- --grep RandomGame   another game
  *     RANDOM_PLAYERS=7 ...                          4 to 7 players (default 4)
  *     RANDOM_EXPANSION=1114 ...                     the option 111's value (default 1111, the base game)
+ *     RANDOM_DODGE_CITY=1 ...                       with Dodge City
  *     RANDOM_LOG=1 ...                              every click, printed
  *
  * The clicks come from a seeded generator and the server seeds every request
@@ -28,6 +29,7 @@ function setting(name: string, fallback: number): number {
 const SEED = setting('RANDOM_SEED', 1);
 const PLAYERS = setting('RANDOM_PLAYERS', 4);
 const EXPANSION = setting('RANDOM_EXPANSION', 1111);
+const DODGE_CITY = setting('RANDOM_DODGE_CITY', 0);
 
 /** BGA's end of the game. */
 const ST_END_GAME = 99;
@@ -40,7 +42,7 @@ test.setTimeout(900_000);
 test(`${PLAYERS} players, random clicks until the game ends (seed ${SEED})`, async ({ table }) => {
     const random = generator(SEED);
     const pick = <T>(items: T[]): T => items[Math.floor(random() * items.length)]!;
-    await table.create({ players: PLAYERS, seed: SEED, options: { 111: EXPANSION } });
+    await table.create({ players: PLAYERS, seed: SEED, options: { 111: EXPANSION, 116: DODGE_CITY } });
     const tabs = await table.seats();
 
     const active = async () => {

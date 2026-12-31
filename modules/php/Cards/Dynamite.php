@@ -2,6 +2,7 @@
 namespace Bga\Games\Bang\Cards;
 use Bga\Games\Bang\Core\Notifications;
 use Bga\Games\Bang\Core\Stack;
+use Bga\Games\Bang\Helpers\GameOptions;
 use Bga\Games\Bang\Managers\Cards;
 use Bga\Games\Bang\Managers\Players;
 use Bga\Games\Bang\Managers\Rules;
@@ -23,6 +24,17 @@ class Dynamite extends \Bga\Games\Bang\Models\BlueCard
       HIGH_NOON => [],
       DODGE_CITY => ['10C'],
     ];
+  }
+
+  public function getUIData(): array
+  {
+    $data = parent::getUIData();
+    if (GameOptions::isDodgeCity()) {
+      $data['text'] = unreleased(
+        "At the start of your turn reveal top card from the deck. If it's Spades 2-9, you lose 3 life points. Else pass the Dynamite to the first player on your left who has no Dynamite."
+      );
+    }
+    return $data;
   }
 
   /*

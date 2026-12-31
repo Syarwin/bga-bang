@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace BgaTools\Tests\Game;
 
+use Bga\Games\Bang\Core\Globals;
 use Bga\Games\Bang\Game;
 use BgaTools\Harness\Db;
 use BgaTools\Harness\DbState;
@@ -24,6 +25,7 @@ final class UndoTest extends TestCase
         'actBrawl' => 'chooseCardsForABrawl',
         'actCancelEndTurn' => 'cancelAnEndOfTurn',
         'actChooseCharacter' => 'chooseCharacters',
+        'actChooseVeraCharacter' => 'chooseForVera',
         'actDeclineHardLiquor' => 'declineHardLiquor',
         'actDefautDiscardExcess' => 'dieInFrontOfPedroInTheDefaultOrder',
         'actDefautDiscardVicePenalty' => 'killADeputyAndKeepTheDefaultOrder',
@@ -43,6 +45,7 @@ final class UndoTest extends TestCase
         'actReact' => 'dodgeABang',
         'actReactBloodBrothers' => 'giveALifeToABloodBrother',
         'actSelect' => 'pickFromTheGeneralStore',
+        'actShareCards' => 'shareTheCardsOfTheDead',
         'actUseAbility' => 'healWithSid',
     ];
 
@@ -378,6 +381,23 @@ final class UndoTest extends TestCase
         $this->play(1, $brawl, another: $jail);
         $this->actAs(1, 'actBrawl', ['optionType' => 'player']);
         $this->actAs(1, 'actBrawl', ['optionType' => LOCATION_INPLAY, 'optionArg' => $scope]);
+    }
+
+    private function chooseForVera(): void
+    {
+        $this->table(characters: [2 => VERA_CUSTER], options: [OPTION_DODGE_CITY => 1]);
+        $this->endTurn(1);
+        $this->actAs(2, 'actChooseVeraCharacter', ['character' => WILLY_THE_KID]);
+    }
+
+    private function shareTheCardsOfTheDead(): void
+    {
+        $this->table(characters: [2 => VERA_CUSTER, 3 => VULTURE_SAM], options: [OPTION_DODGE_CITY => 1]);
+        $this->h->arrange(fn() => Globals::setVeraCopy([$this->playerId(2) => VULTURE_SAM]));
+        $this->give(4, CARD_SALOON);
+        [$barrel] = $this->inPlay(4, CARD_BARREL);
+        $this->shoot(4);
+        $this->actAs(2, 'actShareCards', ['optionType' => LOCATION_INPLAY, 'optionArg' => $barrel]);
     }
 
     private function healWithSid(): void

@@ -53,14 +53,14 @@ export class Players {
         this.panels.addCharacterData(player);
     }
     showCopiedCharacter(player) {
-        const { copiedCharacterId } = player;
         const id = `player-character-${player.id}`;
-        if (copiedCharacterId === undefined || !byId(id))
+        if (player.copiedCharacterId === undefined || !byId(id))
             return;
         destroy(`copied-character-${player.id}`);
-        const copied = copiedCharacterId === null ? [] : this.model.players().filter(({ characterId }) => characterId === copiedCharacterId);
-        copied.forEach(() => place(tplCopiedCharacter(player.id, copiedCharacterId), id));
-        this.tooltips.character(id, ...[player, ...copied].map((shown) => ({ ...shown, character: _(shown.character) })));
+        const copied = this.model.copiedBy(player);
+        if (copied)
+            place(tplCopiedCharacter(player.id, copied.characterId), id);
+        this.tooltips.character(id, ...[player, ...(copied ? [copied] : [])].map((shown) => ({ ...shown, character: _(shown.character) })));
     }
     markOwnDistance(playerId) {
         byId(`player-distance-${playerId}`).classList.add('current');

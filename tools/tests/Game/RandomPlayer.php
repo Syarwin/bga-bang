@@ -74,7 +74,12 @@ final class RandomPlayer extends Bot
     /** The chance to take a card that costs life points when there is one: games of pure chance drag on. */
     private const ATTACK = 0.7;
 
-    private const ATTACKS = [\CARD_BANG, \CARD_GATLING, \CARD_INDIANS, \CARD_DUEL];
+    /** From the hand */
+    private const ATTACKS = [\CARD_BANG, \CARD_GATLING, \CARD_INDIANS, \CARD_DUEL, \CARD_PUNCH, \CARD_SPRINGFIELD];
+
+    /** Used from play: from the hand they are only put there */
+    private const GREEN_ATTACKS = [\CARD_KNIFE, \CARD_DERRINGER, \CARD_PEPPERBOX, \CARD_BUFFALO_RIFLE, \CARD_HOWITZER];
+
     private const CANCEL_END_TURN = 0.1;
     private const PASS = 0.25;
     private const SINGLE_MISSED = 0.2;
@@ -178,7 +183,7 @@ final class RandomPlayer extends Bot
         ));
         $attacks = array_filter(
             $ways,
-            fn(int $id) => in_array(self::kind($id, $players[$me]), self::ATTACKS, true),
+            fn(int $id) => self::isAttack($id, $players[$me]),
             ARRAY_FILTER_USE_KEY,
         );
         if ($ways === [] || ($mustPlay === null && $this->chance($attacks === [] ? self::END_TURN : self::END_TURN / 3))) {
@@ -222,6 +227,15 @@ final class RandomPlayer extends Bot
         return array_values(array_filter($cards, fn(array $card) => $highlighted === null
             || $card['id'] === $highlighted['id']
             || self::kind($card['id'], $player) !== self::kind($highlighted['id'], $player)));
+    }
+
+    private static function isAttack(int $id, array $player): bool
+    {
+        $inPlay = array_column($player['inPlay'], 'type', 'id')[$id] ?? null;
+
+        return $inPlay === null
+            ? in_array(self::kind($id, $player), self::ATTACKS, true)
+            : in_array($inPlay, self::GREEN_ATTACKS, true);
     }
 
     /** Calamity Janet's Missed! is a BANG! to the server. A card in play has no kind here. */

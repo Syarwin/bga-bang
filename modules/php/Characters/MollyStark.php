@@ -14,7 +14,10 @@ class MollyStark extends Player
   {
     $this->character = MOLLY_STARK;
     $this->character_name = unreleased('Molly Stark');
-    $this->text = [unreleased('Each time she plays or discards a Missed!, Beer or BANG! when it is not her turn, she draws a card.')];
+    $this->text = [
+      unreleased('Each time she plays or discards a Missed!, Beer or BANG! when it is not her turn, she draws a card.'),
+      unreleased('In a Duel, she draws them when it is over.'),
+    ];
     $this->bullets = 4;
     $this->expansion = DODGE_CITY;
     parent::__construct($row);

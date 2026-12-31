@@ -131,7 +131,7 @@ and counts the flights of cards in `idle()` instead. The client is loaded as BGA
 served tree has `modules/js/Game.js`, else as a dojo module.
 
 `RandomGame.spec.ts` plays a whole game by clicking at random, some ten minutes of it: `RANDOM_SEED`, `RANDOM_PLAYERS`,
-`RANDOM_EXPANSION` (option 111's value) choose the game, `RANDOM_LOG=1` prints every click.
+`RANDOM_EXPANSION` (option 111's value) and `RANDOM_DODGE_CITY=1` choose the game, `RANDOM_LOG=1` prints every click.
 
 The ports are per project, so two games can run at once: `serve.sh` (and `server.php`'s docblock) for playing, `tests/fixtures.ts`
 for the specs (parallel workers add 100 each).
@@ -181,7 +181,7 @@ page. **Back** returns the table as it was before the update, on the old code: r
 ## The random-play bot
 
 Whole games of random moves, one per seed and kind of game: 4 to 7 players × base, High Noon, A Fistful of Cards or both ×
-characters dealt or chosen. The shared part is in `bot/`, free of game code like `harness/`; it needs `~/BGA/bga-botfarm`
+with or without Dodge City × characters dealt or chosen. The shared part is in `bot/`, free of game code like `harness/`; it needs `~/BGA/bga-botfarm`
 next to this repository. Not in `composer test`.
 
 ```bash

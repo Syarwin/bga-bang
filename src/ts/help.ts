@@ -3,7 +3,7 @@ import type { Model } from './model.js';
 import { type DialogManager, Modal } from './popup.js';
 import { getRole } from './roles.js';
 import { formatPowers } from './symbols.js';
-import { tplHelpDialog, tplHelpDialogCharacter, tplHelpDialogRole } from './tpls.js';
+import { tplHelpDialog, tplHelpDialogCharacter, tplHelpDialogCopiedCharacter, tplHelpDialogRole } from './tpls.js';
 
 /** The roles in the order they come into play as players are added */
 const ROLES_BY_SEAT = [0, 2, 2, 3, 1, 2, 1];
@@ -29,6 +29,8 @@ export function showPlayersHelp(model: Model, dialogs: DialogManager): void {
 
     model.players().forEach((player) => {
         if (!player.character) return;
-        place(tplHelpDialogCharacter(player, _(player.character), formatPowers(player.powers)), 'dialog-players');
+        const copied = model.copiedBy(player);
+        const copiedPowers = copied ? tplHelpDialogCopiedCharacter(_(copied.character!), formatPowers(copied.powers)) : '';
+        place(tplHelpDialogCharacter(player, _(player.character), formatPowers(player.powers), copiedPowers), 'dialog-players');
     });
 }

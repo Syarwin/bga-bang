@@ -5,6 +5,7 @@ import { test, expect } from '@playwright/test';
 import { backCard, cardTypes, cardView, flyingCard } from '../../../src/ts/cardData';
 import { logCardName, replaceSuits, truncate } from '../../../src/ts/symbols';
 import { seatNumbers } from '../../../src/ts/seats';
+import { tplCardTooltip } from '../../../src/ts/tpls';
 
 (globalThis as any)._ = (text: string) => text;
 
@@ -34,6 +35,12 @@ test('a card takes its name and text from its type', () => {
     expect(view).toMatchObject({ uid: '7', name: 'BANG!', text: 'Shoot', colorOverride: 'S', flipped: false });
     expect(flyingCard(view)).toMatchObject({ uid: '7slide', extraClass: ' slide' });
     expect(flyingCard(backCard()).uid).toBe('-1slide');
+});
+
+test('a green card says that it has to be put in play', () => {
+    const types = cardTypes([{ type: 33, name: 'Sombrero', text: 'Avoid', isGreen: true }, { type: 6, name: 'Missed!', text: 'Avoid' }]);
+    expect(tplCardTooltip(cardView(types, { id: 7, type: 33 }, ''))).toContain('put it in play first');
+    expect(tplCardTooltip(cardView(types, { id: 8, type: 6 }, ''))).not.toContain('put it in play first');
 });
 
 test('suits in texts and log lines', () => {

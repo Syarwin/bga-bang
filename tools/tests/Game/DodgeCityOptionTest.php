@@ -115,6 +115,34 @@ final class DodgeCityOptionTest extends TestCase
         return ['a table without the option' => [[]], 'off' => [[OPTION_DODGE_CITY => 0]]];
     }
 
+    public function testThePageHasOnlyWhatIsPrintedOnTheCardsOfTheTable(): void
+    {
+        $this->newGame();
+        $base = $this->printedCards();
+        $this->h->dropTable();
+        $this->h->release();
+        $this->newGame(options: [OPTION_DODGE_CITY => 1]);
+        $all = $this->printedCards();
+
+        $this->assertSame(range(CARD_SCHOFIELD, CARD_MUSTANG), array_keys($base));
+        $this->assertEqualsCanonicalizing(range(CARD_SCHOFIELD, CARD_DERRINGER), array_keys($all));
+        $this->assertStringEndsWith('to the player on your left.', $base[CARD_DYNAMITE]['text']);
+        $this->assertStringEndsWith('to the first player on your left who has no Dynamite.', $all[CARD_DYNAMITE]['text']);
+        $this->assertEqualsCanonicalizing(
+            [
+                CARD_SOMBRERO, CARD_TEN_GALLON_HAT, CARD_IRON_PLATE, CARD_BIBLE, CARD_CANTEEN, CARD_PONY_EXPRESS, CARD_CONESTOGA,
+                CARD_CAN_CAN, CARD_KNIFE, CARD_DERRINGER, CARD_PEPPERBOX, CARD_BUFFALO_RIFLE, CARD_HOWITZER,
+            ],
+            array_keys(array_filter($all, fn(array $card) => $card['isGreen'] ?? false)),
+        );
+    }
+
+    /** Returns type => what the page has of it */
+    private function printedCards(): array
+    {
+        return array_column($this->h->loadPage($this->playerId(1))['gamedatas']['cards'], null, 'type');
+    }
+
     private function expansions(): array
     {
         return $this->h->loadPage($this->playerId(1))['gamedatas']['expansions'];

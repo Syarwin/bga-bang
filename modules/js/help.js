@@ -2,7 +2,7 @@ import { byId, place } from './dom.js';
 import { Modal } from './popup.js';
 import { getRole } from './roles.js';
 import { formatPowers } from './symbols.js';
-import { tplHelpDialog, tplHelpDialogCharacter, tplHelpDialogRole } from './tpls.js';
+import { tplHelpDialog, tplHelpDialogCharacter, tplHelpDialogCopiedCharacter, tplHelpDialogRole } from './tpls.js';
 const ROLES_BY_SEAT = [0, 2, 2, 3, 1, 2, 1];
 export function showPlayersHelp(model, dialogs) {
     const modal = new Modal('playersHelp', {
@@ -25,6 +25,8 @@ export function showPlayersHelp(model, dialogs) {
     model.players().forEach((player) => {
         if (!player.character)
             return;
-        place(tplHelpDialogCharacter(player, _(player.character), formatPowers(player.powers)), 'dialog-players');
+        const copied = model.copiedBy(player);
+        const copiedPowers = copied ? tplHelpDialogCopiedCharacter(_(copied.character), formatPowers(copied.powers)) : '';
+        place(tplHelpDialogCharacter(player, _(player.character), formatPowers(player.powers), copiedPowers), 'dialog-players');
     });
 }

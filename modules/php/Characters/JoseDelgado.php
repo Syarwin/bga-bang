@@ -16,7 +16,7 @@ class JoseDelgado extends Player
   {
     $this->character = JOSE_DELGADO;
     $this->character_name = unreleased('José Delgado');
-    $this->text = [unreleased('Twice in his turn, he may discard a blue card from his hand to draw 2 cards.')];
+    $this->text = [unreleased('Up to twice in his turn, he may discard a blue card from his hand to draw 2 cards.')];
     $this->bullets = 4;
     $this->expansion = DODGE_CITY;
     parent::__construct($row);

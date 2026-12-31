@@ -68,7 +68,7 @@ export function tplHelpDialogRole(role: BangRole): string {
 </div>`;
 }
 
-export function tplHelpDialogCharacter(player: BangPlayer, character: string, powers: string): string {
+export function tplHelpDialogCharacter(player: BangPlayer, character: string, powers: string, copied: string): string {
     return `<div data-role="${player.role ?? 'hidden'}" class="dialog-character" data-character='${player.characterId}'>
   <div class="dialog-player-name" style="color:#${player.color}">${player.name}</div>
   <div class="dialog-character-name">${character}</div>
@@ -76,7 +76,13 @@ export function tplHelpDialogCharacter(player: BangPlayer, character: string, po
     <div class="dialog-character-background"></div>
   </div>
   <div class="dialog-character-desc">${powers}</div>
+  ${copied}
 </div>`;
+}
+
+export function tplHelpDialogCopiedCharacter(character: string, powers: string): string {
+    return `<div class="dialog-character-name">${character}</div>
+  <div class="dialog-character-desc">${powers}</div>`;
 }
 
 export function tplPlayerRole(playerId: number, role: number): string {
@@ -207,6 +213,7 @@ export function tplCardTooltip(card: BangCardView): string {
 	<p>
 	${card.text}
 	</p>
+	${card.hasToBePutInPlay ? `<p>${unreleased('Green card: put it in play first, it can be used from the next turn on')}</p>` : ''}
 	${card.isWaiting ? `<p>${unreleased('Put in play this turn: it can be used from the next turn on')}</p>` : ''}
 </div>`;
 }

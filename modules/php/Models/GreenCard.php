@@ -19,6 +19,11 @@ class GreenCard extends AbstractCard
     return GREEN;
   }
 
+  public function getUIData(): array
+  {
+    return parent::getUIData() + ['isGreen' => true];
+  }
+
   public function isEquipment()
   {
     return true;

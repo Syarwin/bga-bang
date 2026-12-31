@@ -104,7 +104,8 @@ final class BotTestCaseTest extends TestCase
         $games = iterator_to_array(SabotagedPlay::games());
 
         $this->assertSame([3, 4, 'base', 'random'], $games['4p base random, seed 3']);
-        $this->assertCount(64, $games);
+        $this->assertSame([3, 4, 'dodge-noon', 'random'], $games['4p dodge-noon random, seed 3']);
+        $this->assertCount(128, $games);
     }
 
     private function knobs(float $quit = 0): void

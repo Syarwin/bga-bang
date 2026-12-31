@@ -127,11 +127,11 @@ class Cards extends \Bga\Games\Bang\Helpers\Pieces
     }, array_keys(self::$classes));
   }
 
-  public static function getUiData()
+  /** What is printed on the cards of these expansions */
+  public static function getUiData(array $expansions): array
   {
-    return array_map(function ($card) {
-      return $card->getUiData();
-    }, self::getAll());
+    $inGame = array_filter(self::getAll(), fn($card) => array_any($expansions, fn(int $exp) => !empty($card->getCopies()[$exp])));
+    return array_map(fn($card) => $card->getUiData(), array_values($inGame));
   }
 
   /*****************************

@@ -109,6 +109,7 @@ div.bang-card {
   @each $card in $fistfulEvents  { &[data-type="#{$card}"] .card-front { background-position:5 * 100% / 5 center; } }
 
   @include cardSheet("card_backgrounds.jpg", join(join($guns, $actions), $equipments), 6, 4);
+  @include cardSheet("card_backgrounds_dodge_city.jpg", $dodgeCityCards, 6, 4);
   @include cardSheet("card_backgrounds_high_noon.jpg", $highNoonEvents, 5, 3);
   @include cardSheet("card_backgrounds_fistful.jpg", $fistfulEvents, 5, 3);
 

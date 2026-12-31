@@ -27,6 +27,7 @@ interface BangCardType {
     type: number;
     name: string;
     text: string;
+    isGreen?: boolean;
 }
 
 /** Player::getUiCharacterSpecificData() */
@@ -329,6 +330,8 @@ interface BangCardView {
     value: string | number;
     flipped: boolean;
     enforceTooltip: boolean;
+    /** A green card that is not in play */
+    hasToBePutInPlay: boolean;
     /** A green card that can't be used yet */
     isWaiting: boolean;
     extraClass: string;

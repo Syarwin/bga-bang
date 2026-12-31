@@ -30,6 +30,9 @@ class RandomPlayTest extends BotTestCase
         'both' => [OPTION_EXPANSIONS => OPTION_HIGH_NOON_AND_FOC, OPTION_HIGH_NOON_AND_FOC_EXPANSION => OPTION_BOTH_EVENTS_WITH_GHOSTS],
     ];
 
+    /** Dodge City goes with each of them: `dodge`, `dodge-noon`... */
+    private const DODGE_CITY = 'dodge';
+
     private const CHOICES = ['random' => CHARACTERS_RANDOM, 'choose' => CHARACTERS_CHOOSE];
 
     /** A turn that takes this many requests goes round in circles. */
@@ -39,7 +42,7 @@ class RandomPlayTest extends BotTestCase
     private const SECRETS_SAMPLE = 10;
 
     /**
-     * How often each card was played or flipped, and how many turns each character and event saw.
+     * How often each card was played or flipped for its effect, and how many turns each character and event saw.
      *
      * @var array{cards: array<string, int>, characters: array<string, int>, events: array<int, int>}
      */
@@ -55,12 +58,24 @@ class RandomPlayTest extends BotTestCase
         // The farm lists the games without the test bootstrap
         require_once dirname(__DIR__, 3) . '/modules/php/constants.inc.php';
         foreach ([4, 5, 6, 7] as $players) {
-            foreach (array_keys(self::EXPANSIONS) as $expansion) {
+            foreach (self::expansions() as $expansion) {
                 foreach (['random', 'choose'] as $choice) {
                     yield "{$players}p {$expansion} {$choice}" => [$players, $expansion, $choice];
                 }
             }
         }
+    }
+
+    private static function expansions(): array
+    {
+        $events = array_keys(self::EXPANSIONS);
+
+        return [...$events, ...array_map(fn(string $name) => $name === 'base' ? self::DODGE_CITY : self::DODGE_CITY . "-{$name}", $events)];
+    }
+
+    private static function hasDodgeCity(string $expansion): bool
+    {
+        return str_starts_with($expansion, self::DODGE_CITY);
     }
 
     protected function seats(array $game): array
@@ -71,24 +86,32 @@ class RandomPlayTest extends BotTestCase
     protected function options(array $game): array
     {
         [$first, $second] = $this->pair($game);
+        $isDodgeCity = self::hasDodgeCity($game['expansion']);
+        $events = $isDodgeCity ? (substr($game['expansion'], strlen(self::DODGE_CITY) + 1) ?: 'base') : $game['expansion'];
 
         return [OPTION_CHOOSE_CHARACTERS => self::CHOICES[$game['choice']], OPTION_CHAR_1 => $first, OPTION_CHAR_2 => $second]
-            + self::EXPANSIONS[$game['expansion']];
+            + ($isDodgeCity ? [OPTION_DODGE_CITY => 1] : [])
+            + self::EXPANSIONS[$events];
     }
 
     /**
      * Two characters dealt at this table whatever the chance, so that every two meet: each game of each seed takes the
-     * next pair of the list, which is gone through in 4 seeds.
+     * next pair of the list, which is gone through in 4 seeds, with Dodge City in 15.
      */
     private function pair(array $game): array
     {
+        $isDodgeCity = self::hasDodgeCity($game['expansion']);
+        $last = $isDodgeCity ? GREG_DIGGER : LUCKY_DUKE;
         $pairs = [];
-        foreach (range(PAUL_REGRET, LUCKY_DUKE) as $first) {
-            foreach ($first === LUCKY_DUKE ? [] : range($first + 1, LUCKY_DUKE) as $second) {
+        foreach (range(PAUL_REGRET, $last) as $first) {
+            foreach ($first === $last ? [] : range($first + 1, $last) as $second) {
                 $pairs[] = [$first, $second];
             }
         }
-        $names = array_keys(iterator_to_array(self::gamesOf($this->seed)));
+        $names = array_keys(array_filter(
+            iterator_to_array(self::gamesOf($this->seed)),
+            fn(array $other) => self::hasDodgeCity($other[1]) === $isDodgeCity,
+        ));
         $index = array_search("{$game['players']}p {$game['expansion']} {$game['choice']}", $names, true);
 
         return $pairs[($this->seed * count($names) + $index) % count($pairs)];
@@ -207,7 +230,9 @@ class RandomPlayTest extends BotTestCase
             foreach ($sent as $notification) {
                 $args = $notification['args'];
                 $card = match ($notification['type']) {
-                    'cardPlayed' => Cards::$classes[json_decode(json_encode($args['card']), true)['type']] ?? null,
+                    'cardPlayed' => self::isForItsEffect($notification)
+                        ? Cards::$classes[json_decode(json_encode($args['card']), true)['type']] ?? null
+                        : null,
                     // Jail, Dynamite and Barrel work by a flip; the other flips are a character's or an event's
                     'flipCard' => in_array($args['src_name'], Cards::$classes, true) ? $args['src_name'] : null,
                     default => null,
@@ -217,6 +242,12 @@ class RandomPlayTest extends BotTestCase
                 }
             }
         };
+    }
+
+    /** Not a green card that is only put in play, nor any card of Elena Fuente's used as a Missed! */
+    private static function isForItsEffect(array $cardPlayed): bool
+    {
+        return !($cardPlayed['args']['isWaiting'] ?? false) && !str_contains($cardPlayed['log'], 'as a Missed!');
     }
 
     private static function tally(array &$counts, int|string $what): void

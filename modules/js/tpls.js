@@ -61,7 +61,7 @@ export function tplHelpDialogRole(role) {
   <div class="dialog-role-desc">${role.text}</div>
 </div>`;
 }
-export function tplHelpDialogCharacter(player, character, powers) {
+export function tplHelpDialogCharacter(player, character, powers, copied) {
     return `<div data-role="${player.role ?? 'hidden'}" class="dialog-character" data-character='${player.characterId}'>
   <div class="dialog-player-name" style="color:#${player.color}">${player.name}</div>
   <div class="dialog-character-name">${character}</div>
@@ -69,7 +69,12 @@ export function tplHelpDialogCharacter(player, character, powers) {
     <div class="dialog-character-background"></div>
   </div>
   <div class="dialog-character-desc">${powers}</div>
+  ${copied}
 </div>`;
+}
+export function tplHelpDialogCopiedCharacter(character, powers) {
+    return `<div class="dialog-character-name">${character}</div>
+  <div class="dialog-character-desc">${powers}</div>`;
 }
 export function tplPlayerRole(playerId, role) {
     return `<div class='player-role' id="player-role-${playerId}" data-role='${role}'></div>`;
@@ -191,6 +196,7 @@ export function tplCardTooltip(card) {
 	<p>
 	${card.text}
 	</p>
+	${card.hasToBePutInPlay ? `<p>${unreleased('Green card: put it in play first, it can be used from the next turn on')}</p>` : ''}
 	${card.isWaiting ? `<p>${unreleased('Put in play this turn: it can be used from the next turn on')}</p>` : ''}
 </div>`;
 }

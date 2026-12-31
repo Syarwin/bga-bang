@@ -17,7 +17,7 @@ class GameOptions
     return array_merge(self::getEventExpansions(), self::isDodgeCity() ? [DODGE_CITY] : []);
   }
 
-  private static function isDodgeCity(): bool
+  public static function isDodgeCity(): bool
   {
     if (DODGE_CITY_ON_STUDIO && Game::getBgaEnvironment() === 'studio') {
       return true;

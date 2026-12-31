@@ -43,7 +43,9 @@ export class Cards {
         const view = this.model.view(card);
         view.uid = view.id + suffix;
         destroy(`bang-card-${view.uid}`);
-        if (container.startsWith('player-inplay-') && this.model.gamedatas.greenNotReady?.includes(card.id)) {
+        const isInPlay = container.startsWith('player-inplay-');
+        if (isInPlay) view.hasToBePutInPlay = false;
+        if (isInPlay && this.model.gamedatas.greenNotReady?.includes(card.id)) {
             view.isWaiting = true;
             view.extraClass = 'waiting';
             this.waiting.set(card.id, view);

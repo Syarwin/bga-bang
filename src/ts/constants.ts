@@ -20,6 +20,7 @@ export const CARD_CONESTOGA = 40;
 export const CARD_CAN_CAN = 41;
 
 export const SID_KETCHUM = 9;
+export const PAT_BRENNAN = 25;
 export const JOSE_DELGADO = 26;
 export const CHUCK_WENGAM = 27;
 export const DOC_HOLYDAY = 29;

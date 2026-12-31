@@ -93,7 +93,8 @@ class Game extends Table
   {
     $pId = $this->getCurrentPlayerId();
     $result = [];
-    $cards = Cards::getUIData();
+    $expansions = GameOptions::getExpansions();
+    $cards = Cards::getUiData([BASE_GAME, ...$expansions]);
     if (GameOptions::isEvents()) {
       $result = array_merge($result, [
         'eventsDeckCount' => EventCards::getDeckCount(),
@@ -103,7 +104,6 @@ class Game extends Table
       ]);
       $cards = array_merge($cards, EventCards::getUiData());
     }
-    $expansions = GameOptions::getExpansions();
     if (in_array(DODGE_CITY, $expansions)) {
       $result['greenNotReady'] = GreenCards::getNotReadyInPlay();
     }

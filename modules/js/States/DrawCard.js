@@ -1,3 +1,4 @@
+import { PAT_BRENNAN } from '../constants.js';
 import { unreleased } from '../unreleased.js';
 import { State } from './State.js';
 const CARD_IN_PLAY = /^card(\d+)$/;
@@ -21,8 +22,10 @@ export class DrawCard extends State {
         players.forEach((playerId) => actions.button(`buttonSelectPlayer${playerId}`, model.player(playerId).name, () => selection.clickPlayer(playerId)));
     }
     enter() {
-        if (!this.isActive)
+        if (!this.isActive) {
+            this.tellOthers();
             return;
+        }
         const { selection } = this.context;
         const players = [];
         const cards = [];
@@ -45,6 +48,13 @@ export class DrawCard extends State {
         if (cards.length > 0) {
             this.context.actions.title(unreleased('You must choose: draw your cards or take a card in play'));
             this.whenCardsLanded(() => selection.makeCards(cards, ({ id }) => this.draw(`card${id}`)));
+        }
+    }
+    tellOthers() {
+        const { actions, bga, model } = this.context;
+        const player = model.player(Number(bga.gameui.gamedatas.gamestate.active_player));
+        if ((model.copiedBy(player) ?? player).characterId === PAT_BRENNAN) {
+            actions.title(unreleased('${actplayer} must choose: draw cards or take a card in play'));
         }
     }
     cardInPlay(option) {
