@@ -30,13 +30,30 @@ class DocHolyday extends Player
   {
     $options = parent::getHandOptions();
     $cardIds = array_values($this->getHand()->getIds());
-    $targets = array_values(array_diff($this->getPlayersInRange(), [$this->id]));
+    $unaffectedBy = $this->getCardsWithoutEffect(array_diff($this->getPlayersInRange(), [$this->id]));
+    $targets = array_keys(array_filter($unaffectedBy, fn(array $ids) => count($ids) < count($cardIds)));
     $isPossible = count($cardIds) >= self::CARDS_TO_DISCARD && $targets !== [];
     if ($isPossible && Rules::isAbilityAvailable() && AbilityUses::count($this->id) === 0) {
       $options['character'] = DOC_HOLYDAY;
       $options['ability'] = ['card_ids' => $cardIds, 'amount' => self::CARDS_TO_DISCARD, 'targets' => $targets];
+      $unaffectedBy = array_filter(array_intersect_key($unaffectedBy, array_flip($targets)));
+      if ($unaffectedBy !== []) {
+        $options['ability']['unaffected_by'] = $unaffectedBy;
+      }
     }
     return $options;
+  }
+
+  /** Returns player id => ids of the hand cards that don't work on that player */
+  private function getCardsWithoutEffect(array $playerIds): array
+  {
+    $result = [];
+    foreach ($playerIds as $pId) {
+      $target = Players::get($pId);
+      $cards = $this->getHand()->filter(fn(AbstractCard $card) => !$target->isAffectedBy($card, $this));
+      $result[$pId] = array_values($cards->getIds());
+    }
+    return $result;
   }
 
   public function useAbility($args = null)

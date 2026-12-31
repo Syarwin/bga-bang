@@ -32,11 +32,8 @@ class Duel extends \Bga\Games\Bang\Models\BrownCard
    */
   public function getPlayOptions(Player $player)
   {
-    $livings = Players::getLivingPlayers($player->getId());
-    return [
-      'target_types' => [TARGET_PLAYER],
-      'targets' => $livings->getIds(),
-    ];
+    $targets = $player->keepAffected($this, Players::getLivingPlayers($player->getId())->getIds());
+    return $targets === [] ? null : ['target_types' => [TARGET_PLAYER], 'targets' => $targets];
   }
 
   public function play(Player $player, array $args): void

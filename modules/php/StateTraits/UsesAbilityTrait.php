@@ -49,6 +49,9 @@ trait UsesAbilityTrait
     }
     if (isset($offered['targets'])) {
       $this->game->checkOffered(array_filter([$targetId]), $offered['targets']);
+      if (array_diff($cardIds, $offered['unaffected_by'][$targetId] ?? []) === []) {
+        throw new \Bga\GameFramework\VisibleSystemException('You cannot make this choice!');
+      }
     }
     return ['cards' => $cardIds, 'player' => $targetId];
   }

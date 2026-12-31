@@ -1,7 +1,9 @@
 <?php
 namespace Bga\Games\Bang\Cards;
+use Bga\Games\Bang\Managers\Cards;
 use Bga\Games\Bang\Managers\Players;
 use Bga\Games\Bang\Managers\Rules;
+use Bga\Games\Bang\Models\AbstractCard;
 use Bga\Games\Bang\Models\BangActionCard;
 use Bga\Games\Bang\Models\Player;
 
@@ -42,6 +44,7 @@ class Bang extends BangActionCard
     $targetTypes = [];
     if ($aimingCards) {
       $targetTypes[] = TARGET_ALL_CARDS;
+      $playOptions['card_targets'] = $player->keepAffected($this, Players::getLivingPlayers($player->getId())->getIds());
       // Rules::isAimingCards() is true currently for Ricochet only. Move this to card itself if this logic changes
       $playOptions['status_bar_message'] = clienttranslate('You must choose a card in play (Ricochet effect) or a player to use BANG! normally');
     }
@@ -66,10 +69,18 @@ class Bang extends BangActionCard
 
   private function getBangsWithoutThisCard(Player $player): array
   {
-    $bangOptions = [ 'targets' => Players::getLivingPlayers($player->getId())->getIds() ];
-    return array_values(array_filter($player->getBangCards($bangOptions)['cards'], function ($card) {
-      return $card['id'] !== $this->getId();
-    }));
+    $others = array_filter($player->getBangCards()['cards'], fn(array $card) => $card['id'] !== $this->getId());
+    return array_values(array_map(fn(array $card) => [
+      'options' => ['targets' => $this->getTargetsOfPair($player, Cards::get($card['id']))],
+    ] + $card, $others));
+  }
+
+  /** As for Doc Holyday, one of the two that is not a Diamond does for Apache Kid */
+  private function getTargetsOfPair(Player $player, AbstractCard $second): array
+  {
+    $inRange = array_values(array_diff($player->getPlayersInRange(), [$player->getId()]));
+    $affected = [...$player->keepAffected($this, $inRange), ...$player->keepAffected($second, $inRange)];
+    return array_values(array_intersect($inRange, $affected));
   }
 
   public function play(Player $player, array $args): void

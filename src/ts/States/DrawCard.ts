@@ -1,4 +1,7 @@
+import { unreleased } from '../unreleased.js';
 import { State } from './State.js';
+
+const CARD_IN_PLAY = /^card(\d+)$/;
 
 /** Where the first card of the turn comes from */
 export class DrawCard extends State<BangDrawCardArgs> {
@@ -12,7 +15,7 @@ export class DrawCard extends State<BangDrawCardArgs> {
                 actions.button('buttonSelectDeck', _('Deck'), () => this.draw('deck'));
             } else if (option === 'discard') {
                 actions.button('buttonSelectDiscard', _('Discard'), () => this.draw('discard'));
-            } else {
+            } else if (!this.cardInPlay(option)) {
                 players.push(Number(option));
             }
         });
@@ -26,16 +29,29 @@ export class DrawCard extends State<BangDrawCardArgs> {
 
         const { selection } = this.context;
         const players: number[] = [];
+        const cards: { id: number }[] = [];
         this.args._private!.options.forEach((option) => {
+            const cardId = this.cardInPlay(option);
             if (option === 'deck') {
                 selection.makeDeck(() => this.draw('deck'));
             } else if (option === 'discard') {
                 selection.makeDiscard(() => this.draw('discard'));
+            } else if (cardId) {
+                cards.push({ id: cardId });
             } else {
                 players.push(Number(option));
             }
         });
         selection.makePlayers(players, (playerId) => this.draw(playerId));
+        if (cards.length > 0) {
+            this.context.actions.title(unreleased('You must choose: draw your cards or take a card in play'));
+            this.whenCardsLanded(() => selection.makeCards(cards, ({ id }) => this.draw(`card${id}`)));
+        }
+    }
+
+    private cardInPlay(option: string | number): number | null {
+        const match = CARD_IN_PLAY.exec(String(option));
+        return match && Number(match[1]);
     }
 
     private draw(selected: string | number): void {

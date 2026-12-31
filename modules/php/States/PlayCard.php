@@ -142,10 +142,10 @@ class PlayCard extends GameState
     $targets = $options['targets'];
     if (!is_null($args['secondCardId'])) {
       $this->game->checkOffered([$args['secondCardId']], array_diff(array_column($secondCard['cards'] ?? [], 'id'), [$cardId]));
-      $targets = $secondCard['targets'];
+      $targets = array_column($secondCard['cards'], 'options', 'id')[$args['secondCardId']]['targets'];
     }
     if ($isCardInPlay && in_array(TARGET_ALL_CARDS, $targetTypes)) {
-      $targets = Players::getLivingPlayers($player->getId())->getIds();
+      $targets = $options['card_targets'];
     }
     $this->game->checkOffered([$args['player']], $targets);
     if ($isCardInPlay) {

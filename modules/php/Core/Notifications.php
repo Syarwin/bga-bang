@@ -141,6 +141,11 @@ class Notifications
     ]);
   }
 
+  public static function unaffected(Player $player, AbstractCard $card): void
+  {
+    self::tell(unreleased('${card_name} has no effect on ${player_name}'), ['player' => $player, 'card' => $card, 'byAbility' => true]);
+  }
+
   public static function greenCardsReady()
   {
     self::notifyAll('greenCardsReady', '', []);
@@ -330,7 +335,9 @@ class Notifications
 
     // Notify receiver and victim
     self::notify($receiver, 'cardsGained', clienttranslate('You stole ${card_name} from ${player_name2}'), $data);
-    self::notify($victim, 'cardsGained', clienttranslate('${player_name} stole your ${card_name}'), $data);
+    if ($victim->getId() !== $receiver->getId()) {
+      self::notify($victim, 'cardsGained', clienttranslate('${player_name} stole your ${card_name}'), $data);
+    }
 
     // Notify everyone else
     $data['ignore'] = [$receiver, $victim];

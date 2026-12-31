@@ -1,12 +1,8 @@
-import { waitForDisappearance } from '../dom.js';
 import { unreleased } from '../unreleased.js';
 import { State } from './State.js';
 
 /** Which card another player discards: one they have in play, or a random one from their hand */
 export class BrawlChoose extends State<BangBrawlChooseArgs> {
-    /** Changes on entering and on leaving: the button can be clicked before the cards have landed */
-    private visit = 0;
-
     /** With a single possibility the server goes on by itself */
     private get isAsked(): boolean {
         const { cards, handCount } = this.args;
@@ -22,15 +18,7 @@ export class BrawlChoose extends State<BangBrawlChooseArgs> {
     protected override enter(): void {
         if (!this.isAsked) return;
 
-        const visit = ++this.visit;
-        waitForDisappearance('.slide').then(() => {
-            if (this.visit === visit) this.offer(this.args);
-        });
-    }
-
-    protected override reset(): void {
-        this.visit++;
-        super.reset();
+        this.whenCardsLanded(() => this.offer(this.args));
     }
 
     private offer({ player_id: victimId, cards, handCount }: BangBrawlChooseArgs): void {

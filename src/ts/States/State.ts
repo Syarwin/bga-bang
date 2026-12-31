@@ -1,5 +1,5 @@
 import { CARD_BARREL } from '../constants.js';
-import { byId } from '../dom.js';
+import { byId, waitForDisappearance } from '../dom.js';
 import type { SelectableCard } from '../selection.js';
 import { unreleased } from '../unreleased.js';
 
@@ -8,6 +8,8 @@ export abstract class State<A> implements StateClass<A> {
     /** Also filled in by the framework */
     args!: A;
     protected isActive = false;
+    /** Changes on entering and on leaving */
+    private visit = 0;
 
     constructor(protected readonly context: BangContext) {}
 
@@ -49,7 +51,16 @@ export abstract class State<A> implements StateClass<A> {
         return unreleased('Use ${card_name}').replace('${card_name}', this.context.model.cardName(cardType));
     }
 
+    /** Unless the state is left before that: its buttons can be clicked while cards still fly */
+    protected whenCardsLanded(action: () => void): void {
+        const visit = ++this.visit;
+        waitForDisappearance('.slide').then(() => {
+            if (this.visit === visit) action();
+        });
+    }
+
     protected reset(): void {
+        this.visit++;
         this.context.selection.clear();
     }
 

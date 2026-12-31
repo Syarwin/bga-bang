@@ -41,7 +41,7 @@ trait CardEffectTrait
       $player_ids = array_values(array_diff($player_ids, [$player->getId()]));
     }
 
-    return $player_ids;
+    return $player->keepAffected($this, $player_ids);
   }
 
   /** getEffectOptions: what the player can choose for the effect */
@@ -113,9 +113,12 @@ trait CardEffectTrait
 
     switch ($this->effect['type']) {
       case BASIC_ATTACK:
-        $ids = $this->effect['impacts'] == ALL_OTHER ? $player->getOrderedOtherPlayers() : [$args['player']];
+        if ($this->effect['impacts'] === ALL_OTHER) {
+          $player->attackAllOthers($this);
+          break;
+        }
         $targetCardId = $args['type'] === LOCATION_INPLAY ? (int) $args['arg'] : null;
-        $player->attack($this, $ids, $targetCardId, !!$args['secondCardId']);
+        $player->attack($this, [$args['player']], $targetCardId, !!$args['secondCardId']);
         if ($args['secondCardId']) {
           $card = Cards::get($args['secondCardId']);
           if (!in_array($card->getType(), $player->getBangCardTypes())) {

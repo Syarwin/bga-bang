@@ -167,7 +167,23 @@ class Player extends \Bga\Games\Bang\Helpers\DB_Manager
 
   public function areCardsInPlayActive(): bool
   {
-    return !Rules::isIgnoreCardsInPlay();
+    return !Rules::isIgnoreCardsInPlay() && (!Rules::isBelleStarsTurn() || $this->id === Rules::getCurrentPlayerId());
+  }
+
+  /**
+   * isAffectedBy: whether a card works on the player and on the cards in front of them
+   */
+  public function isAffectedBy(AbstractCard $card, Player $by): bool
+  {
+    return true;
+  }
+
+  /**
+   * keepAffected: those of the players a card of this one works on
+   */
+  public function keepAffected(AbstractCard $card, array $playerIds): array
+  {
+    return array_values(array_filter($playerIds, fn($pId) => Players::get($pId)->isAffectedBy($card, $this)));
   }
 
   /**
@@ -856,6 +872,16 @@ class Player extends \Bga\Games\Bang\Helpers\DB_Manager
       $atom['pId'] = $pId;
       Stack::insertOnTop($atom);
     }
+  }
+
+  public function attackAllOthers(AbstractCard $card): void
+  {
+    $others = $this->getOrderedOtherPlayers();
+    $affected = $this->keepAffected($card, $others);
+    foreach (array_diff($others, $affected) as $pId) {
+      Notifications::unaffected(Players::get($pId), $card);
+    }
+    $this->attack($card, $affected);
   }
 
   public function getReactAtomForAttack(AbstractCard $card, ?int $targetCardId, bool $secondMissedNeeded): array

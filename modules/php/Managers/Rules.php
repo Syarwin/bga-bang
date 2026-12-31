@@ -201,8 +201,19 @@ class Rules extends DB_Manager
     ];
   }
 
+  /** The suit that counts now */
+  public static function getSuit(AbstractCard $card): ?string
+  {
+    return EventCards::getActive()?->getSuitOverride() ?? $card->getSuit();
+  }
+
   public static function isIgnoreCardsInPlay(): bool {
     $eventCard = EventCards::getActive();
     return $eventCard && $eventCard->isIgnoreCardsInPlay();
+  }
+
+  public static function isBelleStarsTurn(): bool
+  {
+    return self::isAbilityAvailable() && Players::get(self::getCurrentPlayerId())->isCharacter(BELLE_STAR);
   }
 }

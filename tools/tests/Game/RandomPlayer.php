@@ -193,8 +193,15 @@ final class RandomPlayer extends Bot
     {
         $cards = array_map(fn(int $id) => ['id' => $id], $asked['card_ids'] ?? []);
 
-        return ($cards === [] ? [] : ['cards' => $this->someIds($cards, $asked['amount'])])
-            + (isset($asked['targets']) ? ['player' => $this->pick($asked['targets'], 'a player to shoot at')] : []);
+        if (!isset($asked['targets'])) {
+            return $cards === [] ? [] : ['cards' => $this->someIds($cards, $asked['amount'])];
+        }
+        $target = $this->pick($asked['targets'], 'a player to shoot at');
+        do {
+            $chosen = $this->someIds($cards, $asked['amount']);
+        } while (array_diff(explode(';', $chosen), $asked['unaffected_by'][$target] ?? []) === []);
+
+        return ['cards' => $chosen, 'player' => $target];
     }
 
     /**
@@ -244,11 +251,10 @@ final class RandomPlayer extends Bot
         $ways = [];
         $second = $options['with_another_card'] ?? null;
         foreach ($second['cards'] ?? [] as $other) {
-            $otherOptions = $cards[$other['id']]['options'] ?? null;
-            if ($otherOptions === null) {
+            if (!isset($cards[$other['id']])) {
                 continue;
             }
-            foreach ($otherOptions['with_another_card']['targets'] ?? $otherOptions['targets'] as $target) {
+            foreach ($other['options']['targets'] as $target) {
                 $ways[] = $atPlayer($target, ['secondCardId' => $other['id']]);
             }
         }
@@ -276,8 +282,8 @@ final class RandomPlayer extends Bot
             }
         }
         if (in_array(\TARGET_ALL_CARDS, $types, true)) {
-            foreach ($players as $target => $player) {
-                foreach ($target === $me ? [] : $player['inPlay'] as $inPlay) {
+            foreach ($options['card_targets'] as $target) {
+                foreach ($players[$target]['inPlay'] as $inPlay) {
                     $ways[] = $atCard($target, $inPlay['id']);
                 }
             }

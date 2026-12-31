@@ -33,22 +33,36 @@ export class Abilities {
     }
     offerCards(options, onCancel) {
         this.selection.amount = options.amount;
-        this.selection.makeCards(options.card_ids.map((id) => ({ id })), (card) => this.toggle(card, options.targets));
-        this.actions.title(options.amount === 1 ? unreleased('You must select a blue card') : _('You must select two cards'));
+        this.selection.makeCards(options.card_ids.map((id) => ({ id })), (card) => this.toggle(card, options));
+        this.askForCards(options.amount);
         this.actions.removeButtons();
         this.actions.button('buttonCancelUseAbility', _('Cancel'), onCancel, 'secondary');
     }
-    toggle(card, targets) {
+    askForCards(amount) {
+        this.actions.title(amount === 1 ? unreleased('You must select a blue card') : _('You must select two cards'));
+    }
+    toggle(card, options) {
         this.selection.toggle(card);
         if (this.selection.isIncomplete) {
             byId('buttonConfirmUseAbility')?.remove();
+            this.askForCards(options.amount);
         }
-        else if (targets) {
-            this.offerPlayers(targets);
+        else if (options.targets) {
+            const targets = options.targets.filter((playerId) => this.isAffected(playerId, options));
+            if (targets.length > 0) {
+                this.offerPlayers(targets);
+            }
+            else {
+                this.actions.title(unreleased('These cards have no effect on anybody in range, you must select others'));
+            }
         }
         else {
             this.actions.button('buttonConfirmUseAbility', _('Confirm'), () => this.perform());
         }
+    }
+    isAffected(playerId, options) {
+        const harmless = options.unaffected_by?.[playerId] ?? [];
+        return this.selection.selected.some((id) => !harmless.includes(id));
     }
     offerPlayers(targets) {
         this.selection.forgetCards();

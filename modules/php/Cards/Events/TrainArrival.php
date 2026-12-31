@@ -17,6 +17,11 @@ class TrainArrival extends AbstractEventCard
 
   public function getPhaseOneAmountOfCardsToDraw(Player $player): int
   {
-    return $player->defaultCardsToDraw() + 1;
+    return $player->defaultCardsToDraw() + $this->getExtraPhaseOneCards();
+  }
+
+  public function getExtraPhaseOneCards(): int
+  {
+    return 1;
   }
 }

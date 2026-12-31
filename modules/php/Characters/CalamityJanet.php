@@ -71,7 +71,7 @@ class CalamityJanet extends \Bga\Games\Bang\Models\Player
         if ($card->getType() == CARD_MISSED) {
           $mustPlayCardId = Globals::getMustPlayCardId();
           $cardId = $card->getId();
-          $bang = new Bang(['id' => $cardId]);
+          $bang = $this->asBang($card);
           $cardOptions = ['id' => $cardId, 'options' => $bang->getPlayOptions($this)];
           if (Globals::getIsMustPlayCard() && $mustPlayCardId !== 0) {
             $cardOptions['mustPlay'] = $cardId === $mustPlayCardId;
@@ -81,6 +81,11 @@ class CalamityJanet extends \Bga\Games\Bang\Models\Player
       }
     }
     return $res;
+  }
+
+  private function asBang(AbstractCard $card): Bang
+  {
+    return new Bang(['id' => $card->getId(), 'value' => $card->getCopyValue(), 'color' => $card->getSuit()]);
   }
 
   public function getBangCardTypes(): array
@@ -94,7 +99,7 @@ class CalamityJanet extends \Bga\Games\Bang\Models\Player
       $args['asBang'] = true;
       Notifications::cardPlayed($this, $card, $args);
       Log::addCardPlayed($this, $card, $args);
-      $card = new Bang(['id' => $card->getId()]);
+      $card = $this->asBang($card);
       $card->play($this, $args);
       $this->onChangeHand();
     } else {

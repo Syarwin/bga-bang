@@ -1,10 +1,11 @@
 import { CARD_BARREL } from '../constants.js';
-import { byId } from '../dom.js';
+import { byId, waitForDisappearance } from '../dom.js';
 import { unreleased } from '../unreleased.js';
 export class State {
     constructor(context) {
         this.context = context;
         this.isActive = false;
+        this.visit = 0;
     }
     onEnteringState(args, isActive) {
         this.args = args;
@@ -36,7 +37,15 @@ export class State {
             return _('Use barrel');
         return unreleased('Use ${card_name}').replace('${card_name}', this.context.model.cardName(cardType));
     }
+    whenCardsLanded(action) {
+        const visit = ++this.visit;
+        waitForDisappearance('.slide').then(() => {
+            if (this.visit === visit)
+                action();
+        });
+    }
     reset() {
+        this.visit++;
         this.context.selection.clear();
     }
     redraw() {

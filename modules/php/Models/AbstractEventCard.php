@@ -95,6 +95,12 @@ class AbstractEventCard implements \JsonSerializable
     return $player->defaultCardsToDraw();
   }
 
+  /** The cards of getPhaseOneAmountOfCardsToDraw() that come after the usual draw, whatever that was */
+  public function getExtraPhaseOneCards(): int
+  {
+    return 0;
+  }
+
   public function isAbilityAvailable()
   {
     return true;

@@ -95,7 +95,8 @@ export class PlayCard extends State {
             this.send({});
         if (options.target_types.includes(TARGET_PLAYER)) {
             if (this.isToSelectSecondCard) {
-                this.offerPlayers(options.with_another_card?.targets ?? options.targets);
+                const pair = this.card.options.with_another_card.cards.find(({ id }) => id === card.id);
+                this.offerPlayers(pair.options.targets);
                 selection.forgetCards();
                 this.isToSelectSecondCard = false;
                 this.secondCard = card;
@@ -115,11 +116,7 @@ export class PlayCard extends State {
             this.offerCardsOf(options.targets, false, options.status_bar_message);
         }
         if (options.target_types.includes(TARGET_ALL_CARDS)) {
-            const others = this.context.model
-                .players()
-                .map((player) => player.id)
-                .filter((id) => id !== this.context.model.playerId);
-            this.offerCardsOf(others, true, options.status_bar_message);
+            this.offerCardsOf(options.card_targets, true, options.status_bar_message);
         }
     }
     greyOutCards() {

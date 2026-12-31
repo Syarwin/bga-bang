@@ -26,8 +26,7 @@ class Indians extends \Bga\Games\Bang\Models\BrownCard
   public function play(Player $player, array $args): void
   {
     parent::play($player, $args);
-    $ids = $player->getOrderedOtherPlayers();
-    $player->attack($this, $ids);
+    $player->attackAllOthers($this);
   }
 
   public function getReactionOptions($player)

@@ -8,6 +8,7 @@ use Bga\GameFramework\StateType;
 use Bga\Games\Bang\Cards\Events\Vendetta;
 use Bga\Games\Bang\Core\Globals;
 use Bga\Games\Bang\Core\Log;
+use Bga\Games\Bang\Core\Notifications;
 use Bga\Games\Bang\Core\Stack;
 use Bga\Games\Bang\Game;
 use Bga\Games\Bang\Helpers\GameOptions;
@@ -40,7 +41,11 @@ class StartOfTurn extends GameState
     $eventCard = EventCards::getActive();
     $nextEventCard = EventCards::getNext();
     // TODO: we call this method twice if it's Sheriff's 2+ turn, this should be fixed (check setNewTurnRules usages)
+    $wasBelleStarsTurn = Rules::isBelleStarsTurn();
     Rules::setNewTurnRules($player, $eventCard);
+    if ($wasBelleStarsTurn !== Rules::isBelleStarsTurn()) {
+      Notifications::updateDistances();
+    }
     $stack = [
       ST_PHASE_ONE_SETUP,
       ST_RESOLVE_BEFORE_PLAY_CARD_EFFECT,

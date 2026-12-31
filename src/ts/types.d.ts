@@ -97,9 +97,11 @@ interface BangPlayOptions {
     with_another_card?: {
         /** The first card can't be played alone */
         strict: boolean;
-        cards: { id: number }[];
+        cards: { id: number; options: { targets: number[] } }[];
         targets?: number[];
     };
+    /** Whose cards in play a BANG! can be aimed at (Ricochet) */
+    card_targets?: number[];
     /** One of these has to be discarded together with the card */
     additional_cards?: number[];
 }
@@ -124,7 +126,7 @@ interface BangChooseCharacterArgs {
 }
 
 interface BangDrawCardArgs {
-    /** 'deck', 'discard' or the id of a player to draw from */
+    /** 'deck', 'discard', the id of a player to draw from, or 'card' and the id of a card in play */
     _private?: { options: (string | number)[] };
 }
 
@@ -133,6 +135,8 @@ interface BangAbilityOptions {
     card_ids: number[];
     amount: number;
     targets?: number[];
+    /** By player: the cards that don't work on them, one other card is needed */
+    unaffected_by?: BangIdMap<number[]>;
 }
 
 interface BangPlayCardArgs {
