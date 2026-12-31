@@ -29,7 +29,7 @@ class PhaseOneDrawCards extends GameState
       EventCards::getActive()->drawCardsPhaseOne($player);
     } else {
       $amount = Rules::getPhaseOneCardsAmount($subPhase);
-      $player->drawCards($amount);
+      $player->drawCards($amount, byAbility: $player->isPhaseOneDrawByAbility());
     }
     Stack::finishState();
   }

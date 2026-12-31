@@ -326,15 +326,23 @@ class Player extends \Bga\Games\Bang\Helpers\DB_Manager
   }
 
   /**
+   * isPhaseOneDrawByAbility: the character draws another number of cards than everybody
+   */
+  public function isPhaseOneDrawByAbility(): bool
+  {
+    return false;
+  }
+
+  /**
    * Draw $amount card from deck and notify them
    */
-  public function drawCards(int $amount, bool $publicly = false): ?Collection
+  public function drawCards(int $amount, bool $publicly = false, bool $byAbility = false): ?Collection
   {
     if ($amount > 0) {
       $location = Rules::getDrawOrDiscardCardsLocation(LOCATION_DECK);
       $cards = Cards::deal($this->id, $amount, $location);
       if ($cards->count() > 0) {
-        Notifications::drawCards($this, $cards, $location === LOCATION_DISCARD || $publicly, $location);
+        Notifications::drawCards($this, $cards, $location === LOCATION_DISCARD || $publicly, $location, byAbility: $byAbility);
       }
       if ($location === LOCATION_DISCARD && $cards->count() !== $amount) {
         $remaining = $amount - $cards->count();
@@ -343,7 +351,7 @@ class Player extends \Bga\Games\Bang\Helpers\DB_Manager
           clienttranslate('The discard pile was empty so ${player_name} draws a card from the deck');
         Notifications::showMessageToAll($msg, [ 'player' => $this ], false);
         $remainingCards = Cards::deal($this->id, $amount - $cards->count());
-        Notifications::drawCards($this, $remainingCards, $publicly);
+        Notifications::drawCards($this, $remainingCards, $publicly, byAbility: $byAbility);
         $cards = $remainingCards->merge($cards);
       }
       $this->onChangeHand();
@@ -415,7 +423,7 @@ class Player extends \Bga\Games\Bang\Helpers\DB_Manager
   /**
    * incresase the life points of a player.
    */
-  public function gainLife($amount = 1)
+  public function gainLife(int $amount = 1, bool $byAbility = false): void
   {
     if ($this->hp == $this->bullets) {
       // TODO : add notification ?
@@ -425,7 +433,7 @@ class Player extends \Bga\Games\Bang\Helpers\DB_Manager
     $amount = min($amount, $this->bullets - $this->hp);
     $this->hp += $amount;
     $this->save();
-    Notifications::gainedLife($this, $amount);
+    Notifications::gainedLife($this, $amount, $byAbility);
   }
 
   /**

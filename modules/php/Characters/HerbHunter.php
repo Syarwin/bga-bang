@@ -21,7 +21,7 @@ class HerbHunter extends Player
   public function onPlayerEliminated(Player $player): void
   {
     if (Rules::isAbilityAvailable() && !$this->isDying()) {
-      $this->drawCards(2);
+      $this->drawCards(2, byAbility: true);
     }
   }
 }

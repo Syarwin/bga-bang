@@ -139,6 +139,7 @@ final class HiddenInformationTest extends TestCase
             'kept for the log' => [['H1'], null, 'message', ['preserve' => [2 => $beer]]],
             'the card that was played' => [[], null, 'gameStateChange', $args(['src' => $beer])],
             'drawn, shown by nobody' => [['H1'], null, 'cardsGained', ['card' => $beer, 'src' => 'deck', 'amount' => 1, 'player_id' => $two]],
+            'in the line inside another' => [['H1'], null, 'updateHand', ['log_line' => ['log' => '${card_name}', 'args' => ['card' => $beer]]]],
             'an option' => [['H1'], null, 'gameStateChange', $args(['cards' => [['id' => $held, 'options' => null]]])],
             'an option of the active player' => [[], null, 'gameStateChange', $args(['_private' => ['active' => ['cards' => [$beer]]]])],
             'an option of another player' => [['H1'], null, 'gameStateChange', $args(['_private' => [$one => ['cards' => [$beer]]]])],

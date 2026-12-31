@@ -47,16 +47,31 @@ final class Payloads
                 $texts = ['msgActive' => $args['msgActive'] ?? '', 'msgInactive' => $args['msgInactive'] ?? ''];
                 $filledIn = self::FILLED_IN_STATES;
             }
-            foreach ($texts as $name => $text) {
-                foreach (self::placeholders($text) as $placeholder) {
-                    if (!isset($args[$placeholder]) && !in_array($placeholder, $filledIn, true)) {
-                        $failures[] = "N2: {$where}: nothing for \${{$placeholder}} in {$name} '{$text}'";
-                    }
-                }
-            }
+            array_push($failures, ...self::holes($texts, $args, $filledIn, $where));
         }
         if ($total > self::REQUEST_LIMIT) {
             $failures[] = sprintf("N3: the request sent %.1f KB, over BGA's %d KB", $total / 1024, self::REQUEST_LIMIT / 1024);
+        }
+
+        return $failures;
+    }
+
+    /** Also in the lines inside an argument, which the client fills in the same way */
+    private static function holes(array $texts, array $args, array $filledIn, string $where): array
+    {
+        $failures = [];
+        foreach ($texts as $name => $text) {
+            foreach (self::placeholders($text) as $placeholder) {
+                if (!isset($args[$placeholder]) && !in_array($placeholder, $filledIn, true)) {
+                    $failures[] = "N2: {$where}: nothing for \${{$placeholder}} in {$name} '{$text}'";
+                }
+            }
+        }
+        foreach ($args as $name => $line) {
+            if (isset($line['log'], $line['args'])) {
+                $inner = ['log' => $line['log'], 'msgYou' => $line['args']['msgYou'] ?? ''];
+                array_push($failures, ...self::holes($inner, $line['args'], $filledIn, "{$where}, {$name}"));
+            }
         }
 
         return $failures;

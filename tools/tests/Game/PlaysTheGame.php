@@ -460,6 +460,11 @@ trait PlaysTheGame
         $this->assertStringContainsString($text, implode("\n", $lines));
     }
 
+    protected function assertNoLog(string $text): void
+    {
+        $this->assertStringNotContainsString($text, implode("\n", array_map(self::logLine(...), $this->sent)));
+    }
+
     protected function assertRefused(callable $action, string $exception = \BgaSystemException::class): void
     {
         try {
@@ -478,6 +483,9 @@ trait PlaysTheGame
             '/\$\{(\w+)}/',
             function (array $match) use ($notification): string {
                 $value = $notification['args'][$match[1]] ?? null;
+                if (isset($value['log'], $value['args'])) {
+                    return self::logLine($value);
+                }
 
                 return is_scalar($value) ? (string) $value : $match[0];
             },

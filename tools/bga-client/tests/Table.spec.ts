@@ -106,6 +106,26 @@ test('the log has its cards and their suits, and its lines after a reload', asyn
     await expect(target.game.locator('#logs')).not.toContainText('${');
 });
 
+test('the log names the ability that brought a card, also after a reload', async ({ table }) => {
+    const cards = await table.arrange({
+        characters: { 1: 'WILLY_THE_KID', 2: 'BART_CASSIDY' },
+        hands: { 1: ['CARD_BANG', 'CARD_BEER'], 2: ['CARD_MISSED'] },
+    });
+    const [sheriff, bart] = await table.seats();
+
+    await sheriff.click(sheriff.game.locator(card(cards.hands[1][0])));
+    await sheriff.click(sheriff.game.locator(`${player(bart.playerId)} .player-info`));
+    await bart.click('Pass');
+    await expect(bart.game.locator('#logs')).toContainText(/You draw .+ from the deck \(Bart Cassidy ability\)/);
+    await expect(sheriff.game.locator('#logs')).toContainText('draws a card from the deck (Bart Cassidy ability)');
+
+    for (const tab of [sheriff, bart]) {
+        await tab.reload();
+        await expect(tab.game.locator('#logs')).toContainText('from the deck (Bart Cassidy ability)');
+        await expect(tab.game.locator('#logs')).not.toContainText('${');
+    }
+});
+
 test('Abandoned Mine: a card drawn from the discard pile uncovers the right one', async ({ table }) => {
     const played = ['CARD_STAGECOACH', 'CARD_STAGECOACH', 'CARD_SALOON', 'CARD_WELLS_FARGO', 'CARD_INDIANS'];
     const cards = await table.arrange({

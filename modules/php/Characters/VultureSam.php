@@ -23,11 +23,11 @@ class VultureSam extends \Bga\Games\Bang\Models\Player
       // TODO send a single notification?
       foreach ($player->getHand() as $card) {
         Cards::move($card->getId(), LOCATION_HAND, $this->id);
-        Notifications::stoleCard($this, $player, $card, false);
+        Notifications::stoleCard($this, $player, $card, false, byAbility: true);
       }
       foreach ($player->getCardsInPlay() as $card) {
         Cards::move($card->getId(), LOCATION_HAND, $this->id);
-        Notifications::stoleCard($this, $player, $card, true);
+        Notifications::stoleCard($this, $player, $card, true, byAbility: true);
       }
     }
   }

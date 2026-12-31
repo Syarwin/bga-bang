@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace Bga\Games\Bang\Characters;
 
+use Bga\Games\Bang\Managers\Rules;
 use Bga\Games\Bang\Models\Player;
 
 class PixiePete extends Player
@@ -20,5 +21,10 @@ class PixiePete extends Player
   public function defaultCardsToDraw(): int
   {
     return 3;
+  }
+
+  public function isPhaseOneDrawByAbility(): bool
+  {
+    return Rules::isAbilityAvailable();
   }
 }

@@ -45,7 +45,7 @@ class LawOfTheWest extends AbstractEventCard
     }
 
     if ($drawnIds === []) {
-      $player->drawCards(1);
+      $player->drawCards(1, byAbility: $player->isPhaseOneDrawByAbility());
     }
     $amount = $player->defaultCardsToDraw();
     // Bill Noface may draw a single card: there is no second one to show [H11]
@@ -55,7 +55,7 @@ class LawOfTheWest extends AbstractEventCard
 
   private function drawACardPublicly(Player $player): int
   {
-    $cards = $player->drawCards(1, true);
+    $cards = $player->drawCards(1, true, $player->isPhaseOneDrawByAbility());
     return $cards->first()->getId();
   }
 

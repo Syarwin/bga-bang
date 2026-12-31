@@ -133,18 +133,6 @@ parameters:
 			path: modules/php/Cards/Winchester.php
 
 		-
-			message: '#^Cannot unset offset ''card_name'' on array\{i18n\: array\{''src_name''\}, src_name\: string, player\: Bga\\Games\\Bang\\Models\\Player, amount\: int\<0, max\>, cards\: mixed, src\: string, target\: ''hand'', deckCount\: mixed, \.\.\.\}\.$#'
-			identifier: unset.offset
-			count: 1
-			path: modules/php/Core/Notifications.php
-
-		-
-			message: '#^Cannot unset offset ''card_name'' on array\{player\: mixed, player2\: mixed, card\: mixed, amount\: 1, src\: mixed, target\: ''hand'', deckCount\: mixed, ignore\: array\{mixed, mixed\}\}\.$#'
-			identifier: unset.offset
-			count: 1
-			path: modules/php/Core/Notifications.php
-
-		-
 			message: '#^Unreachable statement \- code above always terminates\.$#'
 			identifier: deadCode.unreachable
 			count: 1

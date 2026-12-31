@@ -5,6 +5,7 @@ namespace Bga\Games\Bang\Characters;
 
 use Bga\Games\Bang\Core\Stack;
 use Bga\Games\Bang\Managers\EventCards;
+use Bga\Games\Bang\Managers\Rules;
 use Bga\Games\Bang\Models\Player;
 
 class BillNoface extends Player
@@ -24,6 +25,11 @@ class BillNoface extends Player
     return 1 + $this->bullets - $this->hp;
   }
 
+  public function isPhaseOneDrawByAbility(): bool
+  {
+    return Rules::isAbilityAvailable();
+  }
+
   /** The cards are counted only when he draws them: a Dynamite or an event can hurt him before that */
   public function getPhaseOneRules($defaultAmount, $isAbilityAvailable = true)
   {
@@ -41,10 +47,10 @@ class BillNoface extends Player
   {
     if (Stack::getCtx()['storeResult'] ?? false) {
       // Law Of The West shows the second card and sees to the rest
-      Stack::updatePhaseOneAtomAfterAction($this->drawCards(1)->getIds());
+      Stack::updatePhaseOneAtomAfterAction($this->drawCards(1, byAbility: true)->getIds());
       return;
     }
     $eventCard = EventCards::getActive();
-    $this->drawCards($eventCard ? $eventCard->getPhaseOneAmountOfCardsToDraw($this) : $this->defaultCardsToDraw());
+    $this->drawCards($eventCard ? $eventCard->getPhaseOneAmountOfCardsToDraw($this) : $this->defaultCardsToDraw(), byAbility: true);
   }
 }

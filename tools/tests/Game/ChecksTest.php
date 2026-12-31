@@ -94,6 +94,13 @@ final class ChecksTest extends TestCase
             'a type nobody knows' => [['N1'], 'cardPlaid', '', []],
             'a log with a hole' => [['N2'], 'debug', '${player_name} plays ${card_name}', ['player_name' => 'A']],
             'a hole for the player only' => [['N2'], 'debug', 'A plays a card', ['msgYou' => '${You} play ${card_name}']],
+            'a line inside a line' => [
+                [],
+                'debug',
+                '${log_line} (${ability_name} ability)',
+                ['log_line' => ['log' => '${player_name} draws', 'args' => ['player_name' => 'A', 'msgYou' => '${You} draw']], 'ability_name' => 'B'],
+            ],
+            'a hole in the line inside' => [['N2'], 'debug', '${log_line}', ['log_line' => ['log' => '${player_name} draws', 'args' => []]]],
             'a text nobody sees' => [[], 'debug', '', ['msgYou' => '${You} play ${card_name}']],
             'a state' => [[], 'gameStateChange', '', ['args' => ['msgActive' => '${you} may react to ${src_name}', 'src_name' => 'BANG!']]],
             'a state with a hole' => [['N2'], 'gameStateChange', '', ['args' => ['msgInactive' => '${actplayer} may react to ${src_name}']]],

@@ -21,7 +21,7 @@ class GregDigger extends Player
   public function onPlayerEliminated(Player $player): void
   {
     if (Rules::isAbilityAvailable() && !$this->isDying()) {
-      $this->gainLife(2);
+      $this->gainLife(2, byAbility: true);
     }
   }
 }

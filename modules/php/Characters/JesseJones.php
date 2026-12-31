@@ -51,7 +51,7 @@ class JesseJones extends \Bga\Games\Bang\Models\Player
       $victim = Players::get($args['selected']);
       $card = $victim->getRandomCardInHand();
       Cards::move($card->getId(), LOCATION_HAND, $this->id);
-      Notifications::stoleCard($this, $victim, $card, false);
+      Notifications::stoleCard($this, $victim, $card, false, byAbility: true);
       $victim->onChangeHand();
     }
 

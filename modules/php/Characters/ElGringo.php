@@ -59,7 +59,7 @@ class ElGringo extends \Bga\Games\Bang\Models\Player
         return; // No more cards in hand of attacker
       }
       Cards::move($card->getId(), LOCATION_HAND, $this->getId());
-      Notifications::stoleCard($this, $attacker, $card, false);
+      Notifications::stoleCard($this, $attacker, $card, false, byAbility: true);
       if ($card->getId() === Globals::getMustPlayCardId()) {
         Globals::setMustPlayCardId(0);
         Globals::setIsMustPlayCard(false);

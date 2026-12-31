@@ -17,12 +17,14 @@ class Notifications
   protected static function notifyAll($name, $msg, $data)
   {
     self::updateArgs($data);
+    self::nameAbility($msg, $data);
     Game::get()->bga->notify->all($name, $msg, $data);
   }
 
   protected static function notify($pId, $name, $msg, $data)
   {
     self::updateArgs($data);
+    self::nameAbility($msg, $data);
     $pId = is_int($pId) ? $pId : $pId->getId();
     Game::get()->bga->notify->player($pId, $name, $msg, $data);
   }
@@ -161,7 +163,7 @@ class Notifications
     ]);
   }
 
-  public static function gainedLife($player, $amount)
+  public static function gainedLife(Player $player, int $amount, bool $byAbility = false): void
   {
     $msg = clienttranslate('${player_name} gains ${amount} life points');
     $msgYou = clienttranslate('${You} gain ${amount} life points');
@@ -172,6 +174,7 @@ class Notifications
 
     self::notifyAll('updateHP', $msg, [
       'player' => $player,
+      'byAbility' => $byAbility,
       'hp' => $player->getHp(),
       'amount' => $amount,
       'msgYou' => $msgYou,
@@ -185,7 +188,8 @@ class Notifications
     string $src = LOCATION_DECK,
     bool $silent = false,
     bool $isSelection = false,
-    bool $notifyTargetOnly = false
+    bool $notifyTargetOnly = false,
+    bool $byAbility = false
   ): void
   {
     $amount = $cards->count();
@@ -193,6 +197,7 @@ class Notifications
       'i18n' => ['src_name'],
       'src_name' => $src === LOCATION_DECK ? clienttranslate('the deck') : clienttranslate('the discard pile'),
       'player' => $player,
+      'byAbility' => $byAbility,
       'amount' => $amount,
       'cards' => $cards->toArray(),
       'src' => $src,
@@ -217,7 +222,6 @@ class Notifications
     // Notify everyone else
     if (!$notifyTargetOnly) {
       if (!$public) {
-        unset($data['card_name']);
         unset($data['card']);
         unset($data['cards']);
         $msg =
@@ -241,9 +245,9 @@ class Notifications
     }
   }
 
-  public static function drawCardFromDiscard(Player $player, Collection $cards, bool $silent = false): void
+  public static function drawCardFromDiscard(Player $player, Collection $cards, bool $silent = false, bool $byAbility = false): void
   {
-    self::drawCards($player, $cards, true, LOCATION_DISCARD, $silent);
+    self::drawCards($player, $cards, true, LOCATION_DISCARD, $silent, byAbility: $byAbility);
   }
 
   // For general store
@@ -311,10 +315,11 @@ class Notifications
     }
   }
 
-  public static function stoleCard($receiver, $victim, $card, $equipped)
+  public static function stoleCard(Player $receiver, Player $victim, AbstractCard $card, bool $equipped, bool $byAbility = false): void
   {
     $data = [
       'player' => $receiver,
+      'byAbility' => $byAbility,
       'player2' => $victim,
       'card' => $card,
       'amount' => 1,
@@ -332,7 +337,6 @@ class Notifications
     if ($equipped) {
       Notifications::notifyAll('cardsGained', clienttranslate('${player_name} stole ${card_name} from ${player_name2}'), $data);
     } else {
-      unset($data['card_name']);
       unset($data['card']);
       Notifications::notifyAll('cardsGained', clienttranslate('${player_name} stole a card from ${player_name2}'), $data);
     }
@@ -505,8 +509,29 @@ class Notifications
     ]);
   }
 
+  /** The line goes inside a longer one with its wording and its translations untouched, and with what the client formats it by */
+  private static function nameAbility(string &$msg, array &$data): void
+  {
+    if ($msg === '' || !isset($data['ability_name'])) {
+      return;
+    }
+    preg_match_all('/\$\{(\w+)}/', $msg . ($data['msgYou'] ?? ''), $named);
+    $lineArgs = array_intersect_key($data, array_flip([...$named[1], 'msgYou', 'player_id', 'card', 'preserve']));
+    $lineArgs['i18n'] = array_values(array_intersect($data['i18n'] ?? [], $named[1]));
+
+    $data['log_line'] = ['log' => $msg, 'args' => $lineArgs];
+    $data['i18n'] = ['ability_name'];
+    unset($data['msgYou'], $data['preserve'][4]);
+    $msg = clienttranslate('${log_line} (${ability_name} ability)');
+  }
+
   public static function updateArgs(&$data)
   {
+    if ($data['byAbility'] ?? false) {
+      $data['ability_name'] = $data['player']->getCharName();
+    }
+    unset($data['byAbility']);
+
     if (isset($data['player'])) {
       $data['player_id'] = $data['player']->getId();
       $data['player_name'] = $data['player']->getName();

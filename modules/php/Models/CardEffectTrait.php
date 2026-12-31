@@ -158,8 +158,10 @@ trait CardEffectTrait
           $targets[] = isset($args['player']) ? Players::get($args['player']) : $player;
         }
 
+        $lifePoints = $this->getLifePoints($player);
         foreach ($targets as $target) {
-          $target->gainLife($this->getLifePoints($player));
+          $regained = min($lifePoints, $target->getBullets() - $target->getHp());
+          $target->gainLife($lifePoints, byAbility: $regained > $this->effect['amount']);
         }
         break;
     }

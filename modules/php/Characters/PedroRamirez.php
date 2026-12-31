@@ -46,7 +46,7 @@ class PedroRamirez extends \Bga\Games\Bang\Models\Player
       Notifications::drawCards($this, $cards);
     } else {
       $cards = Cards::dealFromDiscard($this->id, 1);
-      Notifications::drawCardFromDiscard($this, $cards);
+      Notifications::drawCardFromDiscard($this, $cards, byAbility: true);
     }
 
     $ctx = Stack::getCtx();

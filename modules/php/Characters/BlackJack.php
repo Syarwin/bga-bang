@@ -23,7 +23,7 @@ class BlackJack extends \Bga\Games\Bang\Models\Player
   public function drawCardsPhaseOne()
   {
     // Draw one visible
-    $cards = $this->drawCards(1, true);
+    $cards = $this->drawCards(1, true, byAbility: true);
 
     // If heart or diamond => draw again a private one
     $card = $cards->first();
@@ -36,7 +36,7 @@ class BlackJack extends \Bga\Games\Bang\Models\Player
     }
 
     if ($suitOverrideInfo['flipSuccessful']) {
-      Rules::incrementPhaseOneDrawEndAmount();
+      $this->drawCards(1, byAbility: true);
     }
     $this->onChangeHand();
 

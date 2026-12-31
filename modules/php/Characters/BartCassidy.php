@@ -28,6 +28,6 @@ class BartCassidy extends \Bga\Games\Bang\Models\Player
 
   public function useAbility($ctx = null)
   {
-    $this->drawCards($ctx['amount']);
+    $this->drawCards($ctx['amount'], byAbility: true);
   }
 }
