@@ -64,9 +64,10 @@ class React extends GameState
   {
     $amounts = array_column($this->getArgs()['_private']['active']['cards'] ?? [], 'amount', 'id');
     $chosenAmounts = array_values(array_intersect_key($amounts, array_flip($ids)));
-    $isTargetCardUsed = in_array(Stack::getCtx()['targetCardId'] ?? null, $ids, true);
+    $targetCardId = Stack::getCtx()['targetCardId'] ?? null;
+    $isTargetCardUsedUp = in_array($targetCardId, $ids, true) && Cards::get($targetCardId)->getType() !== CARD_BARREL;
     // The client lets a Barrel (amount 1) go along with a Missed! when two are needed
-    $this->game->checkOffered($ids, array_keys($amounts), 1, $isTargetCardUsed ? 1 : max([1, ...$chosenAmounts]));
+    $this->game->checkOffered($ids, array_keys($amounts), 1, $isTargetCardUsedUp ? 1 : max([1, ...$chosenAmounts]));
   }
 
   private function resolveReaction(Player $player, ?array $ids): void

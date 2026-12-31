@@ -149,6 +149,26 @@ final class DodgeCityEventsTest extends TestCase
         $this->assertRefused(fn() => $this->react(3, $missed, $sombrero));
     }
 
+    /** A Barrel stays in play, so unlike a green card it goes along with a Missed! */
+    #[DataProvider('barrelDraws')]
+    public function testTheBarrelARicochetIsAimedAtGoesAlongWithAMissed(int $chosen, string $state): void
+    {
+        [$barrel, $missed] = $this->ricochetOfSlabTheKiller(CARD_BARREL);
+        $flipped = $this->stackDeck(['QH', '2S']);
+
+        $this->react(3, $missed, $barrel);
+        $this->select(3, $flipped[$chosen]);
+
+        $this->assertState($state);
+        $this->assertSame([$barrel], $this->cardsInPlay(3));
+        $this->assertContains($missed, $this->discardPile());
+    }
+
+    public static function barrelDraws(): array
+    {
+        return ['Lucky Duke takes the Heart' => [0, 'playCard'], 'the other one' => [1, 'react']];
+    }
+
     public function testTheCardARicochetIsAimedAtCanStillBeUsedAfterOneMissed(): void
     {
         [$sombrero, $missed] = $this->ricochetOfSlabTheKiller(CARD_SOMBRERO);
