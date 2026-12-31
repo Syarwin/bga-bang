@@ -194,6 +194,11 @@ class AbstractCard implements \JsonSerializable
   public function react($card, $player)
   {
     if (($this->effect['type'] ?? null) == BASIC_ATTACK) {
+      if ($player->isUsedAsMissed($card)) {
+        Cards::play($card->id);
+        Notifications::cardUsedAsMissed($player, $card);
+        return;
+      }
       if ($card->getColor() == BROWN) {
         Cards::play($card->id);
         Notifications::cardPlayed($player, $card);

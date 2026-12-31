@@ -35,7 +35,7 @@ class GhostTown extends AbstractEventCard
 
   public function getPhaseOneAmountOfCardsToDraw(Player $player): int
   {
-    return Players::getActive()->getHp() <= 0 ? 3 : $player->defaultCardsToDraw();
+    return Players::getActive()->getHp() <= 0 ? max(3, $player->defaultCardsToDraw()) : $player->defaultCardsToDraw();
   }
 
   public function isResurrectionEffect(?Player $player = null): bool

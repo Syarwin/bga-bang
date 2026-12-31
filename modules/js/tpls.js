@@ -75,7 +75,7 @@ export function tplPlayerRole(playerId, role) {
     return `<div class='player-role' id="player-role-${playerId}" data-role='${role}'></div>`;
 }
 export function tplPlayer(view) {
-    const { player, seat, shortName, background, character } = view;
+    const { player, seat, shortName, character } = view;
     return `<div class='bang-player' id='bang-player-${player.id}' data-role="${player.role ?? 'hidden'}" data-no="${seat}">
 	<div class='bang-player-container'>
 		<div class='player-inplay' id="player-inplay-${player.id}">
@@ -85,7 +85,7 @@ export function tplPlayer(view) {
 			<div class="player-character-background">
         <div class="player-character-hourglass"></div>
       </div>
-			<div class='player-name' style="color:#${player.color};"><span style="background:${background}">${shortName}</span></div>
+			<div class='player-name' data-color="${player.color}" style="color:#${player.color};"><span>${shortName}</span></div>
 			<div class='player-cards'>
 				<span class="player-hand-card"></span>
 				<span class='player-handcount'></span>
@@ -106,13 +106,13 @@ export function tplPlayer(view) {
 </div>`;
 }
 export function tplPlayerNoCharacter(view) {
-    const { player, seat, shortName, background } = view;
+    const { player, seat, shortName } = view;
     return `<div class='bang-player' id='bang-player-${player.id}' data-role="${player.role ?? 'hidden'}" data-no="${seat}">
 	<div class='bang-player-container'>
 		<div class='player-inplay' id="player-inplay-${player.id}">
 		</div>
 		<div id="player-character-${player.id}" class='player-info empty'>
-			<div class='player-name' style="color:#${player.color};"><span style="background:${background}">${shortName}</span></div>
+			<div class='player-name' data-color="${player.color}" style="color:#${player.color};"><span>${shortName}</span></div>
 			<div class="player-star"></div>
       <div class='player-distance' id='player-distance-${player.id}'>0</div>
 		</div>

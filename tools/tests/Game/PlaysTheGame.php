@@ -65,7 +65,12 @@ trait PlaysTheGame
     {
         $seats = range(1, $players);
         $roles = self::fillSeats($seats, $roles, array_slice(self::ROLES, 0, $players), 'role');
-        $everyCharacter = [...self::PLAIN_CHARACTERS, ...array_diff(range(PAUL_REGRET, LUCKY_DUKE), self::PLAIN_CHARACTERS)];
+        $dodgeCity = ($options[OPTION_DODGE_CITY] ?? 0) === 1 ? range(MOLLY_STARK, GREG_DIGGER) : [];
+        $everyCharacter = [
+            ...self::PLAIN_CHARACTERS,
+            ...array_diff(range(PAUL_REGRET, LUCKY_DUKE), self::PLAIN_CHARACTERS),
+            ...$dodgeCity,
+        ];
         $characters = self::fillSeats($seats, $characters, $everyCharacter, 'character');
 
         $this->placed = [];

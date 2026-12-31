@@ -102,6 +102,11 @@ trait CardEffectTrait
     }
   }
 
+  protected function getLifePoints(Player $player): int
+  {
+    return $this->effect['amount'];
+  }
+
   protected function playEffect(Player $player, array $args): void
   {
     $this->discardPlayed($player, $args);
@@ -154,7 +159,7 @@ trait CardEffectTrait
         }
 
         foreach ($targets as $target) {
-          $target->gainLife($this->effect['amount']);
+          $target->gainLife($this->getLifePoints($player));
         }
         break;
     }

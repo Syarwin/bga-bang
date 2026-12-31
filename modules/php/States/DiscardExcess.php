@@ -33,7 +33,7 @@ class DiscardExcess extends GameState
   {
     $player = Players::getActive();
     return [
-      'amount' => $player->countHand() - $player->getHp(),
+      'amount' => $player->countHand() - $player->getMaxCards(),
       '_private' => [
         'active' => $player->getHand()->toArray(),
       ],
@@ -44,7 +44,7 @@ class DiscardExcess extends GameState
   {
     Stack::unsuspendNext(ST_DISCARD_EXCESS);
     $player = Players::getActive();
-    if ($player->countHand() <= $player->getHp()) {
+    if ($player->countHand() <= $player->getMaxCards()) {
       Stack::finishState();
     }
   }

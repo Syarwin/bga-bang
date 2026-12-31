@@ -200,6 +200,35 @@ class Player extends \Bga\Games\Bang\Helpers\DB_Manager
     return $this->addOptionsTo($allMissed, false);
   }
 
+  /**
+   * getMaxCards: how many cards the player may keep at the end of their turn
+   */
+  public function getMaxCards(): int
+  {
+    return $this->hp;
+  }
+
+  public function getBeerLifePoints(): int
+  {
+    return 1;
+  }
+
+  /**
+   * isUsedAsMissed: a card without a Missed! symbol of its own, or a green one still in hand
+   */
+  public function isUsedAsMissed(AbstractCard $card): bool
+  {
+    return false;
+  }
+
+  /**
+   * isDying: at 0 life points and not saved yet. A ghost of Ghost Town has none, but is in play
+   */
+  protected function isDying(): bool
+  {
+    return $this->hp <= 0 && $this->livingStatus !== LIVING_DEAD;
+  }
+
   public function countHand()
   {
     return Cards::countHand($this->id);
@@ -946,11 +975,6 @@ class Player extends \Bga\Games\Bang\Helpers\DB_Manager
       $byPlayer = Players::get($ctx['attacker']);
     }
 
-    // Let characters react => mostly Vulture
-    foreach (Players::getLivingPlayers($this->id) as $player) {
-      $player->onPlayerEliminated($this);
-    }
-
     // Discard cards
     $this->discardAllCards();
     // Eliminate player
@@ -980,6 +1004,13 @@ class Player extends \Bga\Games\Bang\Helpers\DB_Manager
     // Remove all related nodes that could still be there (reactions/powers)
     Stack::removePlayerAtoms($this->id);
 
+    // Somebody already dead who quits the table is not eliminated a second time
+    if (!$this->isUnconscious()) {
+      foreach (Players::getLivingPlayers($this->id) as $player) {
+        $player->onPlayerEliminated($this);
+      }
+    }
+
     //handle rewards/penalties
     if ($byPlayer != null) {
       if ($this->getRole() == OUTLAW) {
@@ -1008,13 +1039,15 @@ class Player extends \Bga\Games\Bang\Helpers\DB_Manager
   }
 
   /**
-   * called whenever a player is eliminated
-   * atm just for Vulture Sam
+   * called whenever another player has been eliminated, before the reward and the Sheriff's penalty
    */
-  public function onPlayerEliminated($player)
+  public function onPlayerEliminated(Player $player): void
   {
   }
 
+  /**
+   * called while the player still has their cards, for Vulture Sam
+   */
   public function onPlayerPreEliminated($player)
   {
   }

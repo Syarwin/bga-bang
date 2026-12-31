@@ -277,6 +277,11 @@ div.bang-character-tooltip {
     text-align: center;
     width: 80%;
     margin: auto;
+
+    // As BGA's player panel, whose black turns light in dark mode; the card stays white
+    &[data-color="ffff00"] {
+      text-shadow: 0 0 1px #000, 0 0 2px #000, 0 0 3px #000;
+    }
   }
 
   .player-bullets {

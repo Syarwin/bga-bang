@@ -17,6 +17,7 @@ class Thirst extends AbstractEventCard
 
   public function getPhaseOneAmountOfCardsToDraw(Player $player): int
   {
-    return 1;
+    // Dodge City FAQ Q13: only the second card is lost, those after it are drawn
+    return max(1, $player->defaultCardsToDraw() - 1);
   }
 }

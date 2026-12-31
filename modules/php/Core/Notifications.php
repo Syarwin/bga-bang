@@ -129,6 +129,16 @@ class Notifications
     self::notifyAll('cardPlayed', $msg, $data);
   }
 
+  public static function cardUsedAsMissed(Player $player, AbstractCard $card): void
+  {
+    self::notifyAll('cardPlayed', unreleased('${player_name} uses ${card_name} as a Missed!'), [
+      'msgYou' => unreleased('${You} use ${card_name} as a Missed!'),
+      'player' => $player,
+      'card' => $card,
+      'target' => LOCATION_DISCARD,
+    ]);
+  }
+
   public static function greenCardsReady()
   {
     self::notifyAll('greenCardsReady', '', []);

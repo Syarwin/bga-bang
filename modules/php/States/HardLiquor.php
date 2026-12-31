@@ -51,7 +51,8 @@ class HardLiquor extends GameState
   {
     $this->game->checkClientVersion($clientVersion);
     Snapshots::take();
-    Rules::amendRules(Players::getActive()->getPhaseOneRules(2));
+    $player = Players::getActive();
+    Rules::amendRules($player->getPhaseOneRules($player->defaultCardsToDraw()));
     Stack::finishState();
   }
 

@@ -39,7 +39,7 @@ class ReactBeer extends GameState
   {
     $player = Players::getActive();
 
-    $needed = 1 - $player->getHp();
+    $needed = (int) ceil((1 - $player->getHp()) / $player->getBeerLifePoints());
     //  TODO auto kill if not enough cards
     //    if (count($hand) >= $needed) {
     return [

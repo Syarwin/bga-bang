@@ -42,7 +42,6 @@ export class Players {
             player,
             seat,
             shortName: truncate(player.name, 11),
-            background: player.color_back ? `#${player.color_back}` : 'transparent',
             character: player.character ? _(player.character) : '',
         };
         place(player.character ? tplPlayer(view) : tplPlayerNoCharacter(view), 'board');

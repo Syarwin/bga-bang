@@ -43,6 +43,11 @@ class Beer extends \Bga\Games\Bang\Models\BrownCard
     }
   }
 
+  protected function getLifePoints(Player $player): int
+  {
+    return $player->getBeerLifePoints();
+  }
+
   public function getPlayOptions(Player $player)
   {
     if (!Rules::isBeerAvailable()) {

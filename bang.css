@@ -1492,6 +1492,9 @@ div.bang-character-tooltip div.bang-character-tooltip-sizing .player-character-p
   width: 80%;
   margin: auto;
 }
+.player-info .player-name[data-color=ffff00] {
+  text-shadow: 0 0 1px #000, 0 0 2px #000, 0 0 3px #000;
+}
 .player-info .player-bullets {
   position: absolute;
   width: 30px;

@@ -34,23 +34,23 @@ class LawOfTheWest extends AbstractEventCard
 
   public function drawCardsPhaseOne(Player $player): void
   {
-    $ctx = Stack::getCtx();
-    // Looks like a character already have drawn something!
-    if (isset($ctx['cardsDrawnIds'])) {
-      if (count($ctx['cardsDrawnIds']) <= 1) {
-        if (count($ctx['cardsDrawnIds']) === 0) {
-          $player->drawCards(1);
-        }
-        Globals::setMustPlayCardId($this->drawACardPublicly($player));
-        Rules::amendRules([RULE_PHASE_ONE_CARDS_DRAW_END => 0]);
-      } else if (count($ctx['cardsDrawnIds']) === 2) {
-        Globals::setMustPlayCardId($ctx['cardsDrawnIds'][1]);
-      } else {
-        throw new \Bga\GameFramework\VisibleSystemException('Incorrect amount of cards drawn before Law Of The West: ' . count($ctx['cardsDrawnIds']));
-      }
-    } else {
-      Globals::setMustPlayCardId($this->drawACardPublicly($player));
+    // What the character has drawn already; the others have drawn one card in the beginning
+    $drawnIds = Stack::getCtx()['cardsDrawnIds'] ?? [0];
+    if (count($drawnIds) > 2) {
+      throw new \Bga\GameFramework\VisibleSystemException('Incorrect amount of cards drawn before Law Of The West: ' . count($drawnIds));
     }
+    if (count($drawnIds) === 2) {
+      Globals::setMustPlayCardId($drawnIds[1]);
+      return;
+    }
+
+    if ($drawnIds === []) {
+      $player->drawCards(1);
+    }
+    $amount = $player->defaultCardsToDraw();
+    // Bill Noface may draw a single card: there is no second one to show [H11]
+    Globals::setMustPlayCardId($amount > 1 ? $this->drawACardPublicly($player) : 0);
+    Rules::amendRules([RULE_PHASE_ONE_CARDS_DRAW_END => max(0, $amount - 2)]);
   }
 
   private function drawACardPublicly(Player $player): int
