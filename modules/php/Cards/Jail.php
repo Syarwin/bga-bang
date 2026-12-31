@@ -59,13 +59,13 @@ class Jail extends BlueCard
 
   public function resolveFlipped($card, $player)
   {
-    $isIgnoreCardsInPlay = Rules::isIgnoreCardsInPlay();
+    $isActive = $player->areCardsInPlayActive();
     $player->discardCard($card, true); // Discard a flipped card
-    if (!$isIgnoreCardsInPlay) $player->discardCard($this, true); // Discard Jail itself
+    if ($isActive) $player->discardCard($this, true); // Discard Jail itself
 
     $suitOverrideInfo = Rules::getSuitOverrideInfo($card, 'H');
     $args = ['player' => $player];
-    if ($suitOverrideInfo['flipSuccessful'] || Rules::isIgnoreCardsInPlay()) {
+    if ($suitOverrideInfo['flipSuccessful'] || !$isActive) {
       Notifications::flipResult(
         $suitOverrideInfo,
         clienttranslate('${player_name} can make his turn${flipEventMsg}'),

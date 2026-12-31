@@ -19,7 +19,7 @@ class Jourdonnais extends \Bga\Games\Bang\Models\Player
   protected function abilityHaveBeenUsed()
   {
     $atom = Stack::top();
-    return isset($atom['used']) && in_array($this->character, $atom['used']);
+    return isset($atom['used']) && in_array(JOURDONNAIS, $atom['used']);
   }
 
   public function getDefensiveOptions(): array
@@ -27,7 +27,7 @@ class Jourdonnais extends \Bga\Games\Bang\Models\Player
     $res = parent::getDefensiveOptions();
 
     if (!$this->abilityHaveBeenUsed() && Rules::isAbilityAvailable()) {
-      $res['character'] = $this->character;
+      $res['character'] = JOURDONNAIS;
     }
     return $res;
   }
@@ -60,7 +60,7 @@ class Jourdonnais extends \Bga\Games\Bang\Models\Player
       );
     }
 
-    Stack::updateAttackAtomAfterAction($missedNeeded, $this->character);
+    Stack::updateAttackAtomAfterAction($missedNeeded, JOURDONNAIS);
     $this->notifyAboutAnotherMissed();
   }
 }

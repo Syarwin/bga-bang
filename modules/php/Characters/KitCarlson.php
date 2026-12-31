@@ -57,7 +57,7 @@ class KitCarlson extends \Bga\Games\Bang\Models\Player
 
   public function abandonSelection(array $ctx): void
   {
-    if (($ctx['src']['characterId'] ?? null) !== KIT_CARLSON) {
+    if (!isset($ctx['src']['characterId'])) {
       parent::abandonSelection($ctx);
       return;
     }

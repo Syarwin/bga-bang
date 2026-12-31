@@ -122,7 +122,7 @@ class Rules extends DB_Manager
     $ctx = Stack::getCtx();
     $state = $ctx['state'];
     $isKitCarlsonAbility = $state === ST_SELECT_CARD && isset($ctx['src']['characterId']) &&
-      $ctx['src']['characterId'] === KIT_CARLSON;
+      Players::get($ctx['src']['id'])->isCharacter(KIT_CARLSON);
     $isPhaseOneOrThree = in_array($state, [ST_PHASE_ONE_DRAW_CARDS, ST_DISCARD_EXCESS, ST_ACTIVE_DRAW_CARD]) || $isKitCarlsonAbility;
     return $eventCard && $isPhaseOneOrThree ? $eventCard->getDrawCardsLocation($requestedLocation) : $requestedLocation;
   }
@@ -201,8 +201,7 @@ class Rules extends DB_Manager
     ];
   }
 
-  public static function isIgnoreCardsInPlay(?int $exceptId = null): bool {
-    // $exceptId would be used for Belle Star later
+  public static function isIgnoreCardsInPlay(): bool {
     $eventCard = EventCards::getActive();
     return $eventCard && $eventCard->isIgnoreCardsInPlay();
   }

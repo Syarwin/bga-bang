@@ -36,7 +36,7 @@ class ResolveFlipped extends GameState
     foreach ($flippedCards as $card) {
       Cards::discard($card);
       // Lucky Duke's client has drawn the card he turned down over the one he chose
-      if ($player->getCharacter() === LUCKY_DUKE) {
+      if ($player->isCharacter(LUCKY_DUKE)) {
         Notifications::discardedCard($player, $card, true);
       }
     }

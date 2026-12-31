@@ -21,6 +21,7 @@ class Globals extends \Bga\Games\Bang\Helpers\DB_Manager
     'mustPlayCardId' => 'int',
     'eventExpansions' => 'obj',
     'greenPlayedThisTurn' => 'obj',
+    'abilityUses' => 'obj',
   ];
 
   protected static $table = 'global_variables';

@@ -14,6 +14,7 @@ use Bga\Games\Bang\Helpers\GameOptions;
 use Bga\Games\Bang\Managers\EventCards;
 use Bga\Games\Bang\Managers\Players;
 use Bga\Games\Bang\Managers\Rules;
+use Bga\Games\Bang\Rules\AbilityUses;
 use Bga\Games\Bang\Rules\GreenCards;
 
 class StartOfTurn extends GameState
@@ -27,6 +28,7 @@ class StartOfTurn extends GameState
   {
     Log::startTurn();
     GreenCards::startTurn();
+    AbilityUses::startTurn();
     $player = Players::getActive();
     $isSheriff = $player->getRole() === SHERIFF;
     $roundNumber = Globals::getRoundNumber();

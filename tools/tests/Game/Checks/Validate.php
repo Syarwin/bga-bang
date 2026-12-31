@@ -74,7 +74,7 @@ final class Validate
             foreach (Db::rows('SELECT * FROM `player`') as $row) {
                 $players[(int) $row['player_id']] = $row;
             }
-            $globals = array_column(Db::rows("SELECT * FROM `global_variables` WHERE `name` IN ('stack', 'stackCtx', 'greenPlayedThisTurn')"), 'value', 'name');
+            $globals = array_column(Db::rows("SELECT * FROM `global_variables` WHERE `name` IN ('stack', 'stackCtx', 'greenPlayedThisTurn', 'abilityUses')"), 'value', 'name');
             $stack = json_decode($globals['stack'] ?? '[]', true);
             $ctx = json_decode($globals['stackCtx'] ?? '[]', true);
             $cards = Db::rows('SELECT * FROM `card`');
@@ -88,6 +88,7 @@ final class Validate
                 ...self::greenCards($cards, json_decode($globals['greenPlayedThisTurn'] ?? '[]', true)),
                 ...self::roles($players),
                 ...self::lifePoints($players, $stack, $stateId),
+                ...self::abilityUses(json_decode($globals['abilityUses'] ?? '[]', true)),
                 ...self::eliminated($cards, $players, $stack, $ctx, $stateId),
                 ...self::flow($game, $players, $stack, $ctx, $stateId),
                 ...self::snapshots(),
@@ -231,6 +232,15 @@ final class Validate
         }
 
         return $failures;
+    }
+
+    /** Only abilities of one's own turn are limited */
+    private static function abilityUses(array $uses): array
+    {
+        $current = (int) Db::value('SELECT `player_id` FROM `rules` ORDER BY `id` DESC LIMIT 1');
+        $others = array_diff(array_keys($uses), [$current]);
+
+        return $others === [] ? [] : ["P6: abilities counted in the turn of player {$current}: of " . implode(', ', $others)];
     }
 
     private static function eliminated(array $cards, array $players, array $stack, array $ctx, int $stateId): array

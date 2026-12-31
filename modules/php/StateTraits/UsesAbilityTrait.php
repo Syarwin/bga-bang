@@ -18,8 +18,10 @@ trait UsesAbilityTrait
     $this->game->checkClientVersion($clientVersion);
     Snapshots::take();
     $player = Players::getActive();
-    $this->game->checkOffered([$player->getCharacter()], [$this->getArgs()['_private']['active']['character'] ?? '']);
-    if ($player->getCharacter() === SID_KETCHUM) {
+    if (!isset($this->getArgs()['_private']['active']['character'])) {
+      throw new \Bga\GameFramework\VisibleSystemException('You cannot use this ability!');
+    }
+    if ($player->isCharacter(SID_KETCHUM)) {
       $ids = $this->game->parseIds($cards);
       $this->game->checkOffered($ids, $player->getHand()->getIds(), 2, 2);
       $player->useAbility($ids);

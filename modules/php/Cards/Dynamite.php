@@ -30,7 +30,7 @@ class Dynamite extends \Bga\Games\Bang\Models\BlueCard
    */
   public function startOfTurn($player)
   {
-    if (!Rules::isIgnoreCardsInPlay()) {
+    if ($player->areCardsInPlayActive()) {
       $player->addFlipAtom($this);
     }
   }

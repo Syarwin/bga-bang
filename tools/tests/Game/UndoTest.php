@@ -21,6 +21,7 @@ final class UndoTest extends TestCase
 
     /** action => the situation below that plays it */
     private const SCENARIOS = [
+        'actBrawl' => 'chooseCardsForABrawl',
         'actCancelEndTurn' => 'cancelAnEndOfTurn',
         'actChooseCharacter' => 'chooseCharacters',
         'actDeclineHardLiquor' => 'declineHardLiquor',
@@ -365,6 +366,18 @@ final class UndoTest extends TestCase
         [$store] = $this->give(1, CARD_GENERAL_STORE);
         $this->play(1, $store);
         $this->select(1, $this->selection()[0]);
+    }
+
+    private function chooseCardsForABrawl(): void
+    {
+        $this->table(options: [OPTION_DODGE_CITY => 1]);
+        $this->give(2, CARD_SALOON, CARD_DUEL);
+        $this->inPlay(2, CARD_BARREL);
+        [$scope] = $this->inPlay(3, CARD_SCOPE, CARD_MUSTANG);
+        [$brawl, $jail] = $this->give(1, CARD_BRAWL, CARD_JAIL);
+        $this->play(1, $brawl, another: $jail);
+        $this->actAs(1, 'actBrawl', ['optionType' => 'player']);
+        $this->actAs(1, 'actBrawl', ['optionType' => LOCATION_INPLAY, 'optionArg' => $scope]);
     }
 
     private function healWithSid(): void

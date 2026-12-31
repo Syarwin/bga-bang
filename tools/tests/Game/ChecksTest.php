@@ -70,6 +70,7 @@ final class ChecksTest extends TestCase
                 "UPDATE `card` SET `card_location` = 'discard' WHERE `card_location` = 'hand_2001'",
                 'UPDATE `player` SET `player_eliminated` = 1 WHERE `player_id` = 2001',
             ],
+            'an ability used in the turn of another' => [['P6'], "UPDATE `global_variables` SET `value` = '{\"2002\":1}' WHERE `name` = 'abilityUses'"],
             'an empty Stack' => [['F1'], $stack("'[]'")],
             'an atom twice' => [['F2'], $stack("JSON_ARRAY_APPEND(`value`, '$', JSON_EXTRACT(`value`, '$[0]'))")],
             'an atom to nowhere' => [['F3'], $stack("JSON_SET(`value`, '$[1].state', 98)")],

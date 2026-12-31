@@ -26,7 +26,7 @@ class PreEliminateDiscard extends GameState
 
     $cards = $player->getCardsInPlay()->merge($player->getHand());
     $currentEvent = EventCards::getActive();
-    $nextIsPedro = Players::getNext($player, $currentEvent && $currentEvent->isResurrectionEffect())->getCharacter() === PEDRO_RAMIREZ;
+    $nextIsPedro = Players::getNext($player, $currentEvent && $currentEvent->isResurrectionEffect())->isCharacter(PEDRO_RAMIREZ);
     // The order of the pile no longer matters once the game is over, and the game would wait for it
     if ($cards->count() > 1 && $nextIsPedro && !Players::isEndOfGameWithout($player)) {
       return ST_PRE_ELIMINATE;
