@@ -1,3 +1,5 @@
+import { CARD_BARREL } from '../constants.js';
+import { byId } from '../dom.js';
 import type { SelectableCard } from '../selection.js';
 import { State } from './State.js';
 
@@ -46,6 +48,7 @@ export class React extends State<BangReactArgs> {
             this.confirm();
             return;
         }
+        if (this.isOnlyUsedAlone(card)) return;
 
         selection.amount ??= card.amount;
         if (!selection.toggle(card)) return;
@@ -59,6 +62,11 @@ export class React extends State<BangReactArgs> {
         } else if (selection.selected.length === 1) {
             actions.button('buttonPlayerOneCard', _('Play single card'), () => this.confirm());
         }
+    }
+
+    /** The green card a Ricochet is aimed at, the server refuses it together with a Missed! */
+    private isOnlyUsedAlone(card: ReactionCard): boolean {
+        return card.amount === 1 && Number(byId(`bang-card-${card.id}`)!.dataset['type']) !== CARD_BARREL;
     }
 
     private combinable(): ReactionCard[] {

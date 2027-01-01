@@ -1,3 +1,5 @@
+import { CARD_BARREL } from '../constants.js';
+import { byId } from '../dom.js';
 import { State } from './State.js';
 export class React extends State {
     enter() {
@@ -35,6 +37,8 @@ export class React extends State {
             this.confirm();
             return;
         }
+        if (this.isOnlyUsedAlone(card))
+            return;
         selection.amount ?? (selection.amount = card.amount);
         if (!selection.toggle(card))
             return;
@@ -49,6 +53,9 @@ export class React extends State {
         else if (selection.selected.length === 1) {
             actions.button('buttonPlayerOneCard', _('Play single card'), () => this.confirm());
         }
+    }
+    isOnlyUsedAlone(card) {
+        return card.amount === 1 && Number(byId(`bang-card-${card.id}`).dataset['type']) !== CARD_BARREL;
     }
     combinable() {
         return (this.args._private?.cards ?? []).filter((card) => card.amount > 1);

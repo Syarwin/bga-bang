@@ -329,7 +329,10 @@ final class RandomPlayer extends Bot
         }
         $first = $this->pick($cards, 'a card to react with');
         $chosen = [$first['id']];
-        $others = array_filter($cards, fn(array $card) => $card['id'] !== $first['id']);
+        $typesInPlay = array_column($player['inPlay'], 'type', 'id');
+        // The green card a Ricochet is aimed at (amount 1) is only used alone, a Barrel goes along with a Missed!
+        $others = array_filter($cards, fn(array $card) => $card['id'] !== $first['id']
+            && ($card['amount'] > 1 || ($typesInPlay[$card['id']] ?? null) === \CARD_BARREL));
         if ($first['amount'] > 1 && $others !== [] && !$this->chance(self::SINGLE_MISSED)) {
             $chosen[] = $this->pick($others, 'a second card to react with')['id'];
         }

@@ -33,6 +33,27 @@ test('a green card waits a turn, also after a reload, then answers a BANG!', asy
     }
 });
 
+test('a green card a Ricochet is aimed at does not go along with a Missed!', async ({ table }) => {
+    const cards = await table.arrange({
+        options: { ...DODGE_CITY, 111: 1113 },
+        event: 'CARD_RICOCHET',
+        characters: { 1: 'SLAB_THE_KILLER' },
+        hands: { 1: ['CARD_BANG', 'CARD_BEER'], 2: ['CARD_MISSED', 'CARD_BEER'] },
+        inPlay: { 2: ['CARD_BIBLE'] },
+    });
+    const [sheriff, target] = await table.seats();
+    const [bible] = cards.inPlay[2];
+
+    await sheriff.click(sheriff.game.locator(card(cards.hands[1][0])));
+    await sheriff.click(sheriff.game.locator(card(bible)));
+    await target.click(target.game.locator(card(cards.hands[2][0])));
+    await target.click(target.game.locator(card(bible)));
+
+    await expect(target.game.locator(`${card(bible)}.selected`)).toHaveCount(0);
+    await expect(target.button('Confirm react')).toHaveCount(0);
+    await expect(target.button('Play single card')).toHaveCount(1);
+});
+
 test('Tequila takes another card, then a player; Undo gives both back', async ({ table }) => {
     const cards = await table.arrange({
         options: DODGE_CITY,
